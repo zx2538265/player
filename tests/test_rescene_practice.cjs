@@ -188,3 +188,22 @@ test('Pretty Girl live preserves 52 cues and switches without changing the song 
  s.get('loopCue').checked=false;s.get('loopCue').onchange();p.time=live.endSeconds;p.state=1;s.tick();assert.equal(p.state,2);
  s.get('sourceButtons').children[0].onclick();p=s.players.at(-1);p.ready();assert.equal(p.options.videoId,'RX592yMx7P0');assert.equal(s.location.hash,'#pretty-girl');
 });
+test('Runaway live activates the 31 guide cards on the Music Core timeline', async () => {
+ const song = require('../rescene/songs.json').find(song => song.slug === 'runaway');
+ const live = song.sources.find(source => source.slug === 'live');
+ const app = await setup([song], '#runaway/live');
+ const player = app.players[0];
+ player.ready();
+ assert.equal(player.options.videoId, 'F9hbFUr-SmU');
+ assert.equal(app.get('ktvList').children.length, 31);
+ assert.equal(live.chant.cues[0].start, 14.184);
+ assert.equal(live.chant.cues.at(-1).end, 190.193);
+ for (const [index, cue] of live.chant.cues.entries()) {
+  assert.equal(cue.text, song.chant.cues[index].text);
+  assert.equal(cue.phoneticZh, song.chant.cues[index].phoneticZh);
+  player.time = cue.start;
+  player.state = 1;
+  app.tick();
+  assert.equal(app.get('ktvList').children[index].dataset.state, 'active');
+ }
+});

@@ -769,6 +769,289 @@
         "videoId": "7DZlkZ4bMpU",
         "startSeconds": 33.4,
         "endSeconds": 220
+      },
+      {
+        "kind": "現場版 · Show! Music Core",
+        "slug": "live",
+        "title": "RESCENE (리센느) - Runaway | Show! MusicCore | MBC260411방송",
+        "url": "https://www.youtube.com/watch?v=F9hbFUr-SmU",
+        "videoId": "F9hbFUr-SmU",
+        "chant": {
+          "videoId": "F9hbFUr-SmU",
+          "status": "audio_aligned_listening_pending",
+          "timingBasis": "audio_cross_correlation_transfer",
+          "note": "沿用官方教學的應援詞與空耳，依兩版音樂逐卡校時。",
+          "cues": [
+            {
+              "start": 14.184,
+              "end": 17.485,
+              "text": "원이 리브 미나미\n메이 제나",
+              "sourceIds": [
+                "7DZlkZ4bMpU-266"
+              ],
+              "phoneticZh": "Woni Liv Minami\nMay Zena"
+            },
+            {
+              "start": 17.585,
+              "end": 19.785,
+              "text": "리센느 런!어!웨!이!",
+              "sourceIds": [
+                "7DZlkZ4bMpU-268"
+              ],
+              "phoneticZh": "RESCENE Run! 餓! 餵! 意!"
+            },
+            {
+              "start": 22.385,
+              "end": 24.185,
+              "text": "Neverland",
+              "sourceIds": [
+                "7DZlkZ4bMpU-270"
+              ]
+            },
+            {
+              "start": 28.185,
+              "end": 30.285,
+              "text": "Everyday",
+              "sourceIds": [
+                "7DZlkZ4bMpU-272"
+              ]
+            },
+            {
+              "start": 30.885,
+              "end": 31.885,
+              "text": "갈 수 없게",
+              "sourceIds": [
+                "7DZlkZ4bMpU-273"
+              ],
+              "phoneticZh": "嘎蘇喔 給"
+            },
+            {
+              "start": 32.285,
+              "end": 33.385,
+              "text": "맴돌게 해",
+              "sourceIds": [
+                "7DZlkZ4bMpU-274"
+              ],
+              "phoneticZh": "棉豆給 嘿"
+            },
+            {
+              "start": 36.786,
+              "end": 37.486,
+              "text": "쳇바퀴",
+              "sourceIds": [
+                "7DZlkZ4bMpU-276"
+              ],
+              "phoneticZh": "切帕ㄎㄧˋ"
+            },
+            {
+              "start": 38.186,
+              "end": 38.886,
+              "text": "메아리",
+              "sourceIds": [
+                "7DZlkZ4bMpU-277"
+              ],
+              "phoneticZh": "妹阿哩"
+            },
+            {
+              "start": 43.386,
+              "end": 43.886,
+              "text": "Heart",
+              "sourceIds": [
+                "7DZlkZ4bMpU-279"
+              ]
+            },
+            {
+              "start": 46.386,
+              "end": 47.686,
+              "text": "런!어!웨!이!",
+              "sourceIds": [
+                "7DZlkZ4bMpU-280"
+              ],
+              "phoneticZh": "Run! 餓! 餵! 意!"
+            },
+            {
+              "start": 51.986,
+              "end": 53.186,
+              "text": "리!센!느!",
+              "sourceIds": [
+                "7DZlkZ4bMpU-282"
+              ],
+              "phoneticZh": "RE! SCE! NE!"
+            },
+            {
+              "start": 63.087,
+              "end": 64.987,
+              "text": "I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-287-1"
+              ]
+            },
+            {
+              "start": 64.987,
+              "end": 67.587,
+              "text": "（歡呼）",
+              "sourceIds": [
+                "7DZlkZ4bMpU-287-2"
+              ]
+            },
+            {
+              "start": 67.787,
+              "end": 70.587,
+              "text": "끌!어!당!겨! 리!센!느!",
+              "sourceIds": [
+                "7DZlkZ4bMpU-289"
+              ],
+              "phoneticZh": "哥! 囉! 當! ㄍㄧㄜ! RE! SCE! NE!"
+            },
+            {
+              "start": 75.288,
+              "end": 77.388,
+              "text": "날 두렵게 해",
+              "sourceIds": [
+                "7DZlkZ4bMpU-293"
+              ],
+              "phoneticZh": "那 嘟六給 嘿"
+            },
+            {
+              "start": 80.388,
+              "end": 81.488,
+              "text": "You and me",
+              "sourceIds": [
+                "7DZlkZ4bMpU-296"
+              ]
+            },
+            {
+              "start": 83.288,
+              "end": 84.588,
+              "text": "All night",
+              "sourceIds": [
+                "7DZlkZ4bMpU-299"
+              ]
+            },
+            {
+              "start": 91.588,
+              "end": 92.688,
+              "text": "가자～～",
+              "sourceIds": [
+                "7DZlkZ4bMpU-303"
+              ],
+              "phoneticZh": "嘎加～～"
+            },
+            {
+              "start": 96.989,
+              "end": 98.489,
+              "text": "I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-306"
+              ]
+            },
+            {
+              "start": 102.989,
+              "end": 104.089,
+              "text": "Hold my hand",
+              "sourceIds": [
+                "7DZlkZ4bMpU-308"
+              ]
+            },
+            {
+              "start": 113.989,
+              "end": 115.79,
+              "text": "I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-313-1"
+              ]
+            },
+            {
+              "start": 115.79,
+              "end": 117.89,
+              "text": "（歡呼）",
+              "sourceIds": [
+                "7DZlkZ4bMpU-313-2"
+              ]
+            },
+            {
+              "start": 121.09,
+              "end": 123.59,
+              "text": "I run, I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-316"
+              ]
+            },
+            {
+              "start": 125.59,
+              "end": 127.09,
+              "text": "run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-318"
+              ]
+            },
+            {
+              "start": 138.391,
+              "end": 139.991,
+              "text": "（歡呼）",
+              "sourceIds": [
+                "7DZlkZ4bMpU-325"
+              ]
+            },
+            {
+              "start": 142.091,
+              "end": 143.591,
+              "text": "I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-326"
+              ]
+            },
+            {
+              "start": 147.791,
+              "end": 149.391,
+              "text": "I run I run",
+              "sourceIds": [
+                "7DZlkZ4bMpU-328"
+              ]
+            },
+            {
+              "start": 159.192,
+              "end": 160.792,
+              "text": "I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-333"
+              ]
+            },
+            {
+              "start": 177.893,
+              "end": 181.593,
+              "text": "끌어당겨 넌 Now I run away",
+              "sourceIds": [
+                "7DZlkZ4bMpU-342"
+              ],
+              "phoneticZh": "哥囉當ㄍㄧㄜ 嫩 Now I run away"
+            },
+            {
+              "start": 183.493,
+              "end": 185.893,
+              "text": "（歡呼）",
+              "sourceIds": [
+                "7DZlkZ4bMpU-344"
+              ]
+            },
+            {
+              "start": 186.093,
+              "end": 190.193,
+              "text": "I run I run I runaway!",
+              "sourceIds": [
+                "7DZlkZ4bMpU-345"
+              ]
+            }
+          ],
+          "phoneticStatus": "draft",
+          "phoneticNote": "中文空耳為近似讀音初稿，尚未逐句聽校；中文字不照國語聲調念，ㄎ／ㄆ／ㄊ為收尾音，不另喊一拍，節奏與延音請跟著影片。團名、藝名與粉絲名使用英文，本名依使用者校訂使用空耳或讀音羅馬字，並非官方姓名寫法。RESCENE 拆拍以 RE! SCE! NE! 提示三拍，請依下方韓文喊。",
+          "displayEndBasis": "reviewed-source-caption",
+          "derivedFrom": {
+            "videoId": "7DZlkZ4bMpU",
+            "timeScale": 1.000050553,
+            "offsetSeconds": -25.517554
+          }
+        }
       }
     ],
     "chant": {

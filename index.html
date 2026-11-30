@@ -84,6 +84,12 @@
       background: #2f2f2f;
     }
 
+    #resumePrompt[hidden] { display: none; }
+    #playlistControls, #resumePrompt { margin: 12px 0 0; gap: 8px; justify-content: flex-start; }
+    #playlistPosition { flex-basis: 100%; color: #bbb; overflow-wrap: anywhere; }
+    #playlistSelect { flex: 1; min-width: 0; max-width: 32rem; height: 42px; border-radius: 10px; padding: 0 8px; color: #fff; background: #252525; border: 1px solid #444; }
+    #playlistControls button:disabled { opacity: .45; }
+
     .share-dialog {
       box-sizing: border-box;
       width: min(420px, calc(100% - 32px));
@@ -598,10 +604,49 @@
         margin-bottom: 12px;
       }
 
+      .toolbar input {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .toolbar button,
+      #playlistSelect {
+        min-height: 44px;
+      }
+
+      #playlistSelect {
+        max-width: none;
+      }
+
       .list {
         margin-top: 12px;
       }
 
+    }
+
+    @media (max-width: 480px) {
+      #playlistControls:not([hidden]) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #playlistPosition, #playlistSelect, #playlistRestriction {
+        grid-column: 1 / -1;
+      }
+
+      #playlistSelect {
+        width: 100%;
+        grid-row: 2;
+      }
+
+      #resumeMessage {
+        flex-basis: 100%;
+      }
+
+      #resumePrompt button {
+        flex: 1;
+      }
     }
 
     .info {
@@ -656,15 +701,7 @@
       <input id="srtFileInput" type="file" accept=".srt" />
     </div>
 
-    <nav id="playlistControls" class="toolbar" aria-label="播放清單" hidden style="display:none">
-      <span id="playlistPosition" aria-live="polite"></span>
-      <button type="button" id="playlistPrevious">上一支</button>
-      <button type="button" id="playlistNext">下一支</button>
-      <span id="playlistRestriction" role="status" hidden>
-        這支影片無法在此播放。
-        <a class="library-back-link" id="playlistOriginal" target="_blank" rel="noopener noreferrer">到 YouTube 觀看 ↗</a>
-      </span>
-    </nav>
+
 
     <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
       <header>
@@ -682,11 +719,7 @@
       <span id="shareStatus" role="status"></span>
     </dialog>
 
-    <div id="resumePrompt" hidden style="margin: 0 0 12px; padding: 12px; border: 1px solid #666; border-radius: 8px;">
-      <span id="resumeMessage" role="status" aria-live="polite"></span>
-      <button id="resumePlayBtn" type="button">繼續播放</button>
-      <button id="restartPlayBtn" type="button">從頭播放</button>
-    </div>
+
     <div class="player-wrap">
       <div class="player-surface">
       <div id="player"></div>
@@ -759,6 +792,21 @@
       </div>
     </div>
     </div>
+    <div id="resumePrompt" class="toolbar" hidden>
+      <span id="resumeMessage" role="status" aria-live="polite"></span>
+      <button id="resumePlayBtn" type="button">繼續播放</button>
+      <button id="restartPlayBtn" type="button">從頭播放</button>
+    </div>
+    <nav id="playlistControls" class="toolbar" aria-label="播放清單" hidden style="display:none">
+      <span id="playlistPosition" aria-live="polite"></span>
+      <button type="button" id="playlistPrevious">上一支</button>
+      <select id="playlistSelect" aria-label="選集"></select>
+      <button type="button" id="playlistNext">下一支</button>
+      <span id="playlistRestriction" role="status" hidden>
+        這支影片無法在此播放。
+        <a class="library-back-link" id="playlistOriginal" target="_blank" rel="noopener noreferrer">到 YouTube 觀看 ↗</a>
+      </span>
+    </nav>
     <div class="info" id="info">尚未載入字幕</div>
     <div class="list" id="subtitleList"></div>
 
@@ -844,6 +892,18 @@
     const nextButton = document.getElementById("playlistNext");
     const playlistRestriction = document.getElementById("playlistRestriction");
 
+    const queueSelect = document.getElementById("playlistSelect");
+    if (queueIndex >= 0 && queueIds.length > 1) {
+      queueIds.forEach((id, index) => queueSelect.add(new Option("第 " + (index + 1) + " 支", id)));
+      fetch("data/library.json").then(response => response.json()).then(({ works }) => {
+        const titles = new Map(works.map(work => [new URL(work.url, location.href).searchParams.get("v"), work.title]));
+        for (const option of queueSelect.options) {
+          if (titles.get(option.value)) option.textContent += " · " + titles.get(option.value);
+        }
+      }).catch(() => { /* Keep numbered options when the catalog is unavailable. */ });
+    }
+    queueSelect.addEventListener("change", () => moveInQueue(queueSelect.selectedIndex - queueIndex));
+
     function handleQueueError(event) {
       if (queueIndex < 0 || ![101, 150].includes(event.data)) return;
       const id = queueIds[queueIndex];
@@ -858,7 +918,10 @@
       queueControls.hidden = queueIndex < 0;
       queueControls.style.display = queueIndex < 0 ? "none" : "";
       if (queueIndex < 0) return;
-      document.getElementById("playlistPosition").textContent = queueName + " · 第 " + (queueIndex + 1) + "／" + queueIds.length + " 支";
+      document.getElementById("playlistPosition").textContent = queueIds.length === 1 ? queueName : queueName + " · 共 " + queueIds.length + " 支";
+      previousButton.hidden = nextButton.hidden = queueSelect.hidden = queueIds.length === 1;
+      queueSelect.selectedIndex = queueIndex;
+      queueSelect.disabled = !player?.loadVideoById;
       previousButton.disabled = queueIndex === 0 || !player?.loadVideoById;
       nextButton.disabled = queueIndex === queueIds.length - 1 || !player?.loadVideoById;
       const back = new URLSearchParams({ playlist: queueName, sort: query.get("sort") || "upload-oldest" });

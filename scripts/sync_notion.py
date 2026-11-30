@@ -116,9 +116,34 @@ def convert_page(page, subtitle_dir):
         datetime.fromisoformat(created.replace("Z", "+00:00"))
     except (TypeError, ValueError):
         raise SyncError("作品缺少有效的 Notion 建立日期。") from None
-    return {"id": page["id"], "title": title, "tags": tags, "artist": " · ".join(tags) or "未分類",
+    return {"id": page["id"], **playlist_metadata(props), "title": title, "tags": tags, "artist": " · ".join(tags) or "未分類",
             "type": content_type, "date": created[:10], "dateLabel": "加入", "keywords": " ".join(tags + [content_type]).strip(),
             "url": translation, "sourceUrl": source, "image": image}
+
+
+def playlist_metadata(props):
+    return {"playlists": [option["name"] for option in props.get("播放清單", {}).get("multi_select", [])],
+            "uploadedAt": (props.get("YT 影片上傳時間", {}).get("date") or {}).get("start")}
+
+
+def refresh_playlist_metadata(api, retained):
+    # One paginated query also picks up edits to older works outside the first five.
+    pending = {work["id"]: work for work in retained}
+    body = {"page_size": 100}
+    seen = set()
+    while pending:
+        result = api("data_sources/358f1640-4163-802c-8573-000bffe5e0dc/query", body)
+        for page in result["results"]:
+            work = pending.pop(page["id"], None)
+            if work is not None:
+                work.update(playlist_metadata(page["properties"]))
+        if not result["has_more"]:
+            break
+        cursor = result.get("next_cursor")
+        if not cursor or cursor in seen:
+            raise SyncError("播放清單分頁不完整。")
+        seen.add(cursor)
+        body["start_cursor"] = cursor
 
 
 def request_api(token, endpoint, body=None):
@@ -363,6 +388,7 @@ def sync(api, output, subtitle_dir, download=download_uploaded_image, *, limit=N
         # Remove all refreshed IDs first, including works now explicitly opted out.
         refreshed = {page["id"] for page in pages}
         retained = [work for work in previous if work["id"] not in refreshed]
+        refresh_playlist_metadata(api, retained)
         restore_covers(retained, output.parent / "covers", fetch)
         works.extend(retained)
     if not works:

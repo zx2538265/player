@@ -180,7 +180,7 @@ test('actual page state and visibility hooks forward saves without loaded subtit
   const handlers = html.slice(html.indexOf('    function handleVisibilityChange()'), html.indexOf('    function handleSubtitleListClick('));
   const events = [];
   const context = {
-    document: { hidden: true }, window: {}, subtitleLoadingEl: { hidden: true },
+    document: { hidden: true }, window: {}, subtitleLoadingEl: { hidden: true }, queueIndex: -1,
     progress: { save: () => events.push('save'), state: state => events.push(state) },
     syncSubtitle() {}, refreshSyncTimerState() {}, stopSyncTimer() {}, revealPlayerSideTools() {},
     player: { pauseVideo() {} }, isSyncStateActive: false

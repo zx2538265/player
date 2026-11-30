@@ -27,10 +27,12 @@
     <section class="catalog" aria-label="搜尋與瀏覽作品">
       <form class="search-form" role="search"><label for="search">搜尋作品</label><div class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋標題、藝人或節目…" autocomplete="off"><button id="clear" type="button" hidden>清除</button></div></form>
       <div class="catalog-tools">
+        <label class="artist-select-label">播放清單<select id="playlist"><option value="">全部作品</option></select></label>
         <div class="artist-select-label"><span id="artist-label">藝人／團體</span><details id="artist-picker" class="filter-picker"><summary aria-label="選擇藝人／團體"><span id="artist-summary">全部藝人／團體</span><span aria-hidden="true">⌄</span></summary><div class="artist-menu"><button id="artist-all" type="button">清除選擇（顯示全部）</button><div id="artist-filter" role="group" aria-labelledby="artist-label"></div></div></details></div>
         <div class="artist-select-label"><span id="type-label">內容類型</span><details id="type-picker" class="filter-picker"><summary aria-label="選擇內容類型"><span id="type-summary">全部內容類型</span><span aria-hidden="true">⌄</span></summary><div class="artist-menu"><button id="type-all" type="button">清除選擇（顯示全部）</button><div id="type-filters" role="group" aria-labelledby="type-label"></div></div></details></div>
       </div>
       <div class="section-heading"><h2 id="works">作品一覽</h2><div class="results-tools"><p id="count" role="status" aria-live="polite"></p><label class="sort-label" for="sort">排序<select id="sort"><option value="curated">清單順序</option><option value="newest">原片日期：新到舊</option><option value="oldest">原片日期：舊到新</option></select></label></div></div>
+      <a id="play-list" hidden>從頭播放</a>
       <div id="grid" class="works-grid"></div>
       <div id="empty" class="empty" hidden><h3>沒有找到符合的作品</h3><p>換個關鍵字，或試試其他類型。</p><button id="reset" type="button">顯示全部作品</button></div>
       <noscript><p class="empty">請啟用 JavaScript 以瀏覽作品，或使用上方的 Notion 清單。</p></noscript>

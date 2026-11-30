@@ -3,8 +3,1567 @@
   "source": "notion",
   "orderSource": "notion-view",
   "viewId": "372f16404163804c947b000c5be27931",
-  "syncedAt": "2026-09-16T09:17:01.357706+00:00",
+  "syncedAt": "2026-11-30T11:20:33.229985+00:00",
   "works": [
+    {
+      "id": "428f1640-4163-81b7-9353-ff63a929e75d",
+      "title": "RESCENE〈百花繚亂〉錄音幕後，Minami 也當起錄音指導 🎙️",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-30",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=-glMdOcqLEo",
+      "sourceUrl": "https://www.youtube.com/watch?v=-glMdOcqLEo",
+      "image": "https://i.ytimg.com/vi/-glMdOcqLEo/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-30T11:00:00.000Z"
+    },
+    {
+      "id": "428f1640-4163-816e-9ab9-ca7ac76cfa0a",
+      "title": "RESCENE《歡迎光臨魔法秘境》〈Magic〉錄音幕後｜五位成員從獨唱到合錄",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-30",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=iiCtZWjvKeE",
+      "sourceUrl": "https://www.youtube.com/watch?v=iiCtZWjvKeE",
+      "image": "https://i.ytimg.com/vi/iiCtZWjvKeE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-30T05:00:00.000Z"
+    },
+    {
+      "id": "427f1640-4163-8132-b662-cd8f6512ba4f",
+      "title": "RESCENE Minami 生日直播 🎂 成員們的零點驚喜，還有媽媽挑項鍊時遇到粉絲的故事",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-11-29",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=yEljrN2x5iM",
+      "sourceUrl": "https://www.youtube.com/watch?v=yEljrN2x5iM",
+      "image": "https://i.ytimg.com/vi/yEljrN2x5iM/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-29T03:46:00.000Z"
+    },
+    {
+      "id": "426f1640-4163-81f9-9cca-e447300efe8c",
+      "title": "RESCENE《音樂中心》幕後花絮｜〈Inside Out〉椅子舞首秀、〈With〉預錄和 REMINE 玩成一片",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-28",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=Iee1ZRqTmQY",
+      "sourceUrl": "https://www.youtube.com/watch?v=Iee1ZRqTmQY",
+      "image": "https://i.ytimg.com/vi/Iee1ZRqTmQY/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-28T09:00:00.000Z"
+    },
+    {
+      "id": "425f1640-4163-8194-a795-c2dc9b015791",
+      "title": "RESCENE 20261128 直播｜喜歡牛膝湯嗎？深夜吃播，星星也來打招呼 🐶",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-11-27",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=8mPNjs6M_9o",
+      "sourceUrl": "https://www.youtube.com/live/8mPNjs6M_9o",
+      "image": "https://i.ytimg.com/vi/8mPNjs6M_9o/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-27T16:44:00.000Z"
+    },
+    {
+      "id": "425f1640-4163-8171-9d35-f002ddb24724",
+      "title": "RESCENE 20261127 直播｜Zena 生日快樂 🎂💜 捨不得吃的蛋糕，還有成員們的生日禮物",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-11-27",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=Mpo3ewHttyQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=Mpo3ewHttyQ",
+      "image": "https://i.ytimg.com/vi/Mpo3ewHttyQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-27T08:10:00.000Z"
+    },
+    {
+      "id": "424f1640-4163-81f2-8a76-d5c4c1850259",
+      "title": "RESCENE〈With〉｜STUDIO CHOOM 拍攝花絮：默契挑戰、互相指導結尾妖精",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-26",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=7bSe-42pIlU",
+      "sourceUrl": "https://youtu.be/7bSe-42pIlU",
+      "image": "https://i.ytimg.com/vi/7bSe-42pIlU/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-26T11:00:00.000Z"
+    },
+    {
+      "id": "424f1640-4163-815a-b236-e7d3b8d986ff",
+      "title": "RESCENE May、Zena 👑 和 ATEEZ 一起幫友榮公主過生日｜UP KTV 第二季 EP.6",
+      "tags": [
+        "RESCENE",
+        "ATEEZ"
+      ],
+      "artist": "RESCENE · ATEEZ",
+      "type": "綜藝",
+      "date": "2026-11-26",
+      "dateLabel": "加入",
+      "keywords": "RESCENE ATEEZ 綜藝",
+      "url": "https://allenka.com/?v=C07u_N3VHbk",
+      "sourceUrl": "https://www.youtube.com/watch?v=C07u_N3VHbk",
+      "image": "https://i.ytimg.com/vi/C07u_N3VHbk/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-26T09:30:00.000Z"
+    },
+    {
+      "id": "424f1640-4163-81eb-9512-de85618126d2",
+      "title": "RESCENE Woni、Minami｜《摯友小旅行》EP.1：跟著巨濟的女兒吃遍家鄉、猜拳下海",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-26",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=_GKSineBozo",
+      "sourceUrl": "https://www.youtube.com/watch?v=_GKSineBozo",
+      "image": "https://i.ytimg.com/vi/_GKSineBozo/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-11T08:00:00.000Z"
+    },
+    {
+      "id": "423f1640-4163-813a-8ed8-d6263b770735",
+      "title": "RESCENE 20261125 直播｜Liv 阿姨與 MZ 組 🖤❤️ 邊吃水果邊聊 MAMA 舞台幕後",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-11-25",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=YFc7d_J1uvI",
+      "sourceUrl": "https://www.youtube.com/watch?v=YFc7d_J1uvI",
+      "image": "https://i.ytimg.com/vi/YFc7d_J1uvI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-25T14:44:00.000Z"
+    },
+    {
+      "id": "421f1640-4163-8181-ab11-f6ba874c699c",
+      "title": "RESCENE〈With〉錄音幕後 🎙️ 從第一個音到最後一句 Runnin’ on",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-23",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=iocqXX77eb0",
+      "sourceUrl": "https://www.youtube.com/watch?v=iocqXX77eb0",
+      "image": "https://i.ytimg.com/vi/iocqXX77eb0/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-23T10:59:00.000Z"
+    },
+    {
+      "id": "421f1640-4163-8114-93de-c54fec69765a",
+      "title": "RESCENE〈With〉MV 幕後花絮｜五位小魔女的迪士尼片場日記 🪽",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-23",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=2DN8WkTkQ3I",
+      "sourceUrl": "https://www.youtube.com/watch?v=2DN8WkTkQ3I",
+      "image": "https://i.ytimg.com/vi/2DN8WkTkQ3I/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-23T05:00:00.000Z"
+    },
+    {
+      "id": "420f1640-4163-810d-aaee-f86dbaa60628",
+      "title": "BESTie 睽違 11 年全員合體！上《來吃飯吧》聊〈戀愛的條件〉翻紅",
+      "tags": [
+        "BESTie"
+      ],
+      "artist": "BESTie",
+      "type": "綜藝",
+      "date": "2026-11-22",
+      "dateLabel": "加入",
+      "keywords": "BESTie 綜藝",
+      "url": "https://allenka.com/?v=prw6wJGJroI",
+      "sourceUrl": "https://www.youtube.com/watch?v=prw6wJGJroI",
+      "image": "https://i.ytimg.com/vi/prw6wJGJroI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-21T12:00:00.000Z"
+    },
+    {
+      "id": "420f1640-4163-8124-9694-e95a26ba1272",
+      "title": "RESCENE Woni｜《全知干預視角》先公開：帶巨濟美食來探班",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-22",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=OxxzofD3bEY",
+      "sourceUrl": "https://www.youtube.com/watch?v=OxxzofD3bEY",
+      "image": "https://i.ytimg.com/vi/OxxzofD3bEY/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-21T04:22:00.000Z"
+    },
+    {
+      "id": "41df1640-4163-8182-b844-d8c42b093791",
+      "title": "RESCENE《PULSE》舞蹈練習幕後花絮",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=uimf1XEv_Ow",
+      "sourceUrl": "https://www.youtube.com/watch?v=uimf1XEv_Ow",
+      "image": "https://i.ytimg.com/vi/uimf1XEv_Ow/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-19T11:00:00.000Z"
+    },
+    {
+      "id": "41df1640-4163-81f9-ad81-f3dddb91385d",
+      "title": "ATEEZ × RESCENE May、Zena 🎤《UP KTV 2》EP.5 秋日綜藝感對決",
+      "tags": [
+        "RESCENE",
+        "ATEEZ"
+      ],
+      "artist": "RESCENE · ATEEZ",
+      "type": "綜藝",
+      "date": "2026-11-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE ATEEZ 綜藝",
+      "url": "https://allenka.com/?v=6_82xa4Bs-c",
+      "sourceUrl": "https://www.youtube.com/watch?v=6_82xa4Bs-c",
+      "image": "https://i.ytimg.com/vi/6_82xa4Bs-c/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-19T10:00:00.000Z"
+    },
+    {
+      "id": "41cf1640-4163-81e9-ab2b-e74d1273361e",
+      "title": "崔始源 × 噶瑪蘭｜品牌大使廣告拍攝 VLOG 🥃",
+      "tags": [
+        "始源",
+        "SUPER JUNIOR"
+      ],
+      "artist": "始源 · SUPER JUNIOR",
+      "type": "VLOG",
+      "date": "2026-11-18",
+      "dateLabel": "加入",
+      "keywords": "始源 SUPER JUNIOR VLOG",
+      "url": "https://allenka.com/?v=wlCl4UAEN7s",
+      "sourceUrl": "https://www.youtube.com/watch?v=wlCl4UAEN7s",
+      "image": "https://i.ytimg.com/vi/wlCl4UAEN7s/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-18T11:00:00.000Z"
+    },
+    {
+      "id": "41af1640-4163-81f2-9965-c58d63ee6105",
+      "title": "RESCENE《PAGES OF YOUTH》2027 年度寫真拍攝幕後",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-16",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=DbOcwO0cdqg",
+      "sourceUrl": "https://www.youtube.com/watch?v=DbOcwO0cdqg",
+      "image": "https://i.ytimg.com/vi/DbOcwO0cdqg/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-16T11:00:00.000Z"
+    },
+    {
+      "id": "418f1640-4163-81ee-af86-ea05f9b6ed55",
+      "title": "RESCENE《Music Bank》專訪｜〈With〉冠軍候補與麝香葡萄安可公約",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-14",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=LzHcZn5VivQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=LzHcZn5VivQ",
+      "image": "https://i.ytimg.com/vi/LzHcZn5VivQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-14T06:30:00.000Z"
+    },
+    {
+      "id": "418f1640-4163-8105-815f-f7d6867e3b0e",
+      "title": "RESCENE YTN 專訪第二部｜以上是 RESCENE！",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-14",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=dFob30x-BZ4",
+      "sourceUrl": "https://www.youtube.com/watch?v=dFob30x-BZ4",
+      "image": "https://i.ytimg.com/vi/dFob30x-BZ4/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-14T00:00:00.000Z"
+    },
+    {
+      "id": "417f1640-4163-81f9-aef2-cca11341a295",
+      "title": "RESCENE｜餘談 TRIVIA：Minami、Zena、May 的舞台背後小問答",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-13",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=vrWv-Sn6yok",
+      "sourceUrl": "https://www.youtube.com/watch?v=vrWv-Sn6yok",
+      "image": "https://i.ytimg.com/vi/vrWv-Sn6yok/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-13T13:00:00.000Z"
+    },
+    {
+      "id": "417f1640-4163-81e2-a11d-f0029c379851",
+      "title": "RESCENE｜《最健康》休息室突襲未播花絮（全片）",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-13",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=OFyRCfciOxI",
+      "sourceUrl": "https://www.youtube.com/watch?v=OFyRCfciOxI",
+      "image": "https://i.ytimg.com/vi/OFyRCfciOxI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-12T11:00:00.000Z"
+    },
+    {
+      "id": "417f1640-4163-8117-9798-e90e91175e01",
+      "title": "RESCENE｜THE SHOW JJaeLiView 幕後花絮：墮天使問答",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-13",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=GG78nzRlJBw",
+      "sourceUrl": "https://www.youtube.com/watch?v=GG78nzRlJBw",
+      "image": "https://i.ytimg.com/vi/GG78nzRlJBw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-13T03:00:00.000Z"
+    },
+    {
+      "id": "416f1640-4163-8132-a4bd-c1f0569066cc",
+      "title": "RESCENE《音樂中心》預錄幕後｜和 REMINE 一起完成的舞台",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-12",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=DbhS69fmDsg",
+      "sourceUrl": "https://www.youtube.com/watch?v=DbhS69fmDsg",
+      "image": "https://i.ytimg.com/vi/DbhS69fmDsg/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-12T09:07:00.000Z"
+    },
+    {
+      "id": "416f1640-4163-8195-bbd5-d11a94306383",
+      "title": "TREASURE × RESCENE 🍂 UP KTV 第二季 EP.4｜比手畫腳，怎麼比成這樣？！",
+      "tags": [
+        "TREASURE",
+        "RESCENE"
+      ],
+      "artist": "TREASURE · RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-12",
+      "dateLabel": "加入",
+      "keywords": "TREASURE RESCENE 綜藝",
+      "url": "https://allenka.com/?v=WuuyBUmpxTE",
+      "sourceUrl": "https://www.youtube.com/watch?v=WuuyBUmpxTE",
+      "image": "https://i.ytimg.com/vi/WuuyBUmpxTE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-12T10:00:00.000Z"
+    },
+    {
+      "id": "415f1640-4163-81ea-a936-e9eef129fe20",
+      "title": "RESCENE｜THE SHOW JJaeLiView：粉絲心意大考驗",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-11",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=z692EntxDBc",
+      "sourceUrl": "https://www.youtube.com/watch?v=z692EntxDBc",
+      "image": "https://i.ytimg.com/vi/z692EntxDBc/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-11T11:52:00.000Z"
+    },
+    {
+      "id": "415f1640-4163-8183-b352-ef99af79e7eb",
+      "title": "RESCENE｜躲貓貓2 EP.08 搶先公開：全都是我的",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-11",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=3HUIX3oopGw",
+      "sourceUrl": "https://www.youtube.com/watch?v=3HUIX3oopGw",
+      "image": "https://i.ytimg.com/vi/3HUIX3oopGw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-11T09:00:00.000Z"
+    },
+    {
+      "id": "413f1640-4163-81ae-8ca6-ec27aafae456",
+      "title": "RESCENE〈With〉MV 幕後花絮",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-09",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=T7JNQkdLTiI",
+      "sourceUrl": "https://www.youtube.com/watch?v=T7JNQkdLTiI",
+      "image": "https://i.ytimg.com/vi/T7JNQkdLTiI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-09T10:59:00.000Z"
+    },
+    {
+      "id": "412f1640-4163-81a8-81e2-f9cd59db7838",
+      "title": "RESCENE｜百花繚亂派對 🌹 花路還是下班路？",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-08",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=OjO5Z3v2Tlw",
+      "sourceUrl": "https://www.youtube.com/watch?v=OjO5Z3v2Tlw",
+      "image": "https://i.ytimg.com/vi/OjO5Z3v2Tlw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-08T11:00:00.000Z"
+    },
+    {
+      "id": "411f1640-4163-8164-aad2-cfe93a60b13c",
+      "title": "RESCENE Spotify Podcast 限定片段｜一年前許下的願望，我們正在慢慢實現",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-07",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=h9Hd5M71Llw",
+      "sourceUrl": "https://www.youtube.com/watch?v=h9Hd5M71Llw",
+      "image": "https://i.ytimg.com/vi/h9Hd5M71Llw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-07T01:29:00.000Z"
+    },
+    {
+      "id": "411f1640-4163-816a-9811-e028ff54571a",
+      "title": "RESCENE YTN 專訪｜大家好，我們是 RESCENE，請多多指教！",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-11-07",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=d7Yo1eGUpeQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=d7Yo1eGUpeQ",
+      "image": "https://i.ytimg.com/vi/d7Yo1eGUpeQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-07T00:00:00.000Z"
+    },
+    {
+      "id": "410f1640-4163-8137-a659-d7f5c9ad2609",
+      "title": "RESCENE Spotify 隨機播放秀｜聞到我的漢方洗髮精香了吧",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-06",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=Av2cbx41eyE",
+      "sourceUrl": "https://www.youtube.com/watch?v=Av2cbx41eyE",
+      "image": "https://i.ytimg.com/vi/Av2cbx41eyE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-06T11:00:00.000Z"
+    },
+    {
+      "id": "410f1640-4163-8137-b45d-e930fc38130c",
+      "title": "RESCENE《捉迷藏 2》EP.08 預告｜我真的好怕",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-06",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=prhk7El1ezk",
+      "sourceUrl": "https://www.youtube.com/watch?v=prhk7El1ezk",
+      "image": "https://i.ytimg.com/vi/prhk7El1ezk/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-06T10:00:00.000Z"
+    },
+    {
+      "id": "410f1640-4163-8116-bbfa-eef1cde857eb",
+      "title": "RESCENE × 友利銀行〈我們做得到〉幕後花絮",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-06",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=spN_ZVoONdg",
+      "sourceUrl": "https://www.youtube.com/watch?v=spN_ZVoONdg",
+      "image": "https://i.ytimg.com/vi/spN_ZVoONdg/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-06T08:00:00.000Z"
+    },
+    {
+      "id": "410f1640-4163-815b-942e-e97864924592",
+      "title": "RESCENE〈Guess Who〉拍攝花絮｜新手女巫登場",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-06",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=xlLt1JENQWQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=xlLt1JENQWQ",
+      "image": "https://i.ytimg.com/vi/xlLt1JENQWQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-05T23:00:00.000Z"
+    },
+    {
+      "id": "40ff1640-4163-810a-99a9-de4bb9b0edf0",
+      "title": "RESCENE〈PULSE〉封面拍攝花絮｜天使從天而降",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-05",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=0olI9n7KozQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=0olI9n7KozQ",
+      "image": "https://i.ytimg.com/vi/0olI9n7KozQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-05T11:00:00.000Z"
+    },
+    {
+      "id": "40ff1640-4163-81f6-bfa4-c3012d787f50",
+      "title": "RESCENE May、Zena🍂 UP KTV 第二季 EP.3｜與 TREASURE 的秋季運動會！為了韓牛拚了",
+      "tags": [
+        "RESCENE",
+        "TREASURE"
+      ],
+      "artist": "RESCENE · TREASURE",
+      "type": "綜藝",
+      "date": "2026-11-05",
+      "dateLabel": "加入",
+      "keywords": "RESCENE TREASURE 綜藝",
+      "url": "https://allenka.com/?v=5m4GBsw-JUY",
+      "sourceUrl": "https://www.youtube.com/watch?v=5m4GBsw-JUY",
+      "image": "https://i.ytimg.com/vi/5m4GBsw-JUY/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "40ff1640-4163-81db-b8fb-fe8e008653d1",
+      "title": "RESCENE｜MAMA 倒數15天，外星舞步搶門票 👽",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-05",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=aJ61F8L9wmM",
+      "sourceUrl": "https://www.youtube.com/watch?v=aJ61F8L9wmM",
+      "image": "https://i.ytimg.com/vi/aJ61F8L9wmM/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-05T05:00:00.000Z"
+    },
+    {
+      "id": "40ef1640-4163-8176-a5a2-f5f95ec41d4d",
+      "title": "RESCENE〈With〉MV 初反應",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-11-04",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=2-PnDIvhIzc",
+      "sourceUrl": "https://www.youtube.com/watch?v=2-PnDIvhIzc",
+      "image": "https://i.ytimg.com/vi/2-PnDIvhIzc/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-04T11:00:00.000Z"
+    },
+    {
+      "id": "40df1640-4163-81e9-b5c6-f0350323aca4",
+      "title": "RESCENE《PULSE》回歸 SHOWCASE｜新專輯介紹與成員互動",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-11-03",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=1BC-953eVP4",
+      "sourceUrl": "https://www.youtube.com/watch?v=1BC-953eVP4",
+      "image": "https://i.ytimg.com/vi/1BC-953eVP4/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-03T12:43:00.000Z"
+    },
+    {
+      "id": "40df1640-4163-81e0-bd03-d06339a93771",
+      "title": "RESCENE 練習室突襲｜偷偷來訪的客人",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-03",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=oR--AmI7iHc",
+      "sourceUrl": "https://www.youtube.com/watch?v=oR--AmI7iHc",
+      "image": "https://i.ytimg.com/vi/oR--AmI7iHc/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-11-03T09:00:00.000Z"
+    },
+    {
+      "id": "40cf1640-4163-81b6-85f2-d37f6576cc58",
+      "title": "Mimi《Mimi 的美味》｜CU，這樣就算盡力了？",
+      "tags": [
+        "Mimi"
+      ],
+      "artist": "Mimi",
+      "type": "綜藝",
+      "date": "2026-11-02",
+      "dateLabel": "加入",
+      "keywords": "Mimi 綜藝",
+      "url": "https://allenka.com/?v=NCvYOYNP_Go",
+      "sourceUrl": "https://www.youtube.com/watch?v=NCvYOYNP_Go",
+      "image": "https://i.ytimg.com/vi/NCvYOYNP_Go/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-11-02T07:40:00.000Z"
+    },
+    {
+      "id": "40bf1640-4163-8102-af2c-cda19f2d1c57",
+      "title": "RESCENE Woni × May《安沅請關》｜尋找 Woni（特別篇）",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-11-01",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=Ky4R8o5cTKQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=Ky4R8o5cTKQ",
+      "image": "https://i.ytimg.com/vi/Ky4R8o5cTKQ/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "id": "409f1640-4163-810f-bbf9-f73992c0de2f",
+      "title": "RESCENE Minami《Tingle Room》｜美少女親自餵感冒藥？好好吃！",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-10-30",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=oZj1hhA3PTE",
+      "sourceUrl": "https://www.youtube.com/watch?v=oZj1hhA3PTE",
+      "image": "https://i.ytimg.com/vi/oZj1hhA3PTE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-06T09:01:00.000Z"
+    },
+    {
+      "id": "409f1640-4163-817d-b904-eaf1053d895e",
+      "title": "RESCENE Minami《Tingle Room》｜生病了？辣妹 Minami 幫你治好！",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-10-30",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=X2UF2YQCZ7w",
+      "sourceUrl": "https://www.youtube.com/watch?v=X2UF2YQCZ7w",
+      "image": "https://i.ytimg.com/vi/X2UF2YQCZ7w/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-06T09:00:00.000Z"
+    },
+    {
+      "id": "408f1640-4163-81f1-a075-f3c24a23e6b1",
+      "title": "RESCENE May、Zena🍳 UP KTV 第二季 EP.2｜與 ALLDAY PROJECT 的抓狂拍檔！炒年糕料理對決",
+      "tags": [
+        "RESCENE",
+        "ALLDAY PROJECT"
+      ],
+      "artist": "RESCENE · ALLDAY PROJECT",
+      "type": "綜藝",
+      "date": "2026-10-29",
+      "dateLabel": "加入",
+      "keywords": "RESCENE ALLDAY PROJECT 綜藝",
+      "url": "https://allenka.com/?v=ZZ55Z2l1XXE",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZZ55Z2l1XXE",
+      "image": "https://i.ytimg.com/vi/ZZ55Z2l1XXE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-29T10:00:00.000Z"
+    },
+    {
+      "id": "404f1640-4163-8158-b3fc-c483b0e23649",
+      "title": "RESCENE💫 沒有 Woni 的世界觀！辣妹特訓與聖水洞方言之旅",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-10-25",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=1kHqK1oqHzc",
+      "sourceUrl": "https://www.youtube.com/watch?v=1kHqK1oqHzc",
+      "image": "https://i.ytimg.com/vi/1kHqK1oqHzc/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-10-25T10:00:00.000Z"
+    },
+    {
+      "id": "404f1640-4163-8141-88bb-e9565430f155",
+      "title": "NMIXX Lily、海嫄的白飯小偷與白飯警察｜Mo-Meok TV EP.35",
+      "tags": [
+        "NMIXX"
+      ],
+      "artist": "NMIXX",
+      "type": "綜藝",
+      "date": "2026-10-25",
+      "dateLabel": "加入",
+      "keywords": "NMIXX 綜藝",
+      "url": "https://allenka.com/?v=b2UZwWYa7z0",
+      "sourceUrl": "https://www.youtube.com/watch?v=b2UZwWYa7z0",
+      "image": "https://i.ytimg.com/vi/b2UZwWYa7z0/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-23T13:00:00.000Z"
+    },
+    {
+      "id": "402f1640-4163-819f-9377-f0696229e5e3",
+      "title": "崔始源｜連續兩年來台北大巨蛋開球，還有 L.S.S. 祝賀舞台！⚾️",
+      "tags": [
+        "始源",
+        "SUPER JUNIOR"
+      ],
+      "artist": "始源 · SUPER JUNIOR",
+      "type": "VLOG",
+      "date": "2026-10-23",
+      "dateLabel": "加入",
+      "keywords": "始源 SUPER JUNIOR VLOG",
+      "url": "https://allenka.com/?v=-AwedGHkx9s",
+      "sourceUrl": "https://www.youtube.com/watch?v=-AwedGHkx9s",
+      "image": "https://i.ytimg.com/vi/-AwedGHkx9s/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-23T09:00:00.000Z"
+    },
+    {
+      "id": "401f1640-4163-818d-8fac-ef8db4b05b93",
+      "title": "RESCENE May、Zena🎤 UP KTV 第二季開張！與 ALLDAY PROJECT 尋找夢幻搭檔",
+      "tags": [
+        "RESCENE",
+        "ALLDAY PROJECT"
+      ],
+      "artist": "RESCENE · ALLDAY PROJECT",
+      "type": "綜藝",
+      "date": "2026-10-22",
+      "dateLabel": "加入",
+      "keywords": "RESCENE ALLDAY PROJECT 綜藝",
+      "url": "https://allenka.com/?v=GAiZy3yoDto",
+      "sourceUrl": "https://www.youtube.com/watch?v=GAiZy3yoDto",
+      "image": "https://i.ytimg.com/vi/GAiZy3yoDto/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-22T10:00:00.000Z"
+    },
+    {
+      "id": "401f1640-4163-8188-9378-f87e4dfe1788",
+      "title": "惠利｜第一次挑戰 ASMR，冬日療癒聲音與捏捏樂初體驗 ❄️",
+      "tags": [
+        "惠利"
+      ],
+      "artist": "惠利",
+      "type": "開箱／分享",
+      "date": "2026-10-22",
+      "dateLabel": "加入",
+      "keywords": "惠利 開箱／分享",
+      "url": "https://allenka.com/?v=KsRxupJETgk",
+      "sourceUrl": "https://www.youtube.com/watch?v=KsRxupJETgk",
+      "image": "https://i.ytimg.com/vi/KsRxupJETgk/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-22T08:00:00.000Z"
+    },
+    {
+      "id": "400f1640-4163-81a9-ac3b-d0d02e0c28d0",
+      "title": "RESCENE🏆 2026 TMA 頒獎典禮幕後，驚喜雙獎與感動時刻",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-21",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=xcGwV9UO_ZY",
+      "sourceUrl": "https://www.youtube.com/watch?v=xcGwV9UO_ZY",
+      "image": "https://i.ytimg.com/vi/xcGwV9UO_ZY/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-21T10:59:00.000Z"
+    },
+    {
+      "id": "3fcf1640-4163-81b1-a56a-f7cf9e094840",
+      "title": "RESCENE｜姊姊，你背著我去拍攝了？📔",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-10-17",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=3Vb2TGjxDes",
+      "sourceUrl": "https://www.youtube.com/watch?v=3Vb2TGjxDes",
+      "image": "https://i.ytimg.com/vi/3Vb2TGjxDes/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-10-17T08:00:00.000Z"
+    },
+    {
+      "id": "3fcf1640-4163-81c6-8a2b-de2da79f095c",
+      "title": "Loco × RESCENE Minami🎙️〈TATA〉錄音幕後，從遠距離戀愛唱出浪漫",
+      "tags": [
+        "Loco",
+        "RESCENE"
+      ],
+      "artist": "Loco · RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-17",
+      "dateLabel": "加入",
+      "keywords": "Loco RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=kQZh-z7u1WI",
+      "sourceUrl": "https://www.youtube.com/watch?v=kQZh-z7u1WI",
+      "image": "https://i.ytimg.com/vi/kQZh-z7u1WI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-16T11:50:00.000Z"
+    },
+    {
+      "id": "3fbf1640-4163-8169-8e87-ce09a190e7ec",
+      "title": "RESCENE × Mimiminu🎓 MEGAPASS 廣告現場訪談，學生時代與方言挑戰",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-10-16",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=5oVNCSkiJSE",
+      "sourceUrl": "https://www.youtube.com/watch?v=5oVNCSkiJSE",
+      "image": "https://i.ytimg.com/vi/5oVNCSkiJSE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-16T11:00:00.000Z"
+    },
+    {
+      "id": "3fbf1640-4163-8179-bf51-f229f7ab0233",
+      "title": "RESCENE Woni、Zena 開球幕後⚾ 方言大邱與球員們的追星現場",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-16",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=_5NSAyLDvtY",
+      "sourceUrl": "https://www.youtube.com/watch?v=_5NSAyLDvtY",
+      "image": "https://i.ytimg.com/vi/_5NSAyLDvtY/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-15T09:00:00.000Z"
+    },
+    {
+      "id": "3f9f1640-4163-8106-9d57-e08e5b610291",
+      "title": "RESCENE KakaoTalk 廣告幕後💗 拍攝趣事、方言台詞與冰淇淋時間",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-14",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=3OoTrPkjlyM",
+      "sourceUrl": "https://www.youtube.com/watch?v=3OoTrPkjlyM",
+      "image": "https://i.ytimg.com/vi/3OoTrPkjlyM/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-14T10:59:00.000Z"
+    },
+    {
+      "id": "3f8f1640-4163-81b2-a653-cfa75f628a81",
+      "title": "RESCENE SBS 新聞出演幕後🌸 Liv 生日驚喜，Woni 止不住眼淚的理由",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-13",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=RtdJ_IVYXto",
+      "sourceUrl": "https://www.youtube.com/watch?v=RtdJ_IVYXto",
+      "image": "https://i.ytimg.com/vi/RtdJ_IVYXto/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-13T09:30:00.000Z"
+    },
+    {
+      "id": "3f7f1640-4163-8120-8ef6-fb2483bb17ed",
+      "title": "RESCENE｜Minami 的大阪旅行，完蛋特輯 🎢😱",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "VLOG",
+      "date": "2026-10-12",
+      "dateLabel": "加入",
+      "keywords": "RESCENE VLOG",
+      "url": "https://allenka.com/?v=8e0FfuwOI9M",
+      "sourceUrl": "https://www.youtube.com/watch?v=8e0FfuwOI9M",
+      "image": "https://i.ytimg.com/vi/8e0FfuwOI9M/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-10-12T10:30:00.000Z"
+    },
+    {
+      "id": "3f7f1640-4163-81a7-847d-f29b0e7ee46f",
+      "title": "RESCENE SBS 完整專訪🌸 30分鐘未公開內容，從逆襲故事到未來夢想",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-10-12",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=9HUVzoaEDIA",
+      "sourceUrl": "https://www.youtube.com/watch?v=9HUVzoaEDIA",
+      "image": "https://i.ytimg.com/vi/9HUVzoaEDIA/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-12T09:22:00.000Z"
+    },
+    {
+      "id": "3f6f1640-4163-8174-9b45-d0176791a524",
+      "title": "RESCENE SBS 八點新聞專訪🌸 想成為像香氣一樣，長久留在記憶裡的團體",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-10-11",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=6DnrV_LnJg4",
+      "sourceUrl": "https://www.youtube.com/watch?v=6DnrV_LnJg4",
+      "image": "https://i.ytimg.com/vi/6DnrV_LnJg4/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-11T11:59:00.000Z"
+    },
+    {
+      "id": "3f6f1640-4163-81b1-b6ad-eb00f0575b06",
+      "title": "RESCENE｜Liv 生日直播 🎂💝",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-10-11",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=fCrQXP_2u3U",
+      "sourceUrl": "https://www.youtube.com/watch?v=fCrQXP_2u3U",
+      "image": "https://i.ytimg.com/vi/fCrQXP_2u3U/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-11T12:13:00.000Z"
+    },
+    {
+      "id": "3f2f1640-4163-81ea-ac8d-e839bd0ff5b2",
+      "title": "惠利 2026/10/07 直播 ❤️‍🔥 釜山下班路上",
+      "tags": [
+        "惠利"
+      ],
+      "artist": "惠利",
+      "type": "直播",
+      "date": "2026-10-07",
+      "dateLabel": "加入",
+      "keywords": "惠利 直播",
+      "url": "https://allenka.com/?v=ZMUf3R7B0Sw",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZMUf3R7B0Sw",
+      "image": "https://i.ytimg.com/vi/ZMUf3R7B0Sw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-07T13:24:00.000Z"
+    },
+    {
+      "id": "3f2f1640-4163-8145-99ab-c73e1f586337",
+      "title": "RESCENE 兩場頒獎典禮幕後🏆 領獎、拍挑戰，忙碌又幸福！",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-10-07",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=TqG08KO4kzk",
+      "sourceUrl": "https://www.youtube.com/watch?v=TqG08KO4kzk",
+      "image": "https://i.ytimg.com/vi/TqG08KO4kzk/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-07T10:59:00.000Z"
+    },
+    {
+      "id": "3f0f1640-4163-8116-89e0-ede1074b983e",
+      "title": "RESCENE｜Kkaeongi TV 🤍🩷📺",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-10-05",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=mt1YOrDqKHw",
+      "sourceUrl": "https://www.youtube.com/watch?v=mt1YOrDqKHw",
+      "image": "https://i.ytimg.com/vi/mt1YOrDqKHw/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-05T14:17:00.000Z"
+    },
+    {
+      "id": "3f0f1640-4163-8129-bb9e-e8ceb359b350",
+      "title": "RESCENE｜私心訪談：與你們一起走過喜怒哀樂 🥹",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "訪談／Q&A",
+      "date": "2026-10-05",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=rIUK3RryXwM",
+      "sourceUrl": "https://www.youtube.com/watch?v=rIUK3RryXwM",
+      "image": "https://i.ytimg.com/vi/rIUK3RryXwM/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-05T08:00:00.000Z"
+    },
+    {
+      "id": "3eff1640-4163-8104-88ec-d32e7718a0d0",
+      "title": "RESCENE｜大阪發生的事 🇯🇵",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "VLOG",
+      "date": "2026-10-04",
+      "dateLabel": "加入",
+      "keywords": "RESCENE VLOG",
+      "url": "https://allenka.com/?v=8tmaJYDMp5w",
+      "sourceUrl": "https://www.youtube.com/watch?v=8tmaJYDMp5w",
+      "image": "https://i.ytimg.com/vi/8tmaJYDMp5w/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-10-04T10:00:00.000Z"
+    },
+    {
+      "id": "3ecf1640-4163-8128-8046-f4d6b95e989c",
+      "title": "RESCENE｜尋找 LIV 與 MAY：悄悄到訪的客人 👀",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-10-01",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=26WwZmXYEuo",
+      "sourceUrl": "https://www.youtube.com/watch?v=26WwZmXYEuo",
+      "image": "https://i.ytimg.com/vi/26WwZmXYEuo/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-10-01T11:00:00.000Z"
+    },
+    {
+      "id": "3ebf1640-4163-81e7-aa0a-ef7d5ad50a61",
+      "title": "RESCENE｜MAY 的深夜直播 🌙",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-09-30",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=lkHYRzXyGnk",
+      "sourceUrl": "https://www.youtube.com/watch?v=lkHYRzXyGnk",
+      "image": "https://i.ytimg.com/vi/lkHYRzXyGnk/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-30T17:19:00.000Z"
+    },
+    {
+      "id": "3eaf1640-4163-819d-8929-d719f20d0532",
+      "title": "RESCENE《傳道士》EP.3 💚 薇娟帶 Liv、Minami、MAY 體驗韓醫診所，從緊張尖叫到舒服睡著！",
+      "tags": [
+        "RESCENE",
+        "薇娟"
+      ],
+      "artist": "RESCENE · 薇娟",
+      "type": "綜藝",
+      "date": "2026-09-29",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 薇娟 綜藝",
+      "url": "https://allenka.com/?v=frtKgyu5y_g",
+      "sourceUrl": "https://www.youtube.com/watch?v=frtKgyu5y_g",
+      "image": "https://i.ytimg.com/vi/frtKgyu5y_g/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-29T09:00:00.000Z"
+    },
+    {
+      "id": "3e7f1640-4163-817c-95bb-cf94f92bcc6d",
+      "title": "【惠琳 VLOG】圭琳第一次副食品挑戰👶🏻｜米糊與燕麥粥初體驗",
+      "tags": [
+        "惠琳"
+      ],
+      "artist": "惠琳",
+      "type": "VLOG",
+      "date": "2026-09-26",
+      "dateLabel": "加入",
+      "keywords": "惠琳 VLOG",
+      "url": "https://allenka.com/?v=DI2BwrludeI",
+      "sourceUrl": "https://www.youtube.com/watch?v=DI2BwrludeI",
+      "image": "https://i.ytimg.com/vi/DI2BwrludeI/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-25T13:00:00.000Z"
+    },
+    {
+      "id": "3e6f1640-4163-813e-a14a-eff3571a9541",
+      "title": "RESCENE｜2026 中秋問候：韓服送祝福，願望都實現 🌕",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-25",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=--s_1b5--w0",
+      "sourceUrl": "https://www.youtube.com/watch?v=--s_1b5--w0",
+      "image": "https://i.ytimg.com/vi/--s_1b5--w0/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-25T03:00:00.000Z"
+    },
+    {
+      "id": "3e4f1640-4163-8129-a4b2-c22241a6c266",
+      "title": "RESCENE｜KCON LA 2026 洛杉磯舞台幕後 ✨",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-09-23",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=1mG07rXW1hM",
+      "sourceUrl": "https://www.youtube.com/watch?v=1mG07rXW1hM",
+      "image": "https://i.ytimg.com/vi/1mG07rXW1hM/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-23T10:59:00.000Z"
+    },
+    {
+      "id": "3e2f1640-4163-8101-a3a1-dc2bb422d0f8",
+      "title": "RESCENE《偶像心動俱樂部》｜不是，我們是精靈耶！🧚‍♀️",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-21",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=mjUekIjNJ0w",
+      "sourceUrl": "https://www.youtube.com/watch?v=mjUekIjNJ0w",
+      "image": "https://i.ytimg.com/vi/mjUekIjNJ0w/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2025-07-07T09:01:00.000Z"
+    },
+    {
+      "id": "3e0f1640-4163-8155-a552-e8b72cf8793f",
+      "title": "《RESCENE突如其來》EP.03｜這就要回去了？畢業旅行最後一天",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=ZdhFhvm7L6I",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZdhFhvm7L6I",
+      "image": "https://i.ytimg.com/vi/ZdhFhvm7L6I/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-19T10:59:00.000Z"
+    },
+    {
+      "id": "3e0f1640-4163-8104-9043-ed0d5bff3837",
+      "title": "RESCENE《秘書鎮》預告｜一起喊呀呼，爸爸輩經紀人招架不住！😂",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=IrH_XlT5B4A",
+      "sourceUrl": "https://www.youtube.com/watch?v=IrH_XlT5B4A",
+      "image": "https://i.ytimg.com/vi/IrH_XlT5B4A/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-18T16:21:00.000Z"
+    },
+    {
+      "id": "3e0f1640-4163-81e8-b184-e36cc133637c",
+      "title": "RESCENE《第二次突襲》｜全副武裝還是一秒被認出！😂",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=xCvbDeMKm3E",
+      "sourceUrl": "https://www.youtube.com/watch?v=xCvbDeMKm3E",
+      "image": "https://i.ytimg.com/vi/xCvbDeMKm3E/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-09-08T08:00:00.000Z"
+    },
+    {
+      "id": "3e0f1640-4163-816a-a3e3-cfcab3dbface",
+      "title": "RESCENE《偶像的沉默》｜變身阿姨團，碎念攻勢讓叔叔招架不住！😂",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-19",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=x8EU50FVB1k",
+      "sourceUrl": "https://www.youtube.com/watch?v=x8EU50FVB1k",
+      "image": "https://i.ytimg.com/vi/x8EU50FVB1k/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-04-14T11:01:00.000Z"
+    },
+    {
+      "id": "3dff1640-4163-815a-8975-c3a1711e48fb",
+      "title": "【惠琳 VLOG】產後首次雙人旅行／台北吃喝之旅",
+      "tags": [
+        "惠琳"
+      ],
+      "artist": "惠琳",
+      "type": "VLOG",
+      "date": "2026-09-18",
+      "dateLabel": "加入",
+      "keywords": "惠琳 VLOG",
+      "url": "https://allenka.com/?v=vd2uqyoG8qE",
+      "sourceUrl": "https://www.youtube.com/watch?v=vd2uqyoG8qE",
+      "image": "https://i.ytimg.com/vi/vd2uqyoG8qE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-18T13:00:00.000Z"
+    },
+    {
+      "id": "3dff1640-4163-81af-a764-ff8986435986",
+      "title": "【中秋特輯】ZENA 的 Trot 串燒｜RESCENE",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-18",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=JYUilbw34Z0",
+      "sourceUrl": "https://www.youtube.com/watch?v=JYUilbw34Z0",
+      "image": "https://i.ytimg.com/vi/JYUilbw34Z0/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-09-18T10:00:00.000Z"
+    },
+    {
+      "id": "3def1640-4163-8186-9a18-e77df57c97c5",
+      "title": "RESCENE 三人吃播閒聊｜麝香葡萄挑戰與聯名麵包開箱🍇",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "直播",
+      "date": "2026-09-17",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 直播",
+      "url": "https://allenka.com/?v=uvnpuCAz-FE",
+      "sourceUrl": "https://www.youtube.com/watch?v=uvnpuCAz-FE",
+      "image": "https://i.ytimg.com/vi/uvnpuCAz-FE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-17T15:53:00.000Z"
+    },
+    {
+      "id": "3def1640-4163-819e-868b-da67348ce336",
+      "title": "RESCENE《偶像的沉默》｜教官，你沒洗澡嗎？",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "綜藝",
+      "date": "2026-09-17",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=HJRim5C0L60",
+      "sourceUrl": "https://www.youtube.com/watch?v=HJRim5C0L60",
+      "image": "https://i.ytimg.com/vi/HJRim5C0L60/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2025-07-16T11:00:00.000Z"
+    },
+    {
+      "id": "3def1640-4163-81c0-b0ba-ddb5da9ad6ca",
+      "title": "【Kany × VIVIZ 信飛】減肥拚到懷疑人生😂｜This is Kany EP.11",
+      "tags": [
+        "Kany",
+        "VIVIZ",
+        "信飛"
+      ],
+      "artist": "Kany · VIVIZ · 信飛",
+      "type": "綜藝",
+      "date": "2026-09-17",
+      "dateLabel": "加入",
+      "keywords": "Kany VIVIZ 信飛 綜藝",
+      "url": "https://allenka.com/?v=z17BjEDqIDc",
+      "sourceUrl": "https://www.youtube.com/watch?v=z17BjEDqIDc",
+      "image": "https://i.ytimg.com/vi/z17BjEDqIDc/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-16T09:30:00.000Z"
+    },
+    {
+      "id": "3ddf1640-4163-81d9-881c-df6724a724f4",
+      "title": "RESCENE × Grainon 聯名款拍攝花絮｜口味爭奪戰與 MAY 生日驚喜🎂",
+      "tags": [
+        "RESCENE"
+      ],
+      "artist": "RESCENE",
+      "type": "幕後花絮",
+      "date": "2026-09-16",
+      "dateLabel": "加入",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=6uk5wKMjpoE",
+      "sourceUrl": "https://www.youtube.com/watch?v=6uk5wKMjpoE",
+      "image": "https://i.ytimg.com/vi/6uk5wKMjpoE/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-16T03:47:00.000Z"
+    },
+    {
+      "id": "3ddf1640-4163-81a1-a701-c236660a26d4",
+      "title": "【ifeye Kasia 直播】小猴子 Kasia🐵｜2026.09.12",
+      "tags": [
+        "Kasia",
+        "ifeye"
+      ],
+      "artist": "Kasia · ifeye",
+      "type": "直播",
+      "date": "2026-09-16",
+      "dateLabel": "加入",
+      "keywords": "Kasia ifeye 直播",
+      "url": "https://allenka.com/?v=d8ppKXyQipA",
+      "sourceUrl": "https://www.youtube.com/watch?v=d8ppKXyQipA",
+      "image": "https://i.ytimg.com/vi/d8ppKXyQipA/hqdefault.jpg",
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-12T10:43:00.000Z"
+    },
     {
       "id": "3ddf1640-4163-80e8-bd8e-fb8633107f18",
       "title": "2024 年剛出道不久的 RESCENE ✨ 五個人跑到 DGP 娛樂「求收留」",
@@ -12,14 +1571,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=r0aBwvfiNjY",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=r0aBwvfiNjY",
       "sourceUrl": "https://www.youtube.com/watch?v=r0aBwvfiNjY",
       "image": "https://i.ytimg.com/vi/r0aBwvfiNjY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2024-11-11T10:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-8008-9fc6-ecde59fa10a9",
@@ -28,14 +1589,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=PYzVqgqS09g",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=PYzVqgqS09g",
       "sourceUrl": "https://www.youtube.com/watch?v=PYzVqgqS09g",
       "image": "https://i.ytimg.com/vi/PYzVqgqS09g/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-04-15T09:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-80d5-b3b5-e0a75066031a",
@@ -44,14 +1607,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=VsdN3ZM9fvA",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=VsdN3ZM9fvA",
       "sourceUrl": "https://www.youtube.com/watch?v=VsdN3ZM9fvA",
       "image": "https://i.ytimg.com/vi/VsdN3ZM9fvA/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-27T12:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-80a3-aad1-dde26f1018be",
@@ -64,10 +1629,12 @@
       "date": "2026-09-16",
       "dateLabel": "加入",
       "keywords": "RESCENE 綜藝",
-      "url": "https://zx2538265.github.io/player/?v=agdQf7SDOLY",
+      "url": "https://allenka.com/?v=agdQf7SDOLY",
       "sourceUrl": "https://www.youtube.com/watch?v=agdQf7SDOLY",
       "image": "https://i.ytimg.com/vi/agdQf7SDOLY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-31T09:55:00.000Z"
     },
     {
       "id": "3ddf1640-4163-80f5-a604-e81a06a40b15",
@@ -76,14 +1643,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=ijkXse3qPG4",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=ijkXse3qPG4",
       "sourceUrl": "https://www.youtube.com/watch?v=ijkXse3qPG4",
       "image": "https://i.ytimg.com/vi/ijkXse3qPG4/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-12T10:59:00.000Z"
     },
     {
       "id": "3ddf1640-4163-8065-9721-ea29d6e68042",
@@ -96,10 +1665,12 @@
       "date": "2026-09-16",
       "dateLabel": "加入",
       "keywords": "RESCENE 綜藝",
-      "url": "https://zx2538265.github.io/player/?v=Wl7h2ySAN-o",
+      "url": "https://allenka.com/?v=Wl7h2ySAN-o",
       "sourceUrl": "https://www.youtube.com/watch?v=Wl7h2ySAN-o",
       "image": "https://i.ytimg.com/vi/Wl7h2ySAN-o/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-11T09:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-8023-81d1-c6bb720ada86",
@@ -108,14 +1679,18 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=GJuMbGXXedY",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=GJuMbGXXedY",
       "sourceUrl": "https://www.youtube.com/watch?v=GJuMbGXXedY",
       "image": "https://i.ytimg.com/vi/GJuMbGXXedY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-09-11T10:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-8064-a493-ffeaf87496be",
@@ -125,14 +1700,16 @@
         "Sana"
       ],
       "artist": "薇娟 · Sana",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-16",
       "dateLabel": "加入",
-      "keywords": "薇娟 Sana",
-      "url": "https://zx2538265.github.io/player/?v=p9-yJ2KngHg",
+      "keywords": "薇娟 Sana 綜藝",
+      "url": "https://allenka.com/?v=p9-yJ2KngHg",
       "sourceUrl": "https://www.youtube.com/watch?v=p9-yJ2KngHg",
       "image": "https://i.ytimg.com/vi/p9-yJ2KngHg/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-09T11:00:00.000Z"
     },
     {
       "id": "3ddf1640-4163-8060-acc7-d6e241a11268",
@@ -145,10 +1722,12 @@
       "date": "2026-09-16",
       "dateLabel": "加入",
       "keywords": "RESCENE 幕後花絮",
-      "url": "https://zx2538265.github.io/player/?v=DBhLrwux7Kg",
+      "url": "https://allenka.com/?v=DBhLrwux7Kg",
       "sourceUrl": "https://www.youtube.com/watch?v=DBhLrwux7Kg",
       "image": "https://i.ytimg.com/vi/DBhLrwux7Kg/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-09T05:30:00.000Z"
     },
     {
       "id": "3d6f1640-4163-8095-bb92-db7acc8153f1",
@@ -157,14 +1736,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "幕後花絮",
       "date": "2026-09-09",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=p-K5HcmIJwI",
+      "keywords": "RESCENE 幕後花絮",
+      "url": "https://allenka.com/?v=p-K5HcmIJwI",
       "sourceUrl": "https://www.youtube.com/watch?v=p-K5HcmIJwI",
       "image": "https://i.ytimg.com/vi/p-K5HcmIJwI/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-07T17:22:00.000Z"
     },
     {
       "id": "3d6f1640-4163-80a1-a4c7-fb2441c3a35d",
@@ -173,14 +1754,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-09",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=AprhNzAcfdc",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=AprhNzAcfdc",
       "sourceUrl": "https://www.youtube.com/watch?v=AprhNzAcfdc",
       "image": "https://i.ytimg.com/vi/AprhNzAcfdc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-07T11:09:00.000Z"
     },
     {
       "id": "3d6f1640-4163-80b9-97e5-f62ef396d2cc",
@@ -189,14 +1772,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-09",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=Tl8f4RWJnUc",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=Tl8f4RWJnUc",
       "sourceUrl": "https://www.youtube.com/watch?v=Tl8f4RWJnUc",
       "image": "https://i.ytimg.com/vi/Tl8f4RWJnUc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-05T10:59:00.000Z"
     },
     {
       "id": "3d6f1640-4163-80be-8f20-e56e268a15b2",
@@ -205,14 +1790,18 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-09-09",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=WQIerKK8zUQ",
+      "keywords": "RESCENE 訪談／Q&A",
+      "url": "https://allenka.com/?v=WQIerKK8zUQ",
       "sourceUrl": "https://www.youtube.com/watch?v=WQIerKK8zUQ",
       "image": "https://i.ytimg.com/vi/WQIerKK8zUQ/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-09-04T10:00:00.000Z"
     },
     {
       "id": "3d6f1640-4163-8000-8231-dcdf3119901b",
@@ -225,10 +1814,12 @@
       "date": "2026-09-09",
       "dateLabel": "加入",
       "keywords": "RESCENE 直播",
-      "url": "https://zx2538265.github.io/player/?v=10xhraj4ex0",
+      "url": "https://allenka.com/?v=10xhraj4ex0",
       "sourceUrl": "https://www.youtube.com/watch?v=10xhraj4ex0",
       "image": "https://i.ytimg.com/vi/10xhraj4ex0/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-03T14:58:00.000Z"
     },
     {
       "id": "3d6f1640-4163-808b-87bb-ee718f822c72",
@@ -238,14 +1829,16 @@
         "Sana"
       ],
       "artist": "RESCENE · Sana",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-09-09",
       "dateLabel": "加入",
-      "keywords": "RESCENE Sana",
-      "url": "https://zx2538265.github.io/player/?v=QMyViznjVlE",
+      "keywords": "RESCENE Sana 訪談／Q&A",
+      "url": "https://allenka.com/?v=QMyViznjVlE",
       "sourceUrl": "https://www.youtube.com/watch?v=QMyViznjVlE",
       "image": "https://i.ytimg.com/vi/QMyViznjVlE/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-03T10:00:00.000Z"
     },
     {
       "id": "3d0f1640-4163-806e-857b-e60d6cc3ce6b",
@@ -258,10 +1851,12 @@
       "date": "2026-09-03",
       "dateLabel": "加入",
       "keywords": "RESCENE 直播",
-      "url": "https://zx2538265.github.io/player/?v=4Xn-oG52pYM",
+      "url": "https://allenka.com/?v=4Xn-oG52pYM",
       "sourceUrl": "https://www.youtube.com/watch?v=4Xn-oG52pYM",
       "image": "https://i.ytimg.com/vi/4Xn-oG52pYM/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-02T17:19:00.000Z"
     },
     {
       "id": "3cef1640-4163-8074-9c54-e60f887b9ec7",
@@ -270,14 +1865,16 @@
         "薇娟"
       ],
       "artist": "薇娟",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-09-01",
       "dateLabel": "加入",
-      "keywords": "薇娟",
-      "url": "https://zx2538265.github.io/player/?v=LIOprmcC5nc",
+      "keywords": "薇娟 綜藝",
+      "url": "https://allenka.com/?v=LIOprmcC5nc",
       "sourceUrl": "https://www.youtube.com/watch?v=LIOprmcC5nc",
       "image": "https://i.ytimg.com/vi/LIOprmcC5nc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-09-01T10:03:00.000Z"
     },
     {
       "id": "3cef1640-4163-805a-a205-f96e70307ebc",
@@ -291,10 +1888,12 @@
       "date": "2026-09-01",
       "dateLabel": "加入",
       "keywords": "惠利 黃寅燁 幕後花絮",
-      "url": "https://zx2538265.github.io/player/?v=fla6vidE5rw",
+      "url": "https://allenka.com/?v=fla6vidE5rw",
       "sourceUrl": "https://www.youtube.com/watch?v=fla6vidE5rw",
       "image": "https://i.ytimg.com/vi/fla6vidE5rw/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-15T00:00:00.000Z"
     },
     {
       "id": "3cef1640-4163-8067-8bc7-ce54cc46179e",
@@ -307,10 +1906,12 @@
       "date": "2026-09-01",
       "dateLabel": "加入",
       "keywords": "RESCENE 直播",
-      "url": "https://zx2538265.github.io/player/?v=WAO9dDGcCsA",
+      "url": "https://allenka.com/?v=WAO9dDGcCsA",
       "sourceUrl": "https://www.youtube.com/watch?v=WAO9dDGcCsA",
       "image": "https://i.ytimg.com/vi/WAO9dDGcCsA/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-08-30T13:46:00.000Z"
     },
     {
       "id": "3cef1640-4163-8085-88a4-d1f74fbc5c5d",
@@ -323,10 +1924,12 @@
       "date": "2026-09-01",
       "dateLabel": "加入",
       "keywords": "惠利 直播",
-      "url": "https://zx2538265.github.io/player/?v=3AOnA7FcU_k",
+      "url": "https://allenka.com/?v=3AOnA7FcU_k",
       "sourceUrl": "https://www.youtube.com/watch?v=3AOnA7FcU_k",
       "image": "https://i.ytimg.com/vi/3AOnA7FcU_k/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-08-30T11:36:00.000Z"
     },
     {
       "id": "3cbf1640-4163-800b-a532-f053cd58af3f",
@@ -335,14 +1938,16 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-08-29",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=UWG8qF2sZTM",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=UWG8qF2sZTM",
       "sourceUrl": "https://www.youtube.com/watch?v=UWG8qF2sZTM",
       "image": "https://i.ytimg.com/vi/UWG8qF2sZTM/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-08-28T08:00:00.000Z"
     },
     {
       "id": "3cbf1640-4163-80f9-8db8-c75f5900b801",
@@ -351,14 +1956,18 @@
         "RESCENE"
       ],
       "artist": "RESCENE",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-08-29",
       "dateLabel": "加入",
-      "keywords": "RESCENE",
-      "url": "https://zx2538265.github.io/player/?v=EsKmhBMmqIM",
+      "keywords": "RESCENE 綜藝",
+      "url": "https://allenka.com/?v=EsKmhBMmqIM",
       "sourceUrl": "https://www.youtube.com/watch?v=EsKmhBMmqIM",
       "image": "https://i.ytimg.com/vi/EsKmhBMmqIM/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [
+        "安沅請關"
+      ],
+      "uploadedAt": "2026-08-28T10:00:00.000Z"
     },
     {
       "id": "3cbf1640-4163-8038-87da-ff9ca238f0de",
@@ -368,14 +1977,16 @@
         "惠琳"
       ],
       "artist": "惠利 · 惠琳",
-      "type": "",
+      "type": "VLOG",
       "date": "2026-08-29",
       "dateLabel": "加入",
-      "keywords": "惠利 惠琳",
-      "url": "https://zx2538265.github.io/player/?v=Qr6jPCG2EHE",
+      "keywords": "惠利 惠琳 VLOG",
+      "url": "https://allenka.com/?v=Qr6jPCG2EHE",
       "sourceUrl": "https://www.youtube.com/watch?v=Qr6jPCG2EHE",
       "image": "https://i.ytimg.com/vi/Qr6jPCG2EHE/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-08-28T13:00:00.000Z"
     },
     {
       "id": "3b6f1640-4163-80dd-91df-fc681cc34d73",
@@ -388,10 +1999,12 @@
       "date": "2026-08-08",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=DOzN2v7foLk",
+      "url": "https://allenka.com/?v=DOzN2v7foLk",
       "sourceUrl": "https://www.youtube.com/watch?v=DOzN2v7foLk",
       "image": "https://i.ytimg.com/vi/DOzN2v7foLk/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-08-07T13:12:00.000Z"
     },
     {
       "id": "3b6f1640-4163-807b-bbf6-d0ae224130ce",
@@ -404,10 +2017,12 @@
       "date": "2026-08-08",
       "dateLabel": "加入",
       "keywords": "惠琳 開箱／分享",
-      "url": "https://zx2538265.github.io/player/?v=wvWylymWbfY",
+      "url": "https://allenka.com/?v=wvWylymWbfY",
       "sourceUrl": "https://www.youtube.com/watch?v=wvWylymWbfY",
       "image": "https://i.ytimg.com/vi/wvWylymWbfY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-31T13:00:00.000Z"
     },
     {
       "id": "3b6f1640-4163-808f-b102-e82f9eb22a82",
@@ -420,10 +2035,12 @@
       "date": "2026-08-08",
       "dateLabel": "加入",
       "keywords": "惠琳 訪談／Q&A",
-      "url": "https://zx2538265.github.io/player/?v=0AdGB68AnVw",
+      "url": "https://allenka.com/?v=0AdGB68AnVw",
       "sourceUrl": "https://www.youtube.com/watch?v=0AdGB68AnVw",
       "image": "https://i.ytimg.com/vi/0AdGB68AnVw/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-24T13:00:00.000Z"
     },
     {
       "id": "3a7f1640-4163-8018-8f68-f758d5a1c0f7",
@@ -433,14 +2050,16 @@
         "黃寅燁"
       ],
       "artist": "惠利 · 黃寅燁",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-07-24",
       "dateLabel": "加入",
-      "keywords": "惠利 黃寅燁",
-      "url": "https://zx2538265.github.io/player/?v=fcushnFXTq4",
+      "keywords": "惠利 黃寅燁 訪談／Q&A",
+      "url": "https://allenka.com/?v=fcushnFXTq4",
       "sourceUrl": "https://www.youtube.com/watch?v=fcushnFXTq4",
       "image": "https://i.ytimg.com/vi/fcushnFXTq4/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-24T09:00:00.000Z"
     },
     {
       "id": "3a7f1640-4163-8099-ba79-ca104846babc",
@@ -450,14 +2069,16 @@
         "黃寅燁"
       ],
       "artist": "惠利 · 黃寅燁",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-07-24",
       "dateLabel": "加入",
-      "keywords": "惠利 黃寅燁",
-      "url": "https://zx2538265.github.io/player/?v=bG16L6FKAms",
+      "keywords": "惠利 黃寅燁 訪談／Q&A",
+      "url": "https://allenka.com/?v=bG16L6FKAms",
       "sourceUrl": "https://www.youtube.com/watch?v=bG16L6FKAms",
       "image": "https://i.ytimg.com/vi/bG16L6FKAms/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-20T06:00:00.000Z"
     },
     {
       "id": "3a3f1640-4163-80a4-9a69-e6737e8bb148",
@@ -470,10 +2091,12 @@
       "date": "2026-07-20",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=_hzfkQ7lc7w",
+      "url": "https://allenka.com/?v=_hzfkQ7lc7w",
       "sourceUrl": "https://www.youtube.com/watch?v=_hzfkQ7lc7w",
       "image": "https://i.ytimg.com/vi/_hzfkQ7lc7w/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-17T13:00:00.000Z"
     },
     {
       "id": "39af1640-4163-80b1-a03c-c8c7c973cc7b",
@@ -486,10 +2109,12 @@
       "date": "2026-07-11",
       "dateLabel": "加入",
       "keywords": "惠琳 開箱／分享",
-      "url": "https://zx2538265.github.io/player/?v=glHQdr82K8w",
+      "url": "https://allenka.com/?v=glHQdr82K8w",
       "sourceUrl": "https://www.youtube.com/watch?v=glHQdr82K8w",
       "image": "https://i.ytimg.com/vi/glHQdr82K8w/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-10T13:00:00.000Z"
     },
     {
       "id": "393f1640-4163-809c-98a8-c5ed29fbbeda",
@@ -502,10 +2127,12 @@
       "date": "2026-07-04",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=Fmiwd8WZND4",
+      "url": "https://allenka.com/?v=Fmiwd8WZND4",
       "sourceUrl": "https://youtu.be/Fmiwd8WZND4",
       "image": "https://i.ytimg.com/vi/Fmiwd8WZND4/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-07-03T13:00:00.000Z"
     },
     {
       "id": "38cf1640-4163-801c-9fa7-c42f35b549fe",
@@ -518,10 +2145,12 @@
       "date": "2026-06-27",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=Lyl-6lPBqVQ",
+      "url": "https://allenka.com/?v=Lyl-6lPBqVQ",
       "sourceUrl": "https://www.youtube.com/watch?v=Lyl-6lPBqVQ",
       "image": "https://i.ytimg.com/vi/Lyl-6lPBqVQ/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-26T13:00:00.000Z"
     },
     {
       "id": "38cf1640-4163-803b-8f94-f03a87f8c67b",
@@ -531,14 +2160,16 @@
         "惠琳"
       ],
       "artist": "惠利 · 惠琳",
-      "type": "",
+      "type": "VLOG",
       "date": "2026-06-27",
       "dateLabel": "加入",
-      "keywords": "惠利 惠琳",
-      "url": "https://zx2538265.github.io/player/?v=M5wLbuGZ3O0",
+      "keywords": "惠利 惠琳 VLOG",
+      "url": "https://allenka.com/?v=M5wLbuGZ3O0",
       "sourceUrl": "https://www.youtube.com/watch?v=M5wLbuGZ3O0",
       "image": "https://i.ytimg.com/vi/M5wLbuGZ3O0/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2019-08-12T03:00:00.000Z"
     },
     {
       "id": "38af1640-4163-80d0-9494-dfbffa6038bf",
@@ -551,10 +2182,12 @@
       "date": "2026-06-25",
       "dateLabel": "加入",
       "keywords": "惠利 直播",
-      "url": "https://zx2538265.github.io/player/?v=4GSnCJd58oY",
+      "url": "https://allenka.com/?v=4GSnCJd58oY",
       "sourceUrl": "https://weverse.io/hyeri/live/0-176571789",
       "image": "https://i.ytimg.com/vi/4GSnCJd58oY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-25T12:55:00.000Z"
     },
     {
       "id": "389f1640-4163-80a3-a65a-d73f2fb13d9f",
@@ -563,14 +2196,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-24",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=YSy_y9AmIsY",
+      "keywords": "惠利 訪談／Q&A",
+      "url": "https://allenka.com/?v=YSy_y9AmIsY",
       "sourceUrl": "https://www.youtube.com/watch?v=YSy_y9AmIsY",
       "image": "https://i.ytimg.com/vi/YSy_y9AmIsY/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-24T08:00:00.000Z"
     },
     {
       "id": "385f1640-4163-80ac-a7a6-ff4b51bcee47",
@@ -583,10 +2218,12 @@
       "date": "2026-06-20",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=VZA1oBI7WC8",
+      "url": "https://allenka.com/?v=VZA1oBI7WC8",
       "sourceUrl": "https://www.youtube.com/watch?v=VZA1oBI7WC8",
       "image": "https://i.ytimg.com/vi/VZA1oBI7WC8/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-19T14:42:00.000Z"
     },
     {
       "id": "384f1640-4163-80fb-bf95-d6c6c61c9da4",
@@ -599,10 +2236,12 @@
       "date": "2026-06-19",
       "dateLabel": "加入",
       "keywords": "惠利 直播",
-      "url": "https://zx2538265.github.io/player/?v=PxMsG4m0ys4",
+      "url": "https://allenka.com/?v=PxMsG4m0ys4",
       "sourceUrl": "https://weverse.io/hyeri/live/3-233330042",
       "image": "https://i.ytimg.com/vi/PxMsG4m0ys4/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-19T15:33:00.000Z"
     },
     {
       "id": "384f1640-4163-805c-9eea-cd51f7642378",
@@ -615,10 +2254,12 @@
       "date": "2026-06-19",
       "dateLabel": "加入",
       "keywords": "惠利 直播",
-      "url": "https://zx2538265.github.io/player/?v=dClPK8hQF8o",
+      "url": "https://allenka.com/?v=dClPK8hQF8o",
       "sourceUrl": "https://weverse.io/hyeri/live/0-176084381",
       "image": "https://i.ytimg.com/vi/dClPK8hQF8o/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-19T13:42:00.000Z"
     },
     {
       "id": "383f1640-4163-80be-be59-d75b57cc3e9e",
@@ -627,14 +2268,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "綜藝",
       "date": "2026-06-18",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=Fgz97drw5Dk",
+      "keywords": "惠利 綜藝",
+      "url": "https://allenka.com/?v=Fgz97drw5Dk",
       "sourceUrl": "https://www.youtube.com/watch?v=Fgz97drw5Dk",
       "image": "https://i.ytimg.com/vi/Fgz97drw5Dk/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-05T09:00:00.000Z"
     },
     {
       "id": "380f1640-4163-80b8-ac7b-da30df47d180",
@@ -647,10 +2290,12 @@
       "date": "2026-06-15",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=FdfEkPKGnPI",
+      "url": "https://allenka.com/?v=FdfEkPKGnPI",
       "sourceUrl": "https://www.youtube.com/watch?v=FdfEkPKGnPI",
       "image": "https://i.ytimg.com/vi/FdfEkPKGnPI/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-12T13:00:00.000Z"
     },
     {
       "id": "376f1640-4163-804e-acda-e1edad69ceb0",
@@ -663,10 +2308,12 @@
       "date": "2026-06-05",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=FUz25rAHyUI",
+      "url": "https://allenka.com/?v=FUz25rAHyUI",
       "sourceUrl": "https://www.youtube.com/watch?v=FUz25rAHyUI",
       "image": "https://i.ytimg.com/vi/FUz25rAHyUI/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-05T13:00:00.000Z"
     },
     {
       "id": "375f1640-4163-80e2-a44c-d68f2ac2f617",
@@ -675,14 +2322,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-04",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=29XaBJtMzoA",
+      "keywords": "惠利 訪談／Q&A",
+      "url": "https://allenka.com/?v=29XaBJtMzoA",
       "sourceUrl": "https://www.youtube.com/watch?v=29XaBJtMzoA",
       "image": "https://i.ytimg.com/vi/29XaBJtMzoA/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-04T11:29:00.000Z"
     },
     {
       "id": "375f1640-4163-808e-b6ca-f6ca33c2db84",
@@ -696,10 +2345,12 @@
       "date": "2026-06-04",
       "dateLabel": "加入",
       "keywords": "惠利 黃寅燁 幕後花絮",
-      "url": "https://zx2538265.github.io/player/?v=fXtxH71z85w",
+      "url": "https://allenka.com/?v=fXtxH71z85w",
       "sourceUrl": "https://youtu.be/fXtxH71z85w?si=zLmS7P7rYdHpvSoI",
       "image": "https://i.ytimg.com/vi/fXtxH71z85w/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-03T23:00:00.000Z"
     },
     {
       "id": "374f1640-4163-80c0-ba62-ca6f554c6ba0",
@@ -712,10 +2363,12 @@
       "date": "2026-06-03",
       "dateLabel": "加入",
       "keywords": "KiiiKiii 幕後花絮",
-      "url": "https://zx2538265.github.io/player/?v=WkaeOlzpOLc",
+      "url": "https://allenka.com/?v=WkaeOlzpOLc",
       "sourceUrl": "https://www.youtube.com/watch?v=WkaeOlzpOLc",
       "image": "https://i.ytimg.com/vi/WkaeOlzpOLc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-02T10:00:00.000Z"
     },
     {
       "id": "374f1640-4163-80bf-a48b-f72897b5a1c1",
@@ -724,14 +2377,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-03",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=Q_z2GuyRi8c",
+      "keywords": "惠利 訪談／Q&A",
+      "url": "https://allenka.com/?v=Q_z2GuyRi8c",
       "sourceUrl": "https://www.youtube.com/watch?v=Q_z2GuyRi8c",
       "image": "https://i.ytimg.com/vi/Q_z2GuyRi8c/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-06T04:03:00.000Z"
     },
     {
       "id": "374f1640-4163-80ab-8310-f25b091fde4d",
@@ -744,10 +2399,12 @@
       "date": "2026-06-03",
       "dateLabel": "加入",
       "keywords": "BABYMONSTER 廣告",
-      "url": "https://zx2538265.github.io/player/?v=IQ9Jl67ypbc",
+      "url": "https://allenka.com/?v=IQ9Jl67ypbc",
       "sourceUrl": "https://www.youtube.com/watch?v=IQ9Jl67ypbc",
       "image": "https://i.ytimg.com/vi/IQ9Jl67ypbc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-06T19:00:00.000Z"
     },
     {
       "id": "374f1640-4163-80a1-bb32-fc22a398102d",
@@ -760,10 +2417,12 @@
       "date": "2026-06-03",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=0nO1qs2GOYI",
+      "url": "https://allenka.com/?v=0nO1qs2GOYI",
       "sourceUrl": "https://www.youtube.com/watch?v=0nO1qs2GOYI",
       "image": "https://i.ytimg.com/vi/0nO1qs2GOYI/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-08T13:00:00.000Z"
     },
     {
       "id": "374f1640-4163-80cf-bfed-cade275654f9",
@@ -772,14 +2431,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-03",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=KZ0i4qzQeEI",
+      "keywords": "惠利 訪談／Q&A",
+      "url": "https://allenka.com/?v=KZ0i4qzQeEI",
       "sourceUrl": "https://youtu.be/KZ0i4qzQeEI",
       "image": "https://i.ytimg.com/vi/KZ0i4qzQeEI/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-14T22:00:00.000Z"
     },
     {
       "id": "373f1640-4163-8006-81db-d9de3e52a52f",
@@ -788,14 +2449,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-02",
       "dateLabel": "加入",
-      "keywords": "惠利",
-      "url": "https://zx2538265.github.io/player/?v=noU72YLDbj0",
+      "keywords": "惠利 訪談／Q&A",
+      "url": "https://allenka.com/?v=noU72YLDbj0",
       "sourceUrl": "https://www.youtube.com/shorts/noU72YLDbj0",
       "image": "https://i.ytimg.com/vi/noU72YLDbj0/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-06-02T08:00:00.000Z"
     },
     {
       "id": "372f1640-4163-8097-b984-dc3093aea24d",
@@ -808,10 +2471,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=leec8MnpCbw",
+      "url": "https://allenka.com/?v=leec8MnpCbw",
       "sourceUrl": "https://www.youtube.com/watch?v=leec8MnpCbw",
       "image": "https://i.ytimg.com/vi/leec8MnpCbw/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-15T13:01:00.000Z"
     },
     {
       "id": "372f1640-4163-80ed-8bf1-d2e7eddfcc09",
@@ -824,10 +2489,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "朴寶劍 幕後花絮",
-      "url": "https://zx2538265.github.io/player/?v=4Mokb3Kh53k",
+      "url": "https://allenka.com/?v=4Mokb3Kh53k",
       "sourceUrl": "https://www.youtube.com/watch?v=4Mokb3Kh53k",
       "image": "https://i.ytimg.com/vi/4Mokb3Kh53k/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-15T21:16:00.000Z"
     },
     {
       "id": "372f1640-4163-8017-b32f-ec943a309d3e",
@@ -836,14 +2503,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-01",
       "dateLabel": "加入",
-      "keywords": "惠利",
+      "keywords": "惠利 訪談／Q&A",
       "url": "https://www.threads.com/@allenka.0828/post/DYgkEIGjjFQ",
       "sourceUrl": "https://www.instagram.com/reels/DYgfLQHCtdi/",
       "image": "",
-      "imageSource": "none"
+      "imageSource": "none",
+      "playlists": [],
+      "uploadedAt": null
     },
     {
       "id": "372f1640-4163-80ab-93f8-d38a3d9a7241",
@@ -852,14 +2521,16 @@
         "惠利"
       ],
       "artist": "惠利",
-      "type": "",
+      "type": "訪談／Q&A",
       "date": "2026-06-01",
       "dateLabel": "加入",
-      "keywords": "惠利",
+      "keywords": "惠利 訪談／Q&A",
       "url": "https://www.threads.com/@allenka.0828/post/DYoXT-oDnBn",
       "sourceUrl": "https://www.instagram.com/reels/DYoMM6Ui8ms/",
       "image": "",
-      "imageSource": "none"
+      "imageSource": "none",
+      "playlists": [],
+      "uploadedAt": null
     },
     {
       "id": "372f1640-4163-80f2-9e8e-e3b8a50a1a10",
@@ -875,7 +2546,9 @@
       "url": "https://www.threads.com/@allenka.0828/post/DYouF9NjnPy",
       "sourceUrl": "https://www.instagram.com/p/DYopiyqhTmQ/",
       "image": "",
-      "imageSource": "none"
+      "imageSource": "none",
+      "playlists": [],
+      "uploadedAt": null
     },
     {
       "id": "372f1640-4163-8044-9bc9-d0c3dbac3fe7",
@@ -888,10 +2561,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "NMIXX 綜藝",
-      "url": "https://zx2538265.github.io/player/?v=60_UyRQ7vr4",
+      "url": "https://allenka.com/?v=60_UyRQ7vr4",
       "sourceUrl": "https://www.youtube.com/watch?v=60_UyRQ7vr4",
       "image": "https://i.ytimg.com/vi/60_UyRQ7vr4/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-22T09:00:00.000Z"
     },
     {
       "id": "372f1640-4163-8014-836a-dd7ee2a47c5e",
@@ -904,10 +2579,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=Avf6dlnJ0jc",
+      "url": "https://allenka.com/?v=Avf6dlnJ0jc",
       "sourceUrl": "https://youtu.be/Avf6dlnJ0jc?si=sDTihm46xSffgP_D",
       "image": "https://i.ytimg.com/vi/Avf6dlnJ0jc/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-22T14:46:00.000Z"
     },
     {
       "id": "372f1640-4163-80a2-b64a-e0b63ee587ba",
@@ -920,10 +2597,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "NMIXX 綜藝",
-      "url": "https://zx2538265.github.io/player/?v=V4A7SST5e7A",
+      "url": "https://allenka.com/?v=V4A7SST5e7A",
       "sourceUrl": "https://www.youtube.com/watch?v=V4A7SST5e7A",
       "image": "https://i.ytimg.com/vi/V4A7SST5e7A/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-15T09:00:00.000Z"
     },
     {
       "id": "372f1640-4163-8054-a65f-cf77496f48c7",
@@ -937,10 +2616,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "ITZY 彩領 綜藝",
-      "url": "https://zx2538265.github.io/player/?v=PiCRDMMZj2w",
+      "url": "https://allenka.com/?v=PiCRDMMZj2w",
       "sourceUrl": "https://www.youtube.com/watch?v=PiCRDMMZj2w",
       "image": "https://i.ytimg.com/vi/PiCRDMMZj2w/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-29T13:00:00.000Z"
     },
     {
       "id": "372f1640-4163-80c6-8a29-eb153a0d134a",
@@ -953,10 +2634,12 @@
       "date": "2026-06-01",
       "dateLabel": "加入",
       "keywords": "惠利 直播",
-      "url": "https://zx2538265.github.io/player/?v=Q8nK8dgTSE0",
+      "url": "https://allenka.com/?v=Q8nK8dgTSE0",
       "sourceUrl": "https://weverse.io/hyeri/live/4-231239348",
       "image": "https://i.ytimg.com/vi/Q8nK8dgTSE0/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-27T16:30:00.000Z"
     },
     {
       "id": "371f1640-4163-8078-b7bf-dde739a72399",
@@ -969,11 +2652,12 @@
       "date": "2026-05-31",
       "dateLabel": "加入",
       "keywords": "惠琳 VLOG",
-      "url": "https://zx2538265.github.io/player/?v=Rk-MIuMvLEU",
+      "url": "https://allenka.com/?v=Rk-MIuMvLEU",
       "sourceUrl": "https://www.youtube.com/watch?v=Rk-MIuMvLEU",
       "image": "https://i.ytimg.com/vi/Rk-MIuMvLEU/hqdefault.jpg",
-      "imageSource": "youtube"
+      "imageSource": "youtube",
+      "playlists": [],
+      "uploadedAt": "2026-05-29T13:00:00.000Z"
     }
-  ],
-  "classificationSource": "notion-ui-verified"
+  ]
 }

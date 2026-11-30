@@ -79,6 +79,8 @@ class SyncTests(unittest.TestCase):
         remaining = iter(batches)
         def request(endpoint, body=None):
             self.calls.append((endpoint, body))
+            if endpoint.startswith("data_sources/"):
+                return {"results": list(records.values()), "has_more": False}
             if endpoint == f"views/{sync.VIEW_ID}":
                 return {"parent": {"database_id": sync.DATABASE_ID}}
             if endpoint.startswith("pages/"):

@@ -656,6 +656,16 @@
       <input id="srtFileInput" type="file" accept=".srt" />
     </div>
 
+    <nav id="playlistControls" class="toolbar" aria-label="播放清單" hidden style="display:none">
+      <span id="playlistPosition" aria-live="polite"></span>
+      <button type="button" id="playlistPrevious">上一支</button>
+      <button type="button" id="playlistNext">下一支</button>
+      <span id="playlistRestriction" role="status" hidden>
+        這支影片無法在此播放。
+        <a class="library-back-link" id="playlistOriginal" target="_blank" rel="noopener noreferrer">到 YouTube 觀看 ↗</a>
+      </span>
+    </nav>
+
     <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
       <header>
         <h2 id="shareTitle">分享影片</h2>
@@ -825,6 +835,53 @@
     const toggleSubtitleSettingsBtnEl = document.getElementById("toggleSubtitleSettingsBtn");
     const query = new URLSearchParams(window.location.search);
     const initialVideoId = query.get("v")?.trim() || "";
+    const queueName = query.get("playlist");
+    const queueIds = [...new Set((query.get("queue") || "").split(",").filter(id => /^[\w-]{11}$/.test(id)))];
+    let queueIndex = queueName ? queueIds.indexOf(initialVideoId) : -1;
+    let queuePlayingId = "";
+    const queueControls = document.getElementById("playlistControls");
+    const previousButton = document.getElementById("playlistPrevious");
+    const nextButton = document.getElementById("playlistNext");
+    const playlistRestriction = document.getElementById("playlistRestriction");
+
+    function handleQueueError(event) {
+      if (queueIndex < 0 || ![101, 150].includes(event.data)) return;
+      const id = queueIds[queueIndex];
+      if (event.target.getVideoData()?.video_id !== id || requestedVideoId !== id) return;
+      queuePlayingId = "";
+      document.getElementById("playlistOriginal").href = "https://www.youtube.com/watch?v=" + id;
+      playlistRestriction.hidden = false;
+    }
+
+    function renderQueue() {
+      playlistRestriction.hidden = true;
+      queueControls.hidden = queueIndex < 0;
+      queueControls.style.display = queueIndex < 0 ? "none" : "";
+      if (queueIndex < 0) return;
+      document.getElementById("playlistPosition").textContent = queueName + " · 第 " + (queueIndex + 1) + "／" + queueIds.length + " 支";
+      previousButton.disabled = queueIndex === 0 || !player?.loadVideoById;
+      nextButton.disabled = queueIndex === queueIds.length - 1 || !player?.loadVideoById;
+      const back = new URLSearchParams({ playlist: queueName, sort: query.get("sort") || "upload-oldest" });
+      document.querySelector(".library-back-link").href = "library.html?" + back;
+    }
+
+    function moveInQueue(step) {
+      const next = queueIndex + step;
+      if (queueIndex < 0 || !player?.loadVideoById || next < 0 || next >= queueIds.length) return;
+      queueIndex = next;
+      queuePlayingId = "";
+      const id = queueIds[next];
+      const url = new URL(location.href);
+      url.searchParams.set("v", id);
+      url.searchParams.delete("t");
+      history.replaceState(null, "", url);
+      videoIdInput.value = id;
+      renderQueue();
+      loadVideoById(id, 0);
+    }
+    previousButton.addEventListener("click", () => moveInQueue(-1));
+    nextButton.addEventListener("click", () => moveInQueue(1));
+    renderQueue();
     const startTime = query.get("t");
     const initialStartSeconds = /^\d+$/.test(startTime) && Number.isSafeInteger(Number(startTime))
       ? Number(startTime)
@@ -1289,6 +1346,16 @@
 
       isSyncStateActive = isPlaying || isBuffering;
       progress.state(state);
+      if (queueIndex >= 0 && subtitleLoadingEl.hidden && player?.getVideoData?.().video_id === queueIds[queueIndex]) {
+        if (isPlaying) {
+          playlistRestriction.hidden = true;
+          queuePlayingId = queueIds[queueIndex];
+        }
+        if (state === 0 && queuePlayingId === queueIds[queueIndex]) {
+          queuePlayingId = "";
+          moveInQueue(1);
+        }
+      }
 
       if (!isSyncStateActive) {
         syncSubtitle();
@@ -1698,6 +1765,7 @@
         },
         events: {
           onReady: () => {
+            renderQueue();
             stopSyncTimer();
             isSyncStateActive = false;
             syncSubtitle();
@@ -1710,7 +1778,8 @@
               loadVideoById(initialVideoId, initialStartSeconds);
             }
           },
-          onStateChange: handlePlayerStateChange
+          onStateChange: handlePlayerStateChange,
+          onError: handleQueueError
         }
       });
     }
@@ -1720,6 +1789,16 @@
 
     document.getElementById("loadVideoBtn").addEventListener("click", () => {
       const videoId = videoIdInput.value.trim();
+      if (queueIndex >= 0 && videoId && videoId !== queueIds[queueIndex]) {
+        queueIndex = -1;
+        queuePlayingId = "";
+        const url = new URL(location.href);
+        for (const key of ["playlist", "queue", "sort", "t"]) url.searchParams.delete(key);
+        url.searchParams.set("v", videoId);
+        history.replaceState(null, "", url);
+        document.querySelector(".library-back-link").href = "library.html";
+        renderQueue();
+      }
       loadVideoById(videoId);
     });
 

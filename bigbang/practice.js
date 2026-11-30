@@ -12,6 +12,114 @@ try {
 function savePreferences() {
   try { localStorage.setItem('bigbang-practice', JSON.stringify({...preferences, favorites:[...favorites]})); } catch {}
 }
+let ktvFollow = true, ktvRows = [], ktvMarks = [], ktvActive = -1;
+let followResumeAt = null, followTouches = 0;
+const followPointers = new Set();
+function pauseKtvFollow() {
+  // Cancel only automatic motion; repeated touchmove events must not stop native momentum.
+  if (ktvFollow) { const list = $('ktvList'); list.scrollTo?.({top:list.scrollTop, behavior:'instant'}); }
+  setKtvFollow(false);
+  followResumeAt = Date.now() + 3000;
+}
+function releaseKtvPointer(event) {
+  if (followPointers.delete(event.pointerId) && !ktvFollow) followResumeAt = Date.now() + 3000;
+}
+function releaseKtvTouch(event) {
+  if (!followTouches) return;
+  followTouches = event.touches.length;
+  if (!ktvFollow) followResumeAt = Date.now() + 3000;
+}
+function setKtvFollow(value) {
+  followResumeAt = null;
+  ktvFollow = value;
+  if (value) ktvActive = -1;
+}
+let pendingCueTap = null;
+function bindCueGesture(row, activate) {
+  let press = null;
+  row.onpointerdown = event => {
+    if (event.button !== 0) return;
+    pauseKtvFollow();
+    press = {id:event.pointerId, x:event.clientX, y:event.clientY, time:event.timeStamp, scroll:$('ktvList').scrollTop};
+  };
+  row.onpointermove = event => {
+    if (press && (Math.abs(event.clientX - press.x) > 10 || Math.abs(event.clientY - press.y) > 10)) {
+      press = null; pendingCueTap = null;
+    }
+  };
+  row.onpointercancel = () => { press = null; pendingCueTap = null; };
+  row.onpointerup = event => {
+    const start = press; press = null;
+    if (!start || event.pointerId !== start.id || event.timeStamp - start.time > 500 ||
+        Math.abs(event.clientX - start.x) > 10 || Math.abs(event.clientY - start.y) > 10 ||
+        $('ktvList').scrollTop !== start.scroll) { pendingCueTap = null; return; }
+    const previous = pendingCueTap;
+    pendingCueTap = {row, time:event.timeStamp, x:event.clientX, y:event.clientY};
+    if (previous?.row === row && event.timeStamp - previous.time <= 350 &&
+        Math.abs(event.clientX - previous.x) <= 24 && Math.abs(event.clientY - previous.y) <= 24) {
+      pendingCueTap = null; activate();
+    }
+  };
+  // Keyboard and assistive activation remain a single action; pointer clicks are handled above.
+  row.onclick = event => { if (event.detail === 0) { pendingCueTap = null; activate(); } };
+}
+function renderKtv() {
+  pendingCueTap = null;
+  ktvRows = []; ktvMarks = []; ktvActive = -1;
+  setKtvFollow(true);
+  $('ktvList').replaceChildren(); $('ktvMarkers').replaceChildren();
+  const cues = practiceCues(), range = bounds();
+  const end = range.end ?? cues.at(-1)?.end ?? range.start + 1;
+  cues.forEach((cue, index) => {
+    const row = document.createElement('button'); row.className = 'ktv-row';
+    const time = document.createElement('span'); time.className = 'ktv-time'; time.textContent = format(cue.start);
+    const words = document.createElement('span'), primary = document.createElement('strong');
+    primary.textContent = cue.text; words.append(primary);
+    row.append(time, words);
+    row.setAttribute('aria-label', `${format(cue.start)} ${primary.textContent}，點兩下從這句前 3 秒播放`);
+    const activate = () => { setKtvFollow(true); jumpToCue(index, true); };
+    bindCueGesture(row, activate);
+    const mark = document.createElement('button'); mark.className = 'ktv-marker';
+    mark.style.left = `${100 * (Math.max(range.start, cue.start) - range.start) / (end - range.start)}%`;
+    mark.style.width = `${100 * (Math.min(end, cue.end) - Math.max(range.start, cue.start)) / (end - range.start)}%`;
+    mark.title = `${format(cue.start)} · ${cue.text}`;
+    mark.setAttribute('aria-label', mark.title); mark.tabIndex = -1;
+    mark.onclick = activate;
+    ktvRows.push(row); ktvMarks.push(mark); $('ktvList').append(row); $('ktvMarkers').append(mark);
+  });
+}
+function updateKtv() {
+  const cues = practiceCues(), visible = cues.length > 0;
+  const time = ready ? player.getCurrentTime() : bounds().start;
+  const range = bounds(), end = range.end ?? cues.at(-1)?.end ?? range.start + 1;
+  $('ktvMarkers').style.setProperty('--position', `${Math.max(0, Math.min(100, 100 * (time - range.start) / (end - range.start)))}%`);
+  $('ktvElapsed').textContent = format(time);
+  $('ktvDuration').textContent = format(range.end ?? (ready ? player.getDuration() : 0));
+  const active = segmentEnded ? -1 : cues.findIndex(c => c.start <= time && time < c.end);
+  const next = segmentEnded ? -1 : cues.findIndex(c => c.start > time);
+  const rate = ready ? player.getPlaybackRate() || 1 : 1;
+  const state = ready ? player.getPlayerState() : -1;
+  ktvRows.forEach((row, i) => {
+    row.disabled = !ready; ktvMarks[i].disabled = !ready;
+    row.dataset.state = i === active ? 'active' : i === next ? 'next' : cues[i].end <= time ? 'past' : 'future';
+    row.setAttribute('aria-current', i === active ? 'true' : 'false');
+    ktvMarks[i].dataset.state = row.dataset.state;
+    const countdown = i === next && ready ? ` · 下一句 ${Math.ceil((cues[i].start - time) / rate)} 秒${state === 3 ? '（緩衝中）' : state !== 1 ? '（暫停）' : ''}` : i === next ? ' · 下一句' : i === active ? ' · 目前句' : '';
+    row.children[0].textContent = format(cues[i].start) + countdown;
+  });
+  $('ktvStatus').textContent = !cues.length ? '本首尚無應援提示' : !ready ? '等待影片就緒 · 可先閱讀應援' : segmentEnded ? '本首練習結束' : player.getPlayerState() === 3 ? '影片緩衝中…' : player.getPlayerState() !== 1 ? '按播放，或點兩下應援開始練習' : active >= 0 ? `本句應援 · ${active + 1} / ${cues.length}` : next >= 0 ? `距離下一句還有 ${Math.ceil((cues[next].start - time) / rate)} 秒` : '本首應援已結束';
+  if (!ktvFollow && followResumeAt !== null && Date.now() >= followResumeAt &&
+      !followTouches && !followPointers.size && state === 1 && !segmentEnded) setKtvFollow(true);
+  const target = active >= 0 ? active : next;
+  if (visible && ktvFollow && target >= 0 && target !== ktvActive) {
+    const list = $('ktvList'), row = ktvRows[target];
+    const top = Math.max(0, row.offsetTop - (list.clientHeight - row.offsetHeight) / 2);
+    const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    if (list.scrollTo) list.scrollTo({top, behavior});
+    else list.scrollTop = top;
+    ktvActive = target;
+  }
+}
 function updateContinuousStatus() {
   $('continuousStatus').textContent = $('loopCue').checked ? '單句循環中，暫不接續下一首' : $('continuous').checked ? '播完自動接下一首' : '已關閉連續播放';
 }
@@ -55,18 +163,16 @@ function renderCatalog() {
   $('songList').replaceChildren();
   let count = 0;
   songs.forEach((song, index) => {
-    const available = practiceCues(song).length > 0;
     if (!(song.title + ' ' + song.artist).toLowerCase().includes(query) ||
-      (catalogFilter === 'chant' && !available) || (catalogFilter === 'saved' && !favorites.has(song.number))) return;
+      (catalogFilter === 'saved' && !favorites.has(song.number))) return;
     count++;
     const row = document.createElement('article'); row.className = 'song' + (index === selected ? ' selected' : '');
     const pick = document.createElement('button'); pick.className = 'song-pick'; pick.dataset.song = index;
     pick.setAttribute('aria-pressed', String(index === selected));
-    const number = document.createElement('span'); number.className = 'number'; number.textContent = String(song.number).padStart(2, '0');
+    const number = document.createElement('span'); number.className = 'number'; number.textContent = String(index + 1).padStart(2, '0');
     const info = document.createElement('span'), title = document.createElement('strong'), state = document.createElement('small');
     title.textContent = song.title;
-    state.textContent = song.artist + ' · ' + (available ? '有應援提示' : song.sources.some(s => s.videoId) ? '影片練習' : song.sources.length ? '外部來源' : '來源待補');
-    if (available) state.className = 'badge';
+    state.textContent = song.artist;
     info.append(title, state); pick.append(number, info);
     pick.onclick = () => {selectSong(index); $('songTitle').focus(); $('songTitle').scrollIntoView({block:'start'});};
     const save = document.createElement('button'); save.className = 'save';
@@ -120,21 +226,14 @@ function updateSubtitles() {
 }
 function updateChant() {
   updateSubtitles();
+  updateKtv();
   const song = songs[selected], source = song?.sources.find(s => s.videoId), track = song?.chant;
   const available = typeof Chant !== 'undefined' && Chant.validTrack(track, source?.videoId);
-  $('chantEnabled').disabled = !available;
+  $('overlaySetting').hidden = $('subtitlePanel').hidden;
   $('chantUnavailable').hidden = available;
   updatePracticeControls();
   const note = available ? track.note : '本首尚未建立逐句應援提示，可先跟著來源影片練習。';
   if ($('chantNote').textContent !== note) $('chantNote').textContent = note;
-  $('chantDisplay').hidden = !available || !$('chantEnabled').checked;
-  if (!available) return;
-  const view = ready ? Chant.state(track, player.getCurrentTime(), segmentEnded ? 0 : player.getPlayerState(), player.getPlaybackRate()) :
-    {mode:'paused',label:'等待影片就緒',text:track.cues[0].text,next:'',count:''};
-  $('chantDisplay').dataset.mode = view.mode;
-  for (const [id, value] of [['chantLabel',view.label],['chantText',view.text],['chantNext',view.next],['chantCount',view.count]]) {
-    if ($(id).textContent !== value) $(id).textContent = value;
-  }
 }
 function sourcesInto(container, song) {
   container.replaceChildren();
@@ -200,8 +299,8 @@ function selectSong(index, updateHash = true, autoplay = null) {
   $('transport').disabled = true; $('play').textContent = '播放'; $('clock').textContent = '0:00 / 0:00'; $('seek').value = 0;
   $('speed').replaceChildren(Object.assign(document.createElement('option'),{value:'1',textContent:'1×'}));
   $('songTitle').textContent = song.title; document.title = `${song.title} · BIGBANG 應援練習室`;
-  $('songMeta').textContent = `${String(song.number).padStart(2,'0')} / ${song.artist} · ${song.section}`;
-  $('version').textContent = `${String(song.number).padStart(2,'0')} / ${song.section} · ${song.artist} — ${song.note}`;
+  $('songMeta').textContent = `${String(index + 1).padStart(2,'0')} / ${song.artist} · ${song.section}`;
+  $('version').textContent = `${String(index + 1).padStart(2,'0')} / ${song.section} · ${song.artist} — ${song.note}`;
   $('songSelect').value = index; $('previous').disabled = index === 0; $('next').disabled = index === songs.length - 1;
   sourcesInto($('currentSources'),song);
   document.querySelectorAll('[data-song]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.song) === index)));
@@ -215,18 +314,22 @@ function selectSong(index, updateHash = true, autoplay = null) {
   $('videoContainer').hidden = !source; $('transport').hidden = !source; $('externalNote').hidden = !!source;
   $('externalNote').textContent = external ? '請開啟參考來源觀看本首應援。' : '本首應援來源待補。';
   $('status').textContent = source ? '正在載入影片…' : external ? '參考連結列於下方' : '尚無可播放的應援來源';
+  renderKtv();
   updateChant();
   if(source) {
     mountPlayer(song,token);
     loadTimer = setTimeout(() => { if(token === generation && !ready) fail('影片載入較久，可用上方連結開啟原影片。'); },15000);
   }
-  if(updateHash) history.replaceState(null,'',`#song-${song.number}`);
+  if(updateHash) history.replaceState(null,'',`#${songSlug(song)}`);
   if(!source && pendingPlay) advance(song.title + '（無影片）');
 }
+function songSlug(song) {
+  return song.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
 function fromHash() {
-  const match = /^#song-(\d+)$/.exec(location.hash);
-  const number = match ? Number(match[1]) : 1;
-  selectSong(number >= 1 && number <= songs.length ? number - 1 : 0, false);
+  const tag = location.hash.slice(1).toLowerCase();
+  const index = songs.findIndex(song => songSlug(song) === tag);
+  selectSong(Math.max(0, index), Boolean(tag));
 }
 $('continuous').onchange = () => { pendingPlay = false; updateContinuousStatus(); };
 $('chantEnabled').checked = preferences.chantEnabled !== false;
@@ -244,9 +347,9 @@ $('exitVideoFullscreen').onclick = async () => {
   }
 };
 $('chantSize').value = ['1','1.25','1.5'].includes(preferences.size) ? preferences.size : '1';
-$('chantDisplay').style.setProperty('--scale', $('chantSize').value);
+$('ktvPanel').style.setProperty('--scale', $('chantSize').value);
 $('subtitleDisplay').style.setProperty('--scale', $('chantSize').value);
-$('chantSize').onchange = () => {preferences.size = $('chantSize').value; $('chantDisplay').style.setProperty('--scale', preferences.size); $('subtitleDisplay').style.setProperty('--scale', preferences.size); savePreferences();};
+$('chantSize').onchange = () => {preferences.size = $('chantSize').value; $('ktvPanel').style.setProperty('--scale', preferences.size); $('subtitleDisplay').style.setProperty('--scale', preferences.size); savePreferences();};
 $('focusMode').onclick = () => {const focused = document.body.classList.toggle('focus'); $('focusMode').setAttribute('aria-pressed', String(focused)); $('focusMode').textContent = focused ? '↙ 返回歌單' : '↗ 專注練習'; $('songTitle').scrollIntoView({block:'start'});};
 window.addEventListener('keydown', event => {if (event.key === 'Escape' && document.body.classList.contains('focus')) $('focusMode').click();});
 $('search').oninput = renderCatalog;
@@ -270,12 +373,27 @@ function manualSeek(time) { cueTarget = null; loopTarget = null; $('loopCue').ch
 $('back').onclick = () => {if(ready) manualSeek(player.getCurrentTime()-5);};
 $('seek').oninput = () => {if(ready) manualSeek(Number($('seek').value));};
 $('speed').onchange = () => {if(ready) { preferences.speed = Number($('speed').value); savePreferences(); player.setPlaybackRate(preferences.speed); }};
+$('ktvList').onwheel = () => { pendingCueTap = null; pauseKtvFollow(); };
+$('ktvList').ontouchstart = event => { followTouches = event.touches.length; pauseKtvFollow(); };
+$('ktvList').ontouchmove = () => { pendingCueTap = null; pauseKtvFollow(); };
+// Native momentum scrolling continues after touchend: every scroll restarts the quiet period.
+// Programmatic follow scrolls are ignored so they cannot suspend following themselves.
+$('ktvList').onscroll = () => { if (!ktvFollow) { pendingCueTap = null; followResumeAt = Date.now() + 3000; } };
+$('ktvList').onpointerdown = event => {
+  if (event.pointerType !== 'touch' && event.button === 0) followPointers.add(event.pointerId);
+  pauseKtvFollow();
+};
+window.addEventListener('pointerup', releaseKtvPointer);
+window.addEventListener('pointercancel', releaseKtvPointer);
+window.addEventListener('touchend', releaseKtvTouch);
+window.addEventListener('touchcancel', releaseKtvTouch);
+$('ktvList').onkeydown = event => { if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(event.key)) pauseKtvFollow(); };
 window.addEventListener('hashchange',fromHash);
 window.onYouTubeIframeAPIReady = () => {if(songs.length) mountPlayer(songs[selected],generation);};
 fetch('songs.json?v=20261003-sober-universe-chant').then(response => {if(!response.ok) throw new Error('catalog'); return response.json();}).then(data => {
-  songs = data;
+  songs = data.filter(song => practiceCues(song).length > 0);
   songs.forEach((song,index) => {
-    const option = document.createElement('option'); option.value = index; option.textContent = `${String(song.number).padStart(2,'0')} · ${song.title} / ${song.artist}`; $('songSelect').append(option);
+    const option = document.createElement('option'); option.value = index; option.textContent = `${String(index + 1).padStart(2,'0')} · ${song.title} / ${song.artist}`; $('songSelect').append(option);
   });
   $('songSelect').disabled = false;fromHash();
 }).catch(() => fail('曲目資料載入失敗，請重新整理頁面。'));

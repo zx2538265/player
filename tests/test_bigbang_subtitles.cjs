@@ -16,7 +16,7 @@ async function setup() {
   const elements=new Map(),players=[],intervals=[];
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
   const context={document:{getElementById:get,createElement:element,querySelectorAll:()=>[],head:element()},
-    location:{hash:'#song-10',origin:'http://localhost'},history:{replaceState(){}},
+    location:{hash:'#lies',origin:'http://localhost'},history:{replaceState(){}},
     fetch:async()=>({ok:true,json:async()=>songs}),setTimeout:()=>1,clearTimeout(){},setInterval(fn){intervals.push(fn)},addEventListener(){},
     localStorage:{getItem:()=>'{"subtitleEnabled":false}',setItem(){}}};
   context.window=context;
@@ -28,7 +28,7 @@ async function setup() {
   for(const file of ['chant.js','subtitles.js','practice.js'])vm.runInContext(fs.readFileSync('bigbang/'+file,'utf8'),context);
   await new Promise(resolve=>setImmediate(resolve));
   context.onYouTubeIframeAPIReady();
-  return {get,players,tick(){intervals.forEach(fn=>fn())},select(i){vm.runInContext(`selectSong(${i})`,context)}};
+  return {get,players,tick(){intervals.forEach(fn=>fn())},select(i){vm.runInContext(`selectSong(songs.findIndex(song => song.number === ${songs[i].number}))`,context)}};
 }
 
 test('LIES keeps only chant overlays on the original video', () => {

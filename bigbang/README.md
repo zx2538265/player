@@ -1,6 +1,6 @@
 # BIGBANG 應援練習室
 
-依 2026/9/11 MetLife Stadium 場的觀眾歌單紀錄排列 32 首（不含 VCR、band jam 與預錄串場）。可切換單曲、播放 YouTube 教學、調整速度、倒退 5 秒，並開啟各首應援來源。FANTASTIC BABY、HANDS UP、TONIGHT、BLUE、LOSER、BAD BOY、BAE BAE、LIES、Universe、RINGA LINGA 提供應援大字與進場倒數；不含 A–B 循環或段落儲存功能。
+原始歌單依 2026/9/11 MetLife Stadium 場的觀眾紀錄排序。頁面只列出已有逐句應援、且提示與影片相符的歌曲，目前共 26 首。逐句清單隨播放自動捲動，點兩下應援句或點時間軸標記可從該句前三秒開始練習。歌曲連結使用歌名，例如 `#lies`。
 
 ## 應援大字示範
 
@@ -36,7 +36,7 @@
 
 ## 本機開啟
 
-在 repository 根目錄執行 `python -m http.server 8766 --bind 127.0.0.1`，開啟 `http://127.0.0.1:8766/bigbang/`。需透過 HTTP / HTTPS 開啟並可連線至 YouTube，不使用 file URL。`#song-15` 等網址片段可直達指定曲目。
+在 repository 根目錄執行 `python -m http.server 8766 --bind 127.0.0.1`，開啟 `http://127.0.0.1:8766/bigbang/`。需透過 HTTP / HTTPS 開啟並可連線至 YouTube，不使用 file URL。`#fantastic-baby` 等網址片段可直達指定曲目。
 
 ## 來源
 

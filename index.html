@@ -85,8 +85,12 @@
     }
 
     #resumePrompt[hidden] { display: none; }
-    #playlistControls, #resumePrompt { margin: 12px 0 0; gap: 8px; justify-content: flex-start; }
-    #playlistPosition { flex-basis: 100%; color: #bbb; overflow-wrap: anywhere; }
+    #resumePrompt { margin: 12px 0 0; gap: 8px; justify-content: flex-start; }
+    .player-header:has(#playlistControls:not([hidden])) { display: grid; grid-template-columns: 1fr minmax(0, 3fr) 1fr; }
+    #openShareBtn { justify-self: end; }
+    #playlistControls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    #playlistPosition { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ddd; }
+    #playlistRestriction { flex-basis: 100%; text-align: center; }
     #playlistSelect { flex: 1; min-width: 0; max-width: 32rem; height: 42px; border-radius: 10px; padding: 0 8px; color: #fff; background: #252525; border: 1px solid #444; }
     #playlistControls button:disabled { opacity: .45; }
 
@@ -588,6 +592,9 @@
     }
 
     @media (max-width: 768px) {
+      .player-header:has(#playlistControls:not([hidden])) { grid-template-columns: 1fr auto; }
+      #playlistControls { grid-row: 2; grid-column: 1 / -1; }
+      #playlistPosition { order: -1; flex-basis: 100%; max-width: 100%; text-align: center; }
       body {
         padding: 12px;
       }
@@ -626,20 +633,6 @@
     }
 
     @media (max-width: 480px) {
-      #playlistControls:not([hidden]) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      #playlistPosition, #playlistSelect, #playlistRestriction {
-        grid-column: 1 / -1;
-      }
-
-      #playlistSelect {
-        width: 100%;
-        grid-row: 2;
-      }
-
       #resumeMessage {
         flex-basis: 100%;
       }
@@ -693,8 +686,18 @@
 
 <body>
   <div class="container">
-    <div class="toolbar">
+    <div class="toolbar player-header">
       <a class="library-back-link" href="library.html">← 翻譯清單</a>
+      <nav id="playlistControls" aria-label="播放清單" hidden style="display:none">
+        <button type="button" id="playlistPrevious" aria-label="上一支" title="上一支">&lt;</button>
+        <span id="playlistPosition" aria-live="polite" hidden></span>
+        <select id="playlistSelect" aria-label="選集"></select>
+        <button type="button" id="playlistNext" aria-label="下一支" title="下一支">&gt;</button>
+        <span id="playlistRestriction" role="status" hidden>
+          這支影片無法在此播放。
+          <a class="library-back-link" id="playlistOriginal" target="_blank" rel="noopener noreferrer">到 YouTube 觀看 ↗</a>
+        </span>
+      </nav>
       <input id="videoIdInput" type="text" placeholder="請輸入 YouTube 影片 ID，例如 dqNMWaT9mog" />
       <button id="loadVideoBtn">載入影片</button>
       <button id="openShareBtn" type="button" aria-haspopup="dialog" hidden>分享</button>
@@ -797,16 +800,6 @@
       <button id="resumePlayBtn" type="button">繼續播放</button>
       <button id="restartPlayBtn" type="button">從頭播放</button>
     </div>
-    <nav id="playlistControls" class="toolbar" aria-label="播放清單" hidden style="display:none">
-      <span id="playlistPosition" aria-live="polite"></span>
-      <button type="button" id="playlistPrevious">上一支</button>
-      <select id="playlistSelect" aria-label="選集"></select>
-      <button type="button" id="playlistNext">下一支</button>
-      <span id="playlistRestriction" role="status" hidden>
-        這支影片無法在此播放。
-        <a class="library-back-link" id="playlistOriginal" target="_blank" rel="noopener noreferrer">到 YouTube 觀看 ↗</a>
-      </span>
-    </nav>
     <div class="info" id="info">尚未載入字幕</div>
     <div class="list" id="subtitleList"></div>
 
@@ -917,6 +910,7 @@
       playlistRestriction.hidden = true;
       queueControls.hidden = queueIndex < 0;
       queueControls.style.display = queueIndex < 0 ? "none" : "";
+      document.getElementById("playlistPosition").hidden = queueIndex < 0;
       if (queueIndex < 0) return;
       document.getElementById("playlistPosition").textContent = queueIds.length === 1 ? queueName : queueName + " · 共 " + queueIds.length + " 支";
       previousButton.hidden = nextButton.hidden = queueSelect.hidden = queueIds.length === 1;

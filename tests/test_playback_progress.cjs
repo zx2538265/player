@@ -14,7 +14,7 @@ function setup(storageOverride) {
     getVideoData() { return { video_id: this.id }; },
     getCurrentTime() { return this.seconds; }, getDuration() { return this.duration; },
     getPlayerState() { return this.status; },
-    loadVideoById(options) { calls.push(['load', options]); },
+    loadVideoById() { assert.fail('Playback must wait for the native play button'); },
     cueVideoById(options) { calls.push(['cue', options]); }
   };
   const context = {};
@@ -48,7 +48,7 @@ test('a shared start time including zero takes precedence over saved progress', 
   a.seed('A');
   for (const seconds of [83, 0]) {
     a.progress.load('A', seconds);
-    assert.equal(a.calls.at(-1)[0], 'load');
+    assert.equal(a.calls.at(-1)[0], 'cue');
     assert.equal(a.calls.at(-1)[1].startSeconds, seconds);
     assert.equal(a.prompts.at(-1), null);
   }
@@ -58,7 +58,7 @@ test('a shared start time including zero takes precedence over saved progress', 
 test('edited showcase starts at zero and switching videos also starts at zero', () => {
   const a = setup();
   a.progress.load('1BC-953eVP4');
-  assert.equal(a.calls.at(-1)[0], 'load');
+  assert.equal(a.calls.at(-1)[0], 'cue');
   assert.equal(a.calls.at(-1)[1].startSeconds, 0);
   assert.equal(a.prompts.at(-1), null);
   a.progress.detach();
@@ -88,7 +88,7 @@ test('edited showcase progress is not shifted again; removed portions restart sa
   for (const seconds of [100, 8300]) {
     a.data.set(key('1BC-953eVP4'), JSON.stringify({ seconds, duration: 8349 }));
     a.progress.load('1BC-953eVP4');
-    assert.equal(a.calls.at(-1)[0], 'load');
+    assert.equal(a.calls.at(-1)[0], 'cue');
     assert.equal(a.calls.at(-1)[1].startSeconds, 0);
   }
 });
@@ -134,7 +134,7 @@ test('blocked storage and corrupt entries do not prevent playback', () => {
   assert.doesNotThrow(() => {
     denied.progress.load('A'); denied.state('A', 1, 20); denied.progress.save(); denied.state('A', 0, 1000);
   });
-  assert.equal(denied.calls[0][0], 'load');
+  assert.equal(denied.calls[0][0], 'cue');
   for (const entry of ['invalid', 'null', '{"seconds":-1,"duration":1000}', '{"seconds":1000,"duration":1000}']) {
     const a = setup(); a.data.set(key('A'), entry); a.progress.load('A');
     assert.equal(a.calls[0][1].startSeconds, 0);

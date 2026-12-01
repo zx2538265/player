@@ -42,15 +42,14 @@
       waiting = resumeAt > 0;
       showResume(waiting ? resumeAt : null);
       const options = { videoId: id, startSeconds: startSeconds ?? resumeAt, suggestedQuality: 'hd1080' };
-      if (waiting) getPlayer().cueVideoById(options);
-      else getPlayer().loadVideoById(options);
+      getPlayer().cueVideoById(options);
     }
     function choose(restart) {
       if (!waiting || !videoId) return;
       if (restart) clear();
       waiting = false;
       showResume(null);
-      getPlayer().loadVideoById({ videoId, startSeconds: restart ? 0 : resumeAt, suggestedQuality: 'hd1080' });
+      getPlayer().cueVideoById({ videoId, startSeconds: restart ? 0 : resumeAt, suggestedQuality: 'hd1080' });
     }
     function state(value) {
       if (!matches()) return;

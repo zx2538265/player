@@ -86,17 +86,19 @@ function render() {
   const result = selectWorks(libraryWorks, searchInput.value, selectedArtist, selectedType, sortSelect.value, playlist.value);
   document.getElementById("works").textContent = playlist.value || "作品一覽";
   const ids = playlist.value ? [...new Set(result.map(localVideoId).filter(Boolean))] : [];
-  const params = ids.length ? new URLSearchParams({ playlist: playlist.value, sort: sortSelect.value, queue: ids.join(",") }) : null;
+  const filtered = Boolean(searchInput.value.trim() || selectedArtist.length || selectedType.length);
+  const params = ids.length ? new URLSearchParams({ playlist: playlist.value }) : null;
+  if (params && sortSelect.value !== "upload-oldest") params.set("sort", sortSelect.value);
+  if (params && filtered) params.set("queue", ids.join(","));
   grid.replaceChildren(...result.map((work, index) => makeCard(work, index, params)));
   const start = document.getElementById("play-list");
   start.hidden = !params;
   if (params) {
-    params.set("v", ids[0]);
-    params.set("t", "0");
-    const wholeList = !searchInput.value.trim() && !selectedArtist.length && !selectedType.length;
-    const link = wholeList ? new URLSearchParams({ playlist: playlist.value }) : params;
-    if (wholeList && sortSelect.value !== "upload-oldest") link.set("sort", sortSelect.value);
-    start.href = "./index.html?" + link;
+    if (filtered) {
+      params.set("v", ids[0]);
+      params.set("t", "0");
+    }
+    start.href = "./index.html?" + params;
   } else start.removeAttribute("href");
   document.getElementById("count").textContent = `顯示 ${result.length} / ${libraryWorks.length} 部作品`;
   document.getElementById("empty").hidden = result.length !== 0;

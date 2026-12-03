@@ -29,37 +29,11 @@ const clearButton = document.getElementById("clear");
 let selectedArtist = [];
 let selectedType = [];
 
-function selectWorks(works, query, artist, type, order, list) {
-  const terms = query.trim().normalize("NFKC").toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const result = works.filter(work => {
-    const text = [work.title, work.artist, work.type, work.keywords].join(" ").normalize("NFKC").toLocaleLowerCase();
-    return (!list || work.playlists?.includes(list)) && (!artist.length || artist.some(name => work.tags.includes(name))) &&
-      (!type.length || type.includes(work.type || "待分類")) && terms.every(term => text.includes(term));
-  });
-  if (order === "newest") result.sort((a, b) => b.date.localeCompare(a.date));
-  if (order === "oldest") result.sort((a, b) => a.date.localeCompare(b.date));
-  if (order.startsWith("upload-")) result.sort((a, b) => {
-    const first = Date.parse(a.uploadedAt);
-    const second = Date.parse(b.uploadedAt);
-    if (!Number.isFinite(first) || !Number.isFinite(second)) return Number.isFinite(second) - Number.isFinite(first);
-    return order === "upload-oldest" ? first - second : second - first;
-  });
-  return result;
-}
-
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
   if (text !== undefined) element.textContent = text;
   return element;
-}
-
-function localVideoId(work) {
-  const url = new URL(work.url);
-  const site = url.hostname === "allenka.com" && /^\/(index\.html)?$/.test(url.pathname);
-  const github = url.hostname === "zx2538265.github.io" && /^\/player(?:\/index\.html|\/)?$/.test(url.pathname);
-  const id = url.searchParams.get("v");
-  return (site || github) && /^[\w-]{11}$/.test(id || "") ? id : "";
 }
 
 function makeCard(work, index, queueParams) {
@@ -119,7 +93,10 @@ function render() {
   if (params) {
     params.set("v", ids[0]);
     params.set("t", "0");
-    start.href = "./index.html?" + params;
+    const wholeList = !searchInput.value.trim() && !selectedArtist.length && !selectedType.length;
+    const link = wholeList ? new URLSearchParams({ playlist: playlist.value }) : params;
+    if (wholeList && sortSelect.value !== "upload-oldest") link.set("sort", sortSelect.value);
+    start.href = "./index.html?" + link;
   } else start.removeAttribute("href");
   document.getElementById("count").textContent = `顯示 ${result.length} / ${libraryWorks.length} 部作品`;
   document.getElementById("empty").hidden = result.length !== 0;

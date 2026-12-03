@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>中文字幕播放器｜翻譯收藏室</title>
   <script>
-    if (!new URLSearchParams(window.location.search).get("v")?.trim()) {
+    const entryParams = new URLSearchParams(window.location.search);
+    if (!entryParams.get("v")?.trim() && !entryParams.get("playlist")?.trim()) {
       window.location.replace("library.html");
     }
   </script>
@@ -805,6 +806,7 @@
 
   </div>
 
+  <script src="playlist.js"></script>
   <script src="share.js?v=20261113-2"></script>
   <script src="playback-progress.js?v=20261201-1"></script>
   <script src="test-youtube-ratio.js?v=20261026-1"></script>
@@ -875,7 +877,7 @@
     const toggleFullscreenBtnEl = document.getElementById("toggleFullscreenBtn");
     const toggleSubtitleSettingsBtnEl = document.getElementById("toggleSubtitleSettingsBtn");
     const query = new URLSearchParams(window.location.search);
-    const initialVideoId = query.get("v")?.trim() || "";
+    let initialVideoId = query.get("v")?.trim() || "";
     const queueName = query.get("playlist");
     const queueIds = [...new Set((query.get("queue") || "").split(",").filter(id => /^[\w-]{11}$/.test(id)))];
     let queueIndex = queueName ? queueIds.indexOf(initialVideoId) : -1;
@@ -1924,9 +1926,37 @@
       reader.readAsText(file, "utf-8");
     });
 
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
+    async function startPlayer() {
+      if (queueName && !query.has("queue")) {
+        try {
+          const response = await fetch("data/library.json");
+          if (!response.ok) throw new Error("Catalog unavailable");
+          const { works } = await response.json();
+          const selected = selectWorks(works, "", [], [], query.get("sort") || "upload-oldest", queueName);
+          const titles = new Map();
+          for (const work of selected) {
+            const id = localVideoId(work);
+            if (id && !titles.has(id)) titles.set(id, work.title);
+          }
+          queueIds.push(...titles.keys());
+          initialVideoId ||= queueIds[0] || "";
+          queueIndex = queueIds.indexOf(initialVideoId);
+          if (queueIds.length > 1) {
+            for (const [id, title] of titles) queueSelect.add(new Option("第 " + (queueSelect.length + 1) + " 支 · " + title, id));
+          }
+          renderQueue();
+          videoIdInput.value = initialVideoId;
+          if (initialVideoId) updateVideoShare(initialVideoId);
+          else infoEl.textContent = "找不到可播放的清單影片：" + queueName;
+        } catch {
+          infoEl.textContent = "無法載入播放清單，請重新整理再試一次";
+        }
+      }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+    startPlayer();
 
     document.addEventListener("fullscreenchange", syncPlayerFullscreenState);
     const playerGeometryObserver = new ResizeObserver(syncPlayerContentGeometry);

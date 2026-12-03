@@ -49,7 +49,7 @@ class CompareTests(unittest.TestCase):
     def test_bigbang_chant_runtime_is_in_public_artifact(self):
         source = self.root / "source"
         source.mkdir()
-        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "share.js", "playback-progress.js", ".nojekyll"):
+        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
             (source / name).write_text("")
         shutil.copy2(prepare.ROOT / "playback-progress.js", source / "playback-progress.js")
         shutil.copy2(prepare.ROOT / "test-youtube-ratio.js", source / "test-youtube-ratio.js")

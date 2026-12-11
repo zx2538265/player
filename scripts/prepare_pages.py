@@ -14,7 +14,10 @@ from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://allenka.com/"
-PLAYLIST_SLUGS = {"我的駕訓大叔": "drive"}
+PLAYLIST_SLUGS = {
+    "我的駕訓大叔": "drive",
+    "安沅請關": "helloiamwoninicetomeetyou",
+}
 
 
 def share_video_id(work):

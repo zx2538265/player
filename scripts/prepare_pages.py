@@ -8,12 +8,13 @@ import os
 from pathlib import Path
 import shutil
 import re
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://allenka.com/"
+PLAYLIST_SLUGS = {"我的駕訓大叔": "drive"}
 
 
 def share_video_id(work):
@@ -25,44 +26,29 @@ def share_video_id(work):
     return vid if local and url.scheme == "https" and not url.username and not url.password and re.fullmatch(r"[A-Za-z0-9_-]{11}", vid) else ""
 
 
-def build_share_pages(payload, site):
-    videos = {}
-    for work in payload["works"]:
-        vid = share_video_id(work)
-        if not vid:
-            continue
-        if vid in videos:
-            raise ValueError(f"Duplicate share video: {vid}")
-        if not (site / "srt" / f"{vid}.srt").is_file():
-            raise ValueError(f"Missing share subtitle: {vid}")
-        title = work["title"].strip()
-        if not title:
-            raise ValueError("Empty share title")
-        description = " · ".join(value for value in (work.get("artist"), work.get("type"), "中文字幕｜翻譯收藏室") if value)
-        image = work.get("shareImage", "")
-        image_tags, image_body = "", ""
-        if image:
-            if not re.fullmatch(r"data/covers/[a-f0-9]{64}\.(jpg|png|webp|gif)", image) or not (site / image).is_file():
-                raise ValueError("Invalid share image")
-            width, height = work.get("shareImageWidth"), work.get("shareImageHeight")
-            if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
-                raise ValueError("Invalid share image dimensions")
-            image = SITE + image
-            mime = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}[image.rsplit(".", 1)[1]]
-            image_tags = f'''<meta property="og:image" content="{image}">
+def share_page(site, work, title, description, share_url, player_url, redirect, action):
+    image = work.get("shareImage", "")
+    image_tags, image_body = "", ""
+    if image:
+        if not re.fullmatch(r"data/covers/[a-f0-9]{64}\.(jpg|png|webp|gif)", image) or not (site / image).is_file():
+            raise ValueError("Invalid share image")
+        width, height = work.get("shareImageWidth"), work.get("shareImageHeight")
+        if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+            raise ValueError("Invalid share image dimensions")
+        image = SITE + image
+        mime = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}[image.rsplit(".", 1)[1]]
+        image_tags = f'''<meta property="og:image" content="{image}">
   <meta property="og:image:secure_url" content="{image}">
   <meta property="og:image:width" content="{width}">
   <meta property="og:image:height" content="{height}">
   <meta property="og:image:type" content="{mime}">
   <meta property="og:image:alt" content="{escape(title, quote=True)}">
   <meta name="twitter:image" content="{image}">'''
-            image_body = f'<img src="{image}" alt="{escape(title, quote=True)}">'
-        share_url = SITE + f"share/{vid}/"
-        player_url = SITE + f"?v={vid}"
-        values = {key: escape(value, quote=True) for key, value in {
-            "title": title, "description": description, "image": image,
-            "share": share_url, "player": player_url}.items()}
-        page = '''<!doctype html>
+        image_body = f'<img src="{image}" alt="{escape(title, quote=True)}">'
+    values = {key: escape(value, quote=True) for key, value in {
+        "title": title, "description": description, "image": image,
+        "share": share_url, "player": player_url}.items()}
+    page = '''<!doctype html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
@@ -86,21 +72,66 @@ def build_share_pages(payload, site):
   {image_body}
   <h1>{title}</h1>
   <p>{description}</p>
-  <p><a href="{player}">觀看中文字幕影片 →</a></p>
+  <p><a href="{player}">{action} →</a></p>
   <script>
-    const start = new URLSearchParams(window.location.search).get("t");
-    const timeQuery = /^[0-9]+$/.test(start) && Number.isSafeInteger(Number(start)) ? "&t=" + Number(start) : "";
-    window.location.replace("../../?v={video_id}" + timeQuery);
+    {redirect}
   </script>
 </body>
 </html>
-'''.format(**values, video_id=vid, image_tags=image_tags, image_body=image_body, card="summary_large_image" if image else "summary")
+'''.format(**values, redirect=redirect, action=action, image_tags=image_tags, image_body=image_body, card="summary_large_image" if image else "summary")
+    return page
+
+
+def build_share_pages(payload, site):
+    videos = {}
+    for work in payload["works"]:
+        vid = share_video_id(work)
+        if not vid:
+            continue
+        if vid in videos:
+            raise ValueError(f"Duplicate share video: {vid}")
+        if not (site / "srt" / f"{vid}.srt").is_file():
+            raise ValueError(f"Missing share subtitle: {vid}")
+        title = work["title"].strip()
+        if not title:
+            raise ValueError("Empty share title")
+        description = " · ".join(value for value in (work.get("artist"), work.get("type"), "中文字幕｜翻譯收藏室") if value)
+        share_url = SITE + f"share/{vid}/"
+        player_url = SITE + f"?v={vid}"
+        redirect = f'''const start = new URLSearchParams(window.location.search).get("t");
+    const timeQuery = /^[0-9]+$/.test(start) && Number.isSafeInteger(Number(start)) ? "&t=" + Number(start) : "";
+    window.location.replace("../../?v={vid}" + timeQuery);'''
+        page = share_page(site, work, title, description, share_url, player_url, redirect, "觀看中文字幕影片")
         destination = site / "share" / vid
         destination.mkdir(parents=True)
         (destination / "index.html").write_text(page, encoding="utf-8")
         videos[vid] = share_url
-    (site / "data/share.json").write_text(json.dumps({"version": 1, "videos": videos}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return len(videos)
+    playlists = {}
+    for name, slug in PLAYLIST_SLUGS.items():
+        members = [work for work in payload["works"] if name in work.get("playlists", []) and share_video_id(work)]
+        if not members:
+            continue
+        ids = [share_video_id(work) for work in members]
+        route = f"p/{slug}/"
+        target = "index.html?" + urlencode({"playlist": name})
+        redirect = f'''const query = new URLSearchParams(location.search);
+    const target = new URL("../../{target}", location.href);
+    const video = query.get("v");
+    if ({json.dumps(ids)}.includes(video)) {{
+      target.searchParams.set("v", video);
+      const time = query.get("t");
+      if (/^[0-9]+$/.test(time) && Number.isSafeInteger(Number(time))) target.searchParams.set("t", time);
+    }}
+    location.replace(target.href);'''
+        cover = next((w for w in sorted(members, key=lambda w: w.get("uploadedAt") or "9999") if w.get("shareImage")), {})
+        page = share_page(site, cover, name + "｜播放清單", f"共 {len(ids)} 支影片 · 中文字幕｜翻譯收藏室",
+                          SITE + route, SITE + target, redirect, "開啟播放清單")
+        destination = site / route
+        destination.mkdir(parents=True)
+        (destination / "index.html").write_text(page, encoding="utf-8")
+        playlists[name] = {"slug": slug, "videos": ids}
+    (site / "data/share.json").write_text(json.dumps({"version": 1, "videos": videos, "playlists": playlists}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return playlists
 
 
 def fingerprint(site):
@@ -146,7 +177,6 @@ def prepare(root, catalog, site):
     payload = json.loads(catalog.read_text(encoding="utf-8"))
     if not payload.get("works"):
         raise ValueError("Empty catalog")
-    shutil.copy2(catalog, site / "data/library.json")
     for work in payload["works"]:
         for field in ("image", "shareImage"):
             image = work.get(field, "")
@@ -158,7 +188,9 @@ def prepare(root, catalog, site):
                 if hashlib.sha256(source.read_bytes()).hexdigest() != Path(filename).stem:
                     raise ValueError("Invalid cover")
                 shutil.copy2(source, site / image)
-    build_share_pages(payload, site)
+    playlists = build_share_pages(payload, site)
+    payload["playlistSlugs"] = {name: entry["slug"] for name, entry in playlists.items()}
+    (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     digest = fingerprint(site)
     (site / "release.json").write_text(json.dumps({"version": 1, "digest": digest}) + "\n", encoding="utf-8")
     return digest

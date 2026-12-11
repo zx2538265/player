@@ -74,6 +74,17 @@ class SharePagesTests(unittest.TestCase):
         self.build([{**self.work, "url": "https://example.com/"}])
         self.assertFalse((self.site / "share").exists())
 
+    def test_drive_playlist_preview_and_manifest(self):
+        self.work["playlists"] = ["我的駕訓大叔"]
+        self.build()
+        html = (self.site / "p/drive/index.html").read_text(encoding="utf-8")
+        meta = Metadata(html).meta
+        self.assertEqual(meta["og:title"], "我的駕訓大叔｜播放清單")
+        self.assertEqual(meta["og:image"], prepare.SITE + self.work["shareImage"])
+        self.assertEqual(meta["og:url"], prepare.SITE + "p/drive/")
+        manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["playlists"]["我的駕訓大叔"], {"slug": "drive", "videos": [self.vid]})
+
     def test_legacy_player_links_supported(self):
         self.assertEqual(prepare.share_video_id({"url": f"https://zx2538265.github.io/player/?v={self.vid}"}), self.vid)
 

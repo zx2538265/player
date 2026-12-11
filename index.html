@@ -144,6 +144,8 @@
     }
 
     #shareLink { width: 100%; }
+    #shareModeLabel:not([hidden]) { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    #shareMode { min-height: 44px; font: inherit; }
 
     .share-time {
       display: flex;
@@ -714,6 +716,13 @@
           <button class="share-close" aria-label="關閉分享" autofocus>✕</button>
         </form>
       </header>
+      <label id="shareModeLabel" hidden>分享範圍
+        <select id="shareMode">
+          <option value="episode">從這一集分享</option>
+          <option value="playlist">分享整份清單</option>
+          <option value="video">只分享影片</option>
+        </select>
+      </label>
       <input id="shareLink" type="text" aria-label="分享連結" readonly />
       <div class="share-time">
         <label><input id="shareStartEnabled" type="checkbox" autocomplete="off" /> 指定開始時間</label>
@@ -807,7 +816,7 @@
   </div>
 
   <script src="playlist.js"></script>
-  <script src="share.js?v=20261113-2"></script>
+  <script src="share.js?v=20261211"></script>
   <script src="playback-progress.js?v=20261201-1"></script>
   <script src="test-youtube-ratio.js?v=20261026-1"></script>
   <script>
@@ -961,7 +970,7 @@
     function updateVideoShare(videoId) {
       window.updateShareVideo(videoId, () => {
         if (player?.getVideoData?.()?.video_id === videoId) return player.getCurrentTime?.();
-      });
+      }, queueIds[queueIndex] === videoId ? queueName : "");
     }
 
     function updateFullscreenButtonState(isFullscreen) {

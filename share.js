@@ -7,15 +7,23 @@
   const startCheckbox = document.getElementById("shareStartEnabled");
   const startInput = document.getElementById("shareStartTime");
   const status = document.getElementById("shareStatus");
+  const mode = document.getElementById("shareMode");
+  const modeLabel = document.getElementById("shareModeLabel");
   let manifest;
   let currentId = "";
+  let currentList = "";
+  let listUrl = "";
   let shareUrl = "";
   let getCurrentTime;
 
-  window.updateShareVideo = async (videoId, readCurrentTime) => {
+  window.updateShareVideo = async (videoId, readCurrentTime, playlist = "") => {
     getCurrentTime = readCurrentTime;
-    if (videoId === currentId && shareUrl) return;
+    if (videoId === currentId && playlist === currentList && shareUrl) return;
     currentId = videoId;
+    currentList = playlist;
+    listUrl = "";
+    modeLabel.hidden = true;
+    mode.value = "video";
     shareUrl = "";
     if (dialog.open) dialog.close();
     openButton.hidden = true;
@@ -29,13 +37,19 @@
         if (!response.ok) throw new Error("Share manifest unavailable");
         const data = await response.json();
         if (data.version !== 1 || !data.videos || typeof data.videos !== "object") throw new Error("Invalid share manifest");
-        return data.videos;
+        return data;
       });
-      const videos = await manifest;
-      if (videoId !== currentId) return;
+      const { videos, playlists } = await manifest;
+      if (videoId !== currentId || playlist !== currentList) return;
       const expected = `https://allenka.com/share/${videoId}/`;
       if (videos[videoId] !== expected) return;
       shareUrl = expected;
+      const entry = playlists?.[playlist];
+      if (entry?.videos?.includes(videoId) && /^[a-z0-9-]+$/.test(entry.slug)) {
+        listUrl = `https://allenka.com/p/${entry.slug}/`;
+        mode.value = "episode";
+        modeLabel.hidden = false;
+      }
       openButton.hidden = false;
       refreshLink();
     } catch {
@@ -49,6 +63,7 @@
   });
 
   dialog.addEventListener("keydown", event => event.stopPropagation());
+  mode.addEventListener("change", refreshLink);
 
   startCheckbox.addEventListener("change", () => {
     startInput.hidden = !startCheckbox.checked;
@@ -68,13 +83,17 @@
   }
 
   function refreshLink() {
-    let url = shareUrl;
+    const wholeList = mode.value === "playlist";
+    startCheckbox.disabled = wholeList;
+    startInput.hidden = wholeList || !startCheckbox.checked;
+    let url = mode.value === "video" ? shareUrl : listUrl;
+    if (mode.value === "episode") url += `?v=${currentId}`;
     let invalid = false;
-    if (startCheckbox.checked) {
+    if (!wholeList && startCheckbox.checked) {
       const time = startInput.value.trim();
       const seconds = time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
       invalid = !/^\d+(?::[0-5]?\d){0,2}$/.test(time) || !Number.isSafeInteger(seconds);
-      url = invalid ? "" : `${shareUrl}?t=${seconds}`;
+      url = invalid ? "" : url + (mode.value === "episode" ? "&" : "?") + "t=" + seconds;
     }
     startInput.setAttribute("aria-invalid", String(invalid));
     link.value = url;

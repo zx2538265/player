@@ -23,13 +23,36 @@ function setup(fetch, clipboard = { writeText: async () => {} }) {
   };
   const status = { textContent: '' };
   const elements = { copyShareBtn: button, openShareBtn: openButton, shareDialog: dialog, shareLink: link,
-    shareStartEnabled: checkbox, shareStartTime: input, shareStatus: status };
+    shareStartEnabled: checkbox, shareStartTime: input, shareStatus: status, shareMode: element(), shareModeLabel: element() };
   const context = { fetch, navigator: { clipboard }, window: {},
     document: { getElementById: name => elements[name] } };
   vm.runInNewContext(source, context);
-  return { button, openButton, dialog, link, checkbox, input, status, update: context.window.updateShareVideo };
+  return { button, openButton, dialog, link, checkbox, input, status, mode: elements.shareMode, update: context.window.updateShareVideo };
 }
 const response = videos => ({ ok: true, json: async () => ({ version: 1, videos }) });
+
+test('playlist context provides episode, timed episode, whole list and video links', async () => {
+  const name = '我的駕訓大叔';
+  const list = 'https://allenka.com/p/drive/';
+  const app = setup(async () => ({ ok: true, json: async () => ({
+    version: 1, videos: { [id]: url }, playlists: { [name]: { slug: 'drive', videos: [id] } }
+  }) }));
+  await app.update(id);
+  await app.update(id, () => 83, name);
+  assert.equal(app.link.value, list + '?v=' + id);
+  app.checkbox.checked = true;
+  app.checkbox.change();
+  assert.equal(app.link.value, list + '?v=' + id + '&t=83');
+  app.mode.value = 'playlist';
+  app.mode.change();
+  assert.equal(app.link.value, list);
+  assert.equal(app.checkbox.disabled, true);
+  app.mode.value = 'video';
+  app.mode.change();
+  assert.equal(app.link.value, url + '?t=83');
+  await app.update(id);
+  assert.equal(app.link.value, url);
+});
 
 test('copies only a generated share URL and hides on unknown video', async () => {
   const copies = [];

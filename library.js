@@ -1,6 +1,19 @@
 "use strict";
 
 let libraryWorks = [];
+let playlistSlugs = {};
+const shareList = document.getElementById("share-list");
+const shareStatus = document.getElementById("share-list-status");
+shareList.addEventListener("click", async () => {
+  const name = playlist.value;
+  const url = `https://allenka.com/p/${playlistSlugs[name]}/`;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (playlist.value === name) shareStatus.textContent = "已複製播放清單連結";
+  } catch {
+    if (playlist.value === name) window.prompt("請複製播放清單連結", url);
+  }
+});
 
 const searchInput = document.getElementById("search");
 const sortSelect = document.getElementById("sort");
@@ -92,6 +105,8 @@ function render() {
   if (params && filtered) params.set("queue", ids.join(","));
   grid.replaceChildren(...result.map((work, index) => makeCard(work, index, params)));
   const start = document.getElementById("play-list");
+  shareList.hidden = !Object.hasOwn(playlistSlugs, playlist.value);
+  shareStatus.textContent = "";
   start.hidden = !params;
   if (params) {
     if (filtered) {
@@ -174,6 +189,7 @@ async function loadLibrary() {
       Array.isArray(work.tags) && work.tags.every(tag => typeof tag === "string") && safeUrl(work.url) &&
       (!work.sourceUrl || safeUrl(work.sourceUrl)) && (!work.image || /^data\/covers\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(work.image) || safeUrl(work.image)))) throw new Error("Invalid catalog");
     libraryWorks = data.works;
+    playlistSlugs = data.playlistSlugs || {};
     const counts = new Map();
     for (const work of libraryWorks) {
       for (const name of new Set(work.playlists || [])) counts.set(name, (counts.get(name) || 0) + 1);

@@ -6,9 +6,9 @@
   <meta name="description" content="韓文影片繁體中文翻譯作品目錄，搜尋作品並開啟中文字幕播放器。">
   <meta name="robots" content="noindex">
   <title>翻譯清單｜中文字幕作品</title>
-  <link rel="stylesheet" href="library.css?v=20261130-2">
+  <link rel="stylesheet" href="library.css?v=20261211">
   <script src="playlist.js" defer></script>
-  <script src="library.js?v=20261203-2" defer></script>
+  <script src="library.js?v=20261211" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#works">跳到作品清單</a>
@@ -34,6 +34,8 @@
       </div>
       <div class="section-heading"><h2 id="works">作品一覽</h2><div class="results-tools"><p id="count" role="status" aria-live="polite"></p><label class="sort-label" for="sort">排序<select id="sort"><option value="curated">清單順序</option><option value="newest">原片日期：新到舊</option><option value="oldest">原片日期：舊到新</option></select></label></div></div>
       <a id="play-list" hidden>從頭播放</a>
+      <button type="button" id="share-list" hidden>分享整份清單</button>
+      <span id="share-list-status" role="status"></span>
       <div id="grid" class="works-grid"></div>
       <div id="empty" class="empty" hidden><h3>沒有找到符合的作品</h3><p>換個關鍵字，或試試其他類型。</p><button id="reset" type="button">顯示全部作品</button></div>
       <noscript><p class="empty">請啟用 JavaScript 以瀏覽作品，或使用上方的 Notion 清單。</p></noscript>

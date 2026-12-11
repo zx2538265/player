@@ -45,7 +45,7 @@
       if (videos[videoId] !== expected) return;
       shareUrl = expected;
       const entry = playlists?.[playlist];
-      if (entry?.videos?.includes(videoId) && /^[a-z0-9-]+$/.test(entry.slug)) {
+      if (entry?.videos?.includes(videoId) && /^[A-Za-z0-9-]+$/.test(entry.slug)) {
         listUrl = `https://allenka.com/p/${entry.slug}/`;
         mode.value = "episode";
         modeLabel.hidden = false;

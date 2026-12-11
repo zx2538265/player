@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://allenka.com/"
 PLAYLIST_SLUGS = {
     "我的駕訓大叔": "drive",
-    "安沅請關": "helloiamwoninicetomeetyou",
+    "安沅請關": "Anwonjabu",
 }
 
 

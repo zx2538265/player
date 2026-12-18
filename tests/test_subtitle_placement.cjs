@@ -6,7 +6,9 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const srt = fs.readFileSync(path.join(root, 'srt/8e0FfuwOI9M.srt'), 'utf8');
-const layout = JSON.parse(fs.readFileSync(path.join(root, 'srt/8e0FfuwOI9M.layout.json'), 'utf8'));
+const layout = { topCaptions: ['抵達環球城站'] };
+const fixture = '1\n00:00:01,000 --> 00:00:02,000\n抵達環球城站\n\n' +
+  '2\n00:00:02,000 --> 00:00:04,000\n你去那邊啦\n抵達環球城站\n';
 function section(start, end) { return html.slice(html.indexOf(start), html.indexOf(end)); }
 function setup() {
   const context = { subtitles: [], currentSubtitleIndex: -1, subtitleSearchHintIndex: -1,
@@ -20,7 +22,7 @@ function setup() {
 }
 test('scene label is above while the simultaneous dialogue stays below', () => {
   const app = setup();
-  const cues = app.parseSrt(srt, layout);
+  const cues = app.parseSrt(fixture, layout);
   const mixed = cues.find(c => c.text.includes('你去那邊啦\n抵達環球城站'));
   assert.ok(mixed);
   app.setSubtitles(cues);
@@ -42,14 +44,20 @@ test('all delivered cues keep their content and timing; every declared label is 
   });
   for (const label of layout.topCaptions) assert.ok(positioned.some(c => c.topText.split('\n').includes(label)), label);
 });
-test('filming-restriction overlay is removed while that scene dialogue remains', () => {
-  const app = setup(); const cues = app.parseSrt(srt, layout);
-  assert.ok(cues.every(c => !c.text.includes('禁止拍攝的空間')));
-  for (const text of ['因為聚集的人太多', '保安剛剛聯絡我們', '我們現在躲起來了', '（天真）'])
-    assert.ok(cues.some(c => c.bottomText.includes(text)), text);
+test('Osaka captions and dialogue stay together at the bottom without a placement file', () => {
+  assert.equal(fs.existsSync(path.join(root, 'srt/8e0FfuwOI9M.layout.json')), false);
+  const app = setup();
+  const cues = app.parseSrt(srt);
+  assert.ok(cues.every(c => !c.topText && c.bottomText === c.text));
+  const mixed = cues.findIndex(c => c.text.startsWith('抵達環球城站\n') && c.text.includes('我第一次來'));
+  assert.notEqual(mixed, -1);
+  app.setSubtitles(cues);
+  app.updateActiveSubtitle(mixed);
+  assert.equal(app.subtitleTopEl.textContent, '');
+  assert.equal(app.subtitleEl.textContent, cues[mixed].text);
 });
 test('top-only captions do not repeat below; seek gaps and video switches clear both layers', () => {
-  const app = setup(); const cues = app.parseSrt(srt, layout);
+  const app = setup(); const cues = app.parseSrt(fixture, layout);
   app.setSubtitles(cues);
   app.updateActiveSubtitle(cues.findIndex(c => c.text === '抵達環球城站'));
   assert.equal(app.subtitleEl.textContent, '');

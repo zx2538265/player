@@ -30,7 +30,6 @@ nav [aria-current=true]{border-color:var(--accent)}
 .line select{min-height:44px}
 #sort{margin-left:auto}
 .filter-select{width:240px;min-width:0}
-.filter-select>span{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
 .filter-select details{position:relative;font-size:14px}
 .filter-select details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;list-style:none;background:#191b1f}
 .filter-select details summary::-webkit-details-marker{display:none}

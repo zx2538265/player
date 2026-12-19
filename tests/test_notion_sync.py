@@ -126,6 +126,28 @@ class SyncTests(unittest.TestCase):
         self.assertIn((f"views/{sync.VIEW_ID}/queries", {"page_size": 5}), self.calls)
         self.assertFalse(any("start_cursor" in endpoint for endpoint, _ in self.calls))
 
+    def test_legacy_cover_reloads_original_beyond_incremental_limit(self):
+        records = [page(f"{i:032x}") for i in range(1, 7)]
+        baseline = self.baseline(records)
+        baseline["works"][-1].update(shareImage="data/covers/" + "a" * 64 + ".jpg",
+                                     shareImageWidth=1200, shareImageHeight=630)
+        records[-1]["cover"] = {"type": "file", "file": {"url": "original"}}
+        source = Image.new("RGB", (1280, 720), "white")
+        source.paste("red", (0, 0, 1280, 16))
+        content = io.BytesIO()
+        source.save(content, format="PNG")
+        def fetch(path):
+            self.assertEqual(path, "data/library.json")
+            return json.dumps(baseline).encode()
+        output = self.root / "library.json"
+        api = self.api([{"results": records, "has_more": False}])
+        self.assertEqual(sync.sync(api, output, self.root, limit=5, fetch=fetch,
+                                   download=lambda url: content.getvalue()), (6, 6))
+        work = json.loads(output.read_text(encoding="utf-8"))["works"][-1]
+        with Image.open(self.root / "covers" / Path(work["shareImage"]).name) as image:
+            self.assertEqual(image.size, (1280, 720))
+            self.assertLess(image.getpixel((640, 4))[1], 20)
+
     def test_incremental_adds_new_work_and_removes_refreshed_opt_out(self):
         old, hidden, new = page("a" * 32), page("b" * 32), page("c" * 32)
         baseline = self.baseline([old, hidden])
@@ -376,8 +398,8 @@ class SyncTests(unittest.TestCase):
                 self.assertNotIn("temporary", text)
                 self.assertEqual(work["shareImageSource"], "notion" if cover else "none")
                 if cover:
-                    self.assertEqual(work["shareImageWidth"], 1200)
-                    self.assertEqual(work["shareImageHeight"], 630)
+                    self.assertEqual(work["shareImageWidth"], 1280)
+                    self.assertEqual(work["shareImageHeight"], 720)
                     self.assertTrue((self.root / "covers" / Path(work["shareImage"]).name).is_file())
 
     def test_body_upload_wins_over_page_cover_with_pagination(self):
@@ -419,10 +441,10 @@ class SyncTests(unittest.TestCase):
                 source.save(data, format="PNG")
                 result = sync.save_share_image(data.getvalue(), self.root / "covers")
                 with Image.open(self.root / "covers" / Path(result["shareImage"]).name) as image:
-                    self.assertEqual(image.size, (1200, 630))
-                    for point in ((0, 0), (1199, 0), (0, 629), (1199, 629)):
+                    self.assertEqual(image.size, (1280, 720))
+                    for point in ((0, 0), (1279, 0), (0, 719), (1279, 719)):
                         self.assertGreater(max(image.getpixel(point)), 220)
-                    self.assertTrue(all(c > 220 for c in image.getpixel((600, 315))))
+                    self.assertTrue(all(c > 220 for c in image.getpixel((640, 360))))
 
     def test_external_translation_uses_youtube_source_cover(self):
         source = page()

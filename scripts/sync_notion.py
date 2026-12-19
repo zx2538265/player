@@ -21,6 +21,7 @@ DATABASE_ID = "358f1640416380ce9943cb914b0409f1"
 VIEW_ID = "372f16404163804c947b000c5be27931"
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://allenka.com/"
+COVER_SIZE = (1280, 720)
 
 
 class SyncError(Exception):
@@ -347,13 +348,13 @@ def save_share_image(content, folder):
             if width * height > 40_000_000:
                 raise ValueError()
             image.verify()
-        # Fill the share card without padding; crop centrally rather than stretch.
+        # The player and share card use the same 16:9 image.
         with Image.open(io.BytesIO(content)) as source:
             source.seek(0)
             oriented = ImageOps.exif_transpose(source).convert("RGBA")
-            fitted = ImageOps.fit(oriented, (1200, 630), Image.Resampling.LANCZOS)
-            canvas = Image.new("RGB", (1200, 630), (24, 24, 24))
-            canvas.paste(fitted, ((1200 - fitted.width) // 2, (630 - fitted.height) // 2), fitted)
+            fitted = ImageOps.fit(oriented, COVER_SIZE, Image.Resampling.LANCZOS)
+            canvas = Image.new("RGB", COVER_SIZE, (24, 24, 24))
+            canvas.paste(fitted, (0, 0), fitted)
             encoded = io.BytesIO()
             canvas.save(encoded, format="JPEG", quality=95, subsampling=0)
             content = encoded.getvalue()
@@ -370,6 +371,12 @@ def save_share_image(content, folder):
 
 def sync(api, output, subtitle_dir, download=download_uploaded_image, *, limit=None, fetch=published_asset):
     previous = published_works(fetch) if limit else []
+    # Rebuild from Notion originals, never resize the previously cropped JPEGs.
+    if any(work.get("shareImage") and
+           (work.get("shareImageWidth"), work.get("shareImageHeight")) == (1200, 630)
+           for work in previous):
+        print("偵測到舊版分享封面，改為全量同步並從原圖重製。")
+        limit = None
     pages = collect_pages(api, limit=limit)
     works = []
     for page in pages:
@@ -413,7 +420,7 @@ def main():
         time.sleep(0.35)
         return request_api(token, endpoint, body)
     total, published = sync(api, args.output, ROOT / "srt", limit=None if args.full_sync else 5)
-    mode = "全量同步" if args.full_sync else "前五筆同步，其餘沿用已發布資料"
+    mode = "全量同步" if args.full_sync or total > 5 else "前五筆同步，其餘沿用已發布資料"
     print(f"{mode}：已讀取 {total} 筆，輸出 {published} 筆作品。未修改 Notion 或發布網站。")
 
 

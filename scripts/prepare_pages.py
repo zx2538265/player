@@ -1,5 +1,6 @@
 """Build a public-only Pages artifact and compare it with the live release."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 from html import escape
 from http.client import HTTPException
@@ -18,6 +19,14 @@ PLAYLIST_SLUGS = {
     "我的駕訓大叔": "drive",
     "安沅請關": "Anwonjabu",
 }
+
+
+def upload_time(work):
+    try:
+        value = datetime.fromisoformat((work.get("uploadedAt") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
 def share_video_id(work):
@@ -126,7 +135,8 @@ def build_share_pages(payload, site):
       if (/^[0-9]+$/.test(time) && Number.isSafeInteger(Number(time))) target.searchParams.set("t", time);
     }}
     location.replace(target.href);'''
-        cover = next((w for w in sorted(members, key=lambda w: w.get("uploadedAt") or "9999") if w.get("shareImage")), {})
+        covers = (w for w in members if w.get("shareImage"))
+        cover = max(covers, key=upload_time, default={})
         page = share_page(site, cover, name + "｜播放清單", f"共 {len(ids)} 支影片 · 中文字幕｜翻譯收藏室",
                           SITE + route, SITE + target, redirect, "開啟播放清單")
         destination = site / route

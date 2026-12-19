@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import uuid
 import unittest
+from unittest.mock import patch
 
 
 spec = importlib.util.spec_from_file_location("prepare", Path(__file__).resolve().parents[1] / "scripts/prepare_pages.py")
@@ -84,6 +85,30 @@ class SharePagesTests(unittest.TestCase):
         self.assertEqual(meta["og:url"], prepare.SITE + "p/drive/")
         manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["playlists"]["我的駕訓大叔"], {"slug": "drive", "videos": [self.vid]})
+
+    def test_playlists_use_latest_available_cover_without_reordering(self):
+        works = []
+        playlists = {**prepare.PLAYLIST_SLUGS, "新增清單": "new-list"}
+        for i, date in enumerate([None, "2026-11-02T10:00:00+08:00",
+                                  "2026-11-02T03:00:00Z", "2026-11-03"]):
+            vid = f"{i:011d}"
+            (self.site / "srt" / f"{vid}.srt").write_text("subtitle")
+            work = dict(self.work, url=f"https://allenka.com/?v={vid}",
+                        playlists=list(playlists), uploadedAt=date, date=f"2026-12-{10-i:02d}")
+            work["shareImage"] = f"data/covers/{i:064d}.jpg"
+            if i == 3:
+                work.pop("shareImage")
+            else:
+                (self.site / work["shareImage"]).write_bytes(b"fixture")
+            works.append(work)
+        with patch.object(prepare, "PLAYLIST_SLUGS", playlists):
+            self.build(works)
+        manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
+        for name, slug in playlists.items():
+            meta = Metadata((self.site / f"p/{slug}/index.html").read_text(encoding="utf-8")).meta
+            for tag in ("og:image", "twitter:image"):
+                self.assertEqual(meta[tag], prepare.SITE + works[2]["shareImage"])
+            self.assertEqual(manifest["playlists"][name]["videos"], [f"{i:011d}" for i in range(4)])
 
     def test_legacy_player_links_supported(self):
         self.assertEqual(prepare.share_video_id({"url": f"https://zx2538265.github.io/player/?v={self.vid}"}), self.vid)

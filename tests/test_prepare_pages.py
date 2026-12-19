@@ -49,8 +49,9 @@ class CompareTests(unittest.TestCase):
     def test_bigbang_chant_runtime_is_in_public_artifact(self):
         source = self.root / "source"
         source.mkdir()
-        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
+        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "playlist.js", "share.js", "screenshot.js", "playback-progress.js", ".nojekyll"):
             (source / name).write_text("")
+        shutil.copy2(prepare.ROOT / "screenshot.js", source / "screenshot.js")
         shutil.copy2(prepare.ROOT / "playback-progress.js", source / "playback-progress.js")
         shutil.copy2(prepare.ROOT / "test-youtube-ratio.js", source / "test-youtube-ratio.js")
         shutil.copy2(prepare.ROOT / "test-video-geometry.json", source / "test-video-geometry.json")
@@ -61,6 +62,7 @@ class CompareTests(unittest.TestCase):
         shutil.copytree(prepare.ROOT / "rescene", source / "rescene")
         site = self.root / "site"
         prepare.prepare(source, self.root / "data/library.json", site)
+        self.assertEqual((site / "screenshot.js").read_bytes(), (source / "screenshot.js").read_bytes())
         self.assertEqual((site / "playback-progress.js").read_bytes(), (source / "playback-progress.js").read_bytes())
         self.assertEqual((site / "test-youtube-ratio.js").read_bytes(), (source / "test-youtube-ratio.js").read_bytes())
         self.assertEqual((site / "test-video-geometry.json").read_bytes(), (source / "test-video-geometry.json").read_bytes())

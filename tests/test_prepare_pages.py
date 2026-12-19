@@ -27,7 +27,12 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(json.loads((preview / "lines.json").read_text(encoding="utf-8")),
                          {"AAAAAAAAAAA": [[3723, "台詞 第二行"]]})
         self.assertEqual({p.name for p in preview.iterdir()},
-                         {"index.html", "library.html", "library.css", "library.js", "state.js", "lines.json"})
+                         {"index.html", "library.html", "library.css", "library.js", "state.js", "lines.json", "durations.json"})
+        durations = json.loads((preview / "durations.json").read_text(encoding="utf-8"))
+        for vid, seconds in durations.items():
+            self.assertRegex(vid, r"^[A-Za-z0-9_-]{11}$")
+            self.assertIsInstance(seconds, int)
+            self.assertGreater(seconds, 0)
 
     def setUp(self):
         self.root = Path(__file__).resolve().parents[1] / ".notion-preview" / ("compare-" + uuid.uuid4().hex)

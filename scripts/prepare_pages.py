@@ -186,7 +186,7 @@ def build_preview(root, site, works):
         return
     target = site / "test"
     target.mkdir()
-    for name in ("index.html", "library.html", "library.css", "library.js", "state.js"):
+    for name in ("index.html", "library.html", "library.css", "library.js", "state.js", "durations.json"):
         shutil.copy2(root / "test" / name, target / name)
     index = {}
     for vid in sorted(set(map(share_video_id, works)) - {""}):

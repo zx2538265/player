@@ -1485,6 +1485,8 @@
       progress.state(state);
       if ((isPlaying || state === 0) && player.getVideoData()?.video_id === requestedVideoId) {
         previewState.record(requestedVideoId, state === 0);
+        const seconds = Math.round(player.getDuration?.());
+        if (seconds > 0) previewState.save("duration:" + requestedVideoId, seconds);
       }
       if (queueIndex >= 0 && subtitleLoadingEl.hidden && player?.getVideoData?.().video_id === queueIds[queueIndex]) {
         if (isPlaying) {

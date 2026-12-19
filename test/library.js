@@ -1,256 +1,392 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const filters = ["artist", "type", "playlist", "sort"];
-const tabs = {home:"首頁", saved:"我的收藏", history:"觀看紀錄"};
-let tab = Object.hasOwn(tabs, params.get("tab")) ? params.get("tab") : "home";
-let dialogue = params.has("lines");
-let works = [], lines, request, revision = 0, slide = 0;
-let limit = Number(history.state?.limit) || 24;
-let saved = new Set(previewState.read("saved") || []);
 const node = (tag, text, cls) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
   if (text != null) el.textContent = text;
   return el;
 };
-const stamp = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds % 60)]
-  .slice(seconds >= 3600 ? 0 : 1).map(n => String(n).padStart(2,"0")).join(":");
-const normalize = text => text.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
-async function getJSON(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw Error(path);
-  return response.json();
+function button(text, action, cls) {
+  const b = node("button",text,cls);
+  b.onclick = action;
+  return b;
 }
-function updateURL() {
-  const view = new URLSearchParams({tab});
-  for (const id of [...filters, "q"]) if ($(id).value) view.set(id, $(id).value);
-  if (dialogue) view.set("lines","1");
-  history.replaceState({limit}, "", "?" + view);
-  return view.toString();
+function link(text, href, cls) {
+  const a = node("a",text,cls);
+  a.href = href;
+  return a;
 }
-function playerLink(work, at, queue) {
-  if (!work.vid) return work.url;
-  const p = new URLSearchParams({v:work.vid, view:location.search.slice(1)});
-  if (at != null) p.set("t", Math.max(0, at));
-  if (queue) {
-    p.set("playlist", $("playlist").value);
-    p.set("queue", queue);
+async function json(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw Error(path);
+  return res.json();
+}
+const stamp = s => [Math.floor(s/3600), Math.floor(s/60)%60, Math.floor(s%60)]
+  .slice(s>=3600 ? 0 : 1).map(n => String(n).padStart(2,"0")).join(":");
+const normalize = s => s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+const localLists = {saved:"喜歡的影片", later:"稍後觀看"};
+let works, durations, slugs, lists, collections, subtitleRequest;
+let tab, artist, list, mode, limit, revision = 0, appendMore;
+let toastTimer, searchTimer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").hidden = true,2300);
+}
+function refresh() {
+  collections = {};
+  for (const key of Object.keys(localLists)) collections[key] = new Set(previewState.read(key) || []);
+  for (const w of works) {
+    const h = previewState.read("history:" + w.vid);
+    w.pos = previewState.position(w.vid);
+    w.time = Math.max(h?.time || 0, w.pos?.updatedAt || 0);
+    w.done = h?.done;
   }
-  return "index.html?" + p;
+  lists = new Map(Object.entries(localLists).map(([key,name]) =>
+    [key,{key,name,items:works.filter(w => collections[key].has(w.id))}]));
+  for (const w of works) for (const name of w.playlists || []) {
+    if (!lists.has(name)) lists.set(name,{key:name,name,items:[]});
+    lists.get(name).items.push(w);
+  }
 }
-function favorite(work) {
-  const btn = node("button", null, "heart");
-  btn.dataset.key = work.id;
-  btn.onclick = () => {
-    const next = new Set(saved);
-    if (next.has(work.id)) next.delete(work.id);
-    else next.add(work.id);
-    if (!previewState.save("saved", [...next])) return alert("無法儲存收藏，請確認瀏覽器允許網站儲存資料");
-    saved = next;
-    if (tab === "saved") render();
-    else syncHearts();
-  };
-  return btn;
+function restore() {
+  const p = new URLSearchParams(location.search);
+  tab = p.get("tab") === "history" ? "history" : ["lists","saved"].includes(p.get("tab")) || p.has("playlist") ? "lists" : "home";
+  list = p.get("tab") === "saved" ? "saved" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
+  artist = p.get("artist") || "";
+  mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
+  $("q").value = p.get("q") || "";
+  $("type").value = p.get("type") || "";
+  $("sort").value = p.get("sort") || "newest";
+  limit = history.state?.limit || 24;
+  document.querySelector("header").classList.toggle("open",!!$("q").value);
 }
-function syncHearts() {
-  document.querySelectorAll(".heart").forEach(btn => {
-    const on = saved.has(btn.dataset.key);
-    btn.textContent = on ? "♥" : "♡";
-    btn.title = on ? "取消收藏" : "加入收藏";
-    btn.setAttribute("aria-label", btn.title);
-    btn.setAttribute("aria-pressed", on);
-  });
+function address(push) {
+  const p = new URLSearchParams({tab});
+  if (list) p.set("playlist",list);
+  if (artist) p.set("artist",artist);
+  for (const key of ["q","type","sort"]) if ($(key).value) p.set(key,$(key).value);
+  if (mode !== "全部") p.set("mode",mode);
+  history[push ? "pushState" : "replaceState"]({limit},"","?"+p);
 }
-function cover(work, href, big) {
-  const link = node("a", null, "cover");
-  link.href = href;
-  link.setAttribute("aria-label", work.title);
+function go(next, key="") {
+  clearTimeout(searchTimer);
+  tab = next;
+  list = key;
+  artist = $("q").value = $("type").value = "";
+  $("sort").value = "newest";
+  mode = "全部";
+  document.querySelector("header").classList.remove("open");
+  change(true);
+}
+function change(push=false) {
+  limit = 24;
+  window.scrollTo(0,0);
+  render(push);
+}
+function player(w,queue,at) {
+  if (!w.vid) return w.url;
+  const p = new URLSearchParams({v:w.vid,view:location.search.slice(1)});
+  if (at != null) p.set("t",Math.max(0,Math.floor(at)));
+  if (queue) {
+    p.set("playlist",localLists[list] || list);
+    p.set("queue",queue);
+  }
+  return "index.html?"+p;
+}
+async function share(url) {
+  try { await navigator.clipboard.writeText(url); toast("已複製分享連結"); }
+  catch { window.prompt("複製分享連結",url); }
+}
+function toggleSaved(key,w) {
+  const next = new Set(collections[key]);
+  const remove = next.has(w.id);
+  if (remove) next.delete(w.id);
+  else next.add(w.id);
+  if (!previewState.save(key,[...next])) return toast("瀏覽器無法儲存收藏");
+  toast((remove ? "已移出" : "已加入") + localLists[key]);
+  refresh();
+  if (tab === "lists") render();
+}
+function forget(items, all=false) {
+  if (all && !confirm("清除測試版所有觀看紀錄和續看進度？正式版不受影響。")) return;
+  try {
+    for (const w of items) {
+      previewState.storage.removeItem("yt-srt-progress-v1:"+w.vid);
+      previewState.storage.removeItem("history:"+w.vid);
+    }
+  } catch { return toast("無法清除紀錄"); }
+  refresh();
+  render();
+}
+function menu(w,anchor) {
+  const box = $("menu");
+  box.replaceChildren();
+  function option(text,fn) {
+    box.append(button(text,() => { box.close(); fn(); }));
+  }
+  for (const [key,name] of Object.entries(localLists))
+    option((collections[key].has(w.id) ? "移出" : "加入")+name,()=>toggleSaved(key,w));
+  option("分享影片",()=>share(w.vid ? "https://allenka.com/share/"+w.vid+"/" : w.url));
+  const yt = w.sourceUrl || (w.vid && "https://youtu.be/"+w.vid);
+  if (yt && /^https:\/\/(?:[\w.-]+\.)?(youtube\.com|youtu\.be)\//i.test(yt)) {
+    const a = link("在 YouTube 開啟 ↗",yt);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.onclick = () => box.close();
+    box.append(a);
+  }
+  if (tab === "history") option("移除這筆觀看紀錄",()=>forget([w]));
+  option("取消",()=>{});
+  box.showModal();
+  const rect = anchor.getBoundingClientRect();
+  box.style.left = Math.max(8,rect.right-box.offsetWidth)+"px";
+  box.style.top = Math.max(8,Math.min(rect.bottom,innerHeight-box.offsetHeight-12))+"px";
+}
+function cover(w,href,badge) {
+  const a = link(null,href,"cover");
+  a.setAttribute("aria-label",w.title);
   const img = new Image();
   img.alt = "";
-  img.loading = big ? "eager" : "lazy";
-  const src = big ? work.shareImage || work.libraryThumbnail : work.libraryThumbnail || work.shareImage;
+  img.loading = "lazy";
+  const src = w.libraryThumbnail || w.shareImage || w.image;
   img.onerror = () => {
-    if (work.image && img.src !== new URL(work.image, location.href).href) img.src = work.image;
-    else link.replaceChildren(node("span",work.artist));
+    if (w.image && img.src !== new URL(w.image,location.href).href) img.src = w.image;
+    else img.replaceWith(node("span",w.artist));
   };
-  if (src || work.image) img.src = src ? "../" + src : work.image;
-  link.append(img);
-  if (work.pos) {
+  if (src) img.src = src.startsWith("data/covers/") ? "../"+src : src;
+  a.append(img);
+  const seconds = previewState.read("duration:"+w.vid) || w.pos?.duration || durations[w.vid];
+  if (badge || seconds) a.append(node("small",badge || stamp(seconds)));
+  if (!badge && (w.pos || w.done)) {
     const bar = node("progress");
-    bar.max = work.pos.duration;
-    bar.value = work.pos.seconds;
-    link.append(bar, node("small","看到 " + stamp(work.pos.seconds)));
-  } else if (work.done) link.append(node("small","已看完"));
-  return link;
+    bar.max = 1;
+    bar.value = w.done ? 1 : w.pos.seconds/w.pos.duration;
+    a.append(bar);
+  }
+  return a;
 }
-function card(work, queue, hits) {
-  const href = playerLink(work, hits ? hits[0][0] - 3 : null, queue);
-  const el = node("article");
-  const title = node("a", work.title, "name");
-  title.href = href;
-  const meta = node("div", work.artist, "meta");
-  meta.append(node("span", [work.type,work.date.replaceAll("-","/")].filter(Boolean).join(" · ")));
-  el.append(cover(work, href), favorite(work), meta, title);
+function added(date) {
+  const now = new Date();
+  const days = Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.parse(date))/86400000);
+  return (days === 0 ? "今天" : days > 0 && days < 30 ? days+" 天前" : date.replaceAll("-","/"))+"加入";
+}
+function card(w,queue,hits) {
+  const href = player(w,queue,hits ? hits[0][0]-3 : null);
+  const article = node("article");
+  const info = node("div",null,"info");
+  const title = link(w.title,href,"name");
+  title.title = w.title;
+  const dots = button("⋮",()=>menu(w,dots),"dots");
+  dots.setAttribute("aria-label",w.title+" 的選項");
+  dots.setAttribute("aria-haspopup","dialog");
+  info.append(title,dots,node("div",[w.artist,w.type,added(w.date)].filter(Boolean).join(" · "),"meta"));
+  if (tab === "history") info.append(node("strong",w.done ? "已看完" : w.pos ? "上次看到 "+stamp(w.pos.seconds) : "已觀看"));
+  article.append(cover(w,href),info);
   if (hits) {
     let shown = 0;
-    const more = node("button", null, "extra");
+    const more = button("",add,"extra");
     function add() {
       more.remove();
       for (const [time,text] of hits.slice(shown,shown+4)) {
-        const link = node("a", null, "hit");
-        link.href = playerLink(work,time-3,queue);
-        link.append(node("b", stamp(time)), text);
-        el.append(link);
+        const a = link(null,player(w,queue,time-3),"hit");
+        a.append(node("b",stamp(time)),text);
+        article.append(a);
         shown++;
       }
       if (shown < hits.length) {
-        more.textContent = "還有 " + (hits.length - shown) + " 句 ›";
-        el.append(more);
+        more.textContent = "還有 "+(hits.length-shown)+" 句 ›";
+        article.append(more);
       }
     }
-    more.onclick = add;
     add();
   }
+  return article;
+}
+function section(title,cls="grid") {
+  if (title) $("results").append(node("h2",title));
+  const grid = node("div",null,cls);
+  $("results").append(grid);
+  return grid;
+}
+function listCards(items) {
+  for (const personal of [true,false]) {
+    const group = items.filter(l => Object.hasOwn(localLists,l.key) === personal);
+    if (!group.length) continue;
+    const grid = section(personal ? "我的播放清單" : "系列播放清單");
+    for (const l of group) {
+      const a = link(null,"?tab=lists&playlist="+encodeURIComponent(l.key),"collection");
+      a.onclick = e => {
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go("lists",l.key); }
+      };
+      const latest = selectWorks(l.items,"",[],[],"upload-newest","")[0];
+      if (personal) a.append(node("i",l.key==="saved"?"♡":"◷",l.key));
+      else {
+        const pic = cover(latest,a.href,"☷  "+l.items.length+" 部");
+        const div = node("div",null,"cover");
+        div.append(...pic.childNodes);
+        a.append(div);
+      }
+      a.append(node("div",l.name,"name"),node("span",l.items.length+" 部影片","meta"));
+      grid.append(a);
+    }
+  }
+}
+function listTools(items,queue) {
+  const bar = $("toolbar");
+  bar.append(button("‹ 播放清單",()=>go("lists")),node("h1",lists.get(list).name));
+  if (queue) {
+    bar.append(link("▶ 全部播放",player(items.find(w=>w.vid),queue,0),"play"));
+    const resume = items.filter(w=>w.pos).sort((a,b)=>b.time-a.time)[0];
+    if (resume) bar.append(link("繼續播放",player(resume,queue),"play"));
+  }
+  if (!Object.hasOwn(localLists,list)) {
+    const url = slugs[list] ? "https://allenka.com/p/"+slugs[list]+"/" :
+      new URL("?tab=lists&playlist="+encodeURIComponent(list),location.href).href;
+    bar.append(button("分享清單",()=>share(url)));
+  }
+}
+function day(time) {
+  const now = new Date(), d = new Date(time);
+  if (now.toDateString() === d.toDateString()) return "今天";
+  now.setDate(now.getDate()-1);
+  return now.toDateString() === d.toDateString() ? "昨天" : d.toLocaleDateString("zh-TW",{dateStyle:"long"});
+}
+function control(text,active,fn) {
+  const el = button(text,fn);
+  el.setAttribute("aria-pressed",String(active));
   return el;
 }
-function feature(items) {
-  const work = items[slide % items.length];
-  const href = playerLink(work);
-  const details = node("div",null,"intro");
-  const title = node("a",work.title,"headline");
-  title.href = href;
-  const go = node("a",work.pos ? "▶　繼續觀看" : "▶　立即觀看","go");
-  go.href = href;
-  const actions = node("div",null,"actions");
-  actions.append(go, favorite(work));
-  const pager = node("div",null,"pager");
-  items.forEach((item,n) => {
-    const button = node("button");
-    button.setAttribute("aria-label",item.title);
-    button.setAttribute("aria-current",String(item === work));
-    button.onclick = () => { slide = n; feature(items); };
-    pager.append(button);
-  });
-  details.append(node("strong","本期精選　 /　" + work.artist), title, actions, pager);
-  $("feature").replaceChildren(cover(work,href,true),details);
-  syncHearts();
-}
-function refreshProgress() {
-  for (const work of works) {
-    const entry = previewState.read("history:" + work.vid);
-    work.pos = previewState.position(work.vid);
-    work.done = entry?.done;
-    work.time = Math.max(entry?.time || 0,work.pos?.updatedAt || 0);
+async function render(push=false) {
+  const id = ++revision;
+  address(push);
+  const q = $("q").value.trim(), home = tab==="home", historyTab = tab==="history";
+  const bar = $("toolbar"), status = $("status");
+  $("results").replaceChildren();
+  bar.replaceChildren();
+  status.textContent = "";
+  $("more").hidden = true;
+  $("filters").hidden = !home;
+  $("modes").hidden = !home || !q;
+  $("q").placeholder = historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人、台詞或 YouTube 連結";
+  document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
+  for (const el of $("artists").children) el.setAttribute("aria-pressed",String(el.dataset.artist===artist));
+  $("modes").replaceChildren(...["全部","影片","字幕台詞","播放清單"].map(label =>
+    control(label,mode===label,()=>{mode=label;change();})));
+  const types = $("type").value ? [$("type").value] : [];
+  const base = selectWorks(works,"",artist?[artist]:[],types,$("sort").value,"");
+  const matching = [...lists.values()].filter(l=>normalize(l.name).includes(normalize(q)) &&
+    (!(artist || types.length) || l.items.some(w=>base.includes(w))));
+  if (tab==="lists" && !list) {
+    listCards(matching);
+    if (!matching.length) status.textContent = "找不到播放清單";
+    return;
   }
-}
-async function render() {
-  const current = ++revision;
-  updateURL();
-  const q = $("q").value.trim(), artist = $("artist").value, type = $("type").value, list = $("playlist").value;
-  const home = tab === "home" && !q && !artist && !type && !list && !dialogue && $("sort").value === "newest";
-  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current",String(b.dataset.tab === tab)));
-  $("mode").setAttribute("aria-pressed",String(dialogue));
-  $("mode").textContent = dialogue ? "搜尋作品" : "搜尋台詞";
-  $("q").placeholder = dialogue ? "輸入台詞，例如「低配版 Karina」" : "搜尋作品、藝人或 YouTube 連結";
-  $("reset").hidden = !(q || artist || type || list || dialogue);
-  $("sort").hidden = tab === "history";
-  $("title").textContent = tab !== "home" ? tabs[tab] : dialogue ? "台詞搜尋" : home ? "最新翻譯" : list || "作品一覽";
-  for (const id of ["grid","resume","feature"]) $(id).replaceChildren();
-  $("more").hidden = $("play").hidden = true;
-  let result = selectWorks(works,dialogue ? "" : q,artist ? [artist] : [],type ? [type] : [],$("sort").value,list);
-  if (tab === "saved") result = result.filter(w => saved.has(w.id));
-  if (tab === "history") result = result.filter(w => w.time).sort((a,b) => b.time-a.time);
-  const hits = new Map();
-  if (dialogue) {
-    if (!q) { $("count").textContent = "輸入台詞，點選結果可提前 3 秒播放"; return; }
-    $("count").textContent = "搜尋字幕中…";
+  const items = list ? lists.get(list).items : base;
+  const order = list && !Object.hasOwn(localLists,list) ? "upload-oldest" : $("sort").value;
+  let result = selectWorks(items,q,[],[],order,"");
+  if (historyTab) {
+    result = result.filter(w=>w.time).sort((a,b)=>b.time-a.time);
+    const all = works.filter(w=>w.time);
+    bar.append(node("h1","觀看紀錄"));
+    if (all.length) bar.append(button("清除全部紀錄",()=>forget(all,true)));
+  }
+  const queue = list ? [...new Set(result.map(w=>w.vid).filter(Boolean))].join(",") : "";
+  if (list) listTools(result,queue);
+  const search = home && !!q;
+  const include = name => search && (mode==="全部" || mode===name);
+  const entries = [];
+  if (!search || include("影片")) for (const w of result) entries.push({w,title:historyTab ? day(w.time) : search ? "影片" : ""});
+  if (include("播放清單")) listCards(matching);
+  let offset = 0, grid, group;
+  appendMore = () => {
+    while (offset < Math.min(limit,entries.length)) {
+      const {w,title,hits} = entries[offset++];
+      if (title!==group) {
+        grid = section(title,historyTab ? "history" : "grid");
+        group = title;
+      }
+      grid.append(card(w,queue,hits));
+    }
+    $("more").hidden = offset>=entries.length;
+  };
+  appendMore();
+  if (include("字幕台詞")) {
+    status.textContent = "搜尋字幕中…";
     try {
-      request ??= getJSON("lines.json");
-      lines = await request;
+      subtitleRequest ??= json("lines.json");
+      const lines = await subtitleRequest;
+      if (id!==revision) return;
+      const term = normalize(q);
+      for (const w of base) {
+        const hits = lines[w.vid]?.filter(([,text])=>normalize(text).includes(term));
+        if (hits?.length) entries.push({w,hits,title:"字幕台詞 · 點選提前 3 秒播放"});
+      }
+      appendMore();
+      status.textContent = "";
     } catch {
-      request = null;
-      if (current === revision) $("count").textContent = "字幕索引載入失敗，請重新搜尋";
+      subtitleRequest = null;
+      if (id===revision) status.textContent = "字幕載入失敗，請重新搜尋";
       return;
     }
-    if (current !== revision) return;
-    const term = normalize(q);
-    for (const w of result) {
-      const matches = lines[w.vid]?.filter(([,text]) => normalize(text).includes(term));
-      if (matches?.length) hits.set(w,matches);
-    }
-    result = result.filter(w => hits.has(w));
   }
-  if (home && result.length) {
-    const recent = result.filter(w => w.pos).sort((a,b) => b.time-a.time).slice(0,6);
-    if (recent.length) {
-      const row = node("div",null,"row");
-      row.append(...recent.map(w => card(w)));
-      $("resume").append(node("h2","繼續觀看"),row);
-    }
-    feature(result.slice(0,5));
-  }
-  const queue = list ? [...new Set(result.map(w => w.vid).filter(Boolean))].join(",") : "";
-  if (queue) {
-    $("play").hidden = false;
-    $("play").href = playerLink(result.find(w => w.vid),0,queue);
-  }
-  $("count").textContent = result.length ? result.length + " 部" : $("reset").hidden && tab !== "home" ?
-    (tab === "saved" ? "點選封面愛心即可收藏" : "播放影片後，會在這裡留下紀錄") : "沒有符合的結果";
-  $("grid").append(...result.slice(0,limit).map(w => card(w,queue,hits.get(w))));
-  $("more").hidden = result.length <= limit;
-  syncHearts();
+  if (!$("results").childElementCount) status.textContent = q ? "沒有符合的結果" :
+    historyTab ? "播放影片後，會在這裡留下紀錄" : list ? "從影片標題旁的 ⋮ 加入影片" : "沒有符合的作品";
 }
 async function init() {
-  const data = await getJSON("../data/library.json");
-  works = data.works.filter(w => /^https:\/\//.test(w.url)).map(w => ({...w,vid:localVideoId(w)}));
-  refreshProgress();
-  for (const [id,label,values] of [
-    ["artist","全部藝人",works.flatMap(w => w.tags)],
-    ["type","全部類型",works.map(w => w.type || "待分類")],
-    ["playlist","所有系列",works.flatMap(w => w.playlists || [])]
-  ]) {
-    $(id).add(new Option(label,""));
-    for (const value of new Set(values)) $(id).add(new Option(value,value));
+  const [data,times] = await Promise.all([json("../data/library.json"),json("durations.json").catch(()=>({}))]);
+  durations = times;
+  slugs = data.playlistSlugs || {};
+  works = data.works.filter(w=>/^https:\/\//.test(w.url)).map(w=>({...w,vid:localVideoId(w)}));
+  refresh();
+  const counts = new Map();
+  for (const w of works) for (const tag of w.tags) counts.set(tag,(counts.get(tag)||0)+1);
+  for (const name of ["",...[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))]) {
+    const el = control(name || "全部",false,()=>{artist=name;change();});
+    el.dataset.artist = name;
+    $("artists").append(el);
   }
-  $("q").value = params.get("q") || "";
-  const change = () => { limit = 24; render(); };
-  for (const id of filters) {
-    if ([...$(id).options].some(o => o.value === params.get(id))) $(id).value = params.get(id);
-    $(id).onchange = () => {
-      if (id === "playlist") $("sort").value = $("playlist").value ? "upload-oldest" : "newest";
-      change();
-    };
-  }
-  $("reset").onclick = () => {
-    for (const id of filters) $(id).selectedIndex = 0;
-    $("q").value = "";
-    dialogue = false;
-    change();
+  $("type").add(new Option("全部類型",""));
+  for (const value of new Set(works.map(w=>w.type||"待分類"))) $("type").add(new Option(value,value));
+  restore();
+  for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
+  $("type").onchange = $("sort").onchange = ()=>change();
+  $("artists").onwheel = e=>{
+    if (!e.deltaY || e.deltaX || e.ctrlKey) return;
+    const strip = $("artists"), before = strip.scrollLeft;
+    strip.scrollLeft += e.deltaY;
+    if (strip.scrollLeft!==before) e.preventDefault();
   };
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
-    tab = b.dataset.tab;
-    $("reset").click();
-    window.scrollTo(0,0);
-  });
-  let timer;
-  $("q").oninput = () => { clearTimeout(timer); timer = setTimeout(change,180); };
-  $("mode").onclick = () => { dialogue = !dialogue; change(); $("q").focus(); };
-  $("more").onclick = () => { limit += 24; render(); };
-  window.addEventListener("pageshow", e => {
-    if (e.persisted) {
-      saved = new Set(previewState.read("saved") || []);
-      refreshProgress();
-      render();
-    }
-  });
-  window.addEventListener("pagehide", () => {
-    try { sessionStorage.setItem("preview:scroll",JSON.stringify([location.search,scrollY,limit])); } catch {}
+  $("menu").onclick = e=>{ if(e.target===$("menu")) $("menu").close(); };
+  $("toggle").onclick = ()=>{
+    if (document.querySelector("header").classList.toggle("open")) $("q").focus();
+    else { $("q").value=""; change(); }
+  };
+  $("q").oninput = ()=>{
+    clearTimeout(searchTimer);
+    if (!$("q").value) mode="全部";
+    searchTimer = setTimeout(()=>change(),200);
+  };
+  $("q").form.onsubmit = e=>{e.preventDefault();clearTimeout(searchTimer);change();$("q").blur();};
+  $("more").onclick = ()=>{
+    if ($("more").hidden) return;
+    limit+=24;
+    address(false);
+    appendMore();
+  };
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e])=>{
+    if(e.isIntersecting) $("more").click();
+  },{rootMargin:"450px"}).observe($("more"));
+  window.onpopstate = ()=>{refresh();restore();render();};
+  window.addEventListener("pageshow",e=>{ if(e.persisted){refresh();render();} });
+  window.addEventListener("pagehide",()=>{
+    try {sessionStorage.setItem("preview:scroll",JSON.stringify([location.search,scrollY,limit]));} catch {}
   });
   let last;
-  try { last = JSON.parse(sessionStorage.getItem("preview:scroll")); } catch {}
-  if (last && last[0] === location.search) limit = last[2];
+  try { last=JSON.parse(sessionStorage.getItem("preview:scroll")); } catch {}
+  if (last && last[0]===location.search) limit=last[2];
   await render();
-  if (last && last[0] === location.search) window.scrollTo(0,last[1]);
+  if (last && last[0]===location.search) window.scrollTo(0,last[1]);
 }
-init().catch(() => { $("count").textContent = "暫時無法載入作品，請重新整理"; });
+init().catch(()=>{ $("status").textContent="暫時無法載入作品，請重新整理"; });

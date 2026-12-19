@@ -24,8 +24,18 @@ async function json(path) {
 const stamp = s => [Math.floor(s/3600), Math.floor(s/60)%60, Math.floor(s%60)]
   .slice(s>=3600 ? 0 : 1).map(n => String(n).padStart(2,"0")).join(":");
 const normalize = s => s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
-const localLists = {saved:"喜歡的影片", later:"稍後觀看"};
-let works, durations, slugs, lists, collections, subtitleRequest;
+const localLists = {later:"稍後觀看"};
+function watchLater() {
+  const merged = previewState.read("watch-later");
+  if (Array.isArray(merged)) return new Set(merged);
+  const ids = new Set(["later","saved"].flatMap(key=>{
+    const old = previewState.read(key);
+    return Array.isArray(old) ? old : [];
+  }));
+  if (ids.size) previewState.save("watch-later",[...ids]);
+  return ids;
+}
+let works, durations, slugs, lists, later, subtitleRequest;
 let tab, artists, list, mode, limit, revision = 0, appendMore;
 const artistNames = new Set();
 let toastTimer, searchTimer;
@@ -36,8 +46,7 @@ function toast(text) {
   toastTimer = setTimeout(() => $("toast").hidden = true,2300);
 }
 function refresh() {
-  collections = {};
-  for (const key of Object.keys(localLists)) collections[key] = new Set(previewState.read(key) || []);
+  later = watchLater();
   for (const w of works) {
     const h = previewState.read("history:" + w.vid);
     w.pos = previewState.position(w.vid);
@@ -45,7 +54,7 @@ function refresh() {
     w.done = h?.done;
   }
   lists = new Map(Object.entries(localLists).map(([key,name]) =>
-    [key,{key,name,items:works.filter(w => collections[key].has(w.id))}]));
+    [key,{key,name,items:works.filter(w => later.has(w.id))}]));
   for (const w of works) for (const name of w.playlists || []) {
     if (!lists.has(name)) lists.set(name,{key:name,name,items:[]});
     lists.get(name).items.push(w);
@@ -54,7 +63,7 @@ function refresh() {
 function restore() {
   const p = new URLSearchParams(location.search);
   tab = p.get("tab") === "history" ? "history" : ["lists","saved"].includes(p.get("tab")) || p.has("playlist") ? "lists" : "home";
-  list = p.get("tab") === "saved" ? "saved" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
+  list = p.get("tab") === "saved" || p.get("playlist") === "saved" ? "later" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
   artists = new Set(p.getAll("artist").filter(name=>artistNames.has(name)));
   mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
   $("q").value = p.get("q") || "";
@@ -101,15 +110,22 @@ async function share(url) {
   try { await navigator.clipboard.writeText(url); toast("已複製分享連結"); }
   catch { window.prompt("複製分享連結",url); }
 }
-function toggleSaved(key,w) {
-  const next = new Set(collections[key]);
+function updateLaterButton(el) {
+  const added = later.has(el.dataset.id);
+  el.textContent = added ? "已加入 ✓" : "＋ 稍後觀看";
+  el.setAttribute("aria-pressed",String(added));
+  el.title = added ? "從稍後觀看移除" : "加入稍後觀看";
+}
+function toggleLater(w) {
+  const next = watchLater();
   const remove = next.has(w.id);
   if (remove) next.delete(w.id);
   else next.add(w.id);
-  if (!previewState.save(key,[...next])) return toast("瀏覽器無法儲存收藏");
-  toast((remove ? "已移出" : "已加入") + localLists[key]);
+  if (!previewState.save("watch-later",[...next])) return toast("瀏覽器無法儲存稍後觀看清單");
+  toast((remove ? "已移出" : "已加入") + localLists.later);
   refresh();
-  if (tab === "lists") render();
+  if (list==="later") render();
+  else document.querySelectorAll(".watch-later").forEach(updateLaterButton);
 }
 function forget(items, all=false) {
   if (all && !confirm("清除測試版所有觀看紀錄和續看進度？正式版不受影響。")) return;
@@ -122,29 +138,21 @@ function forget(items, all=false) {
   refresh();
   render();
 }
-function menu(w,anchor) {
-  const box = $("menu");
-  box.replaceChildren();
-  function option(text,fn) {
-    box.append(button(text,() => { box.close(); fn(); }));
-  }
-  for (const [key,name] of Object.entries(localLists))
-    option((collections[key].has(w.id) ? "移出" : "加入")+name,()=>toggleSaved(key,w));
-  option("分享影片",()=>share(w.vid ? "https://allenka.com/share/"+w.vid+"/" : w.url));
+function actions(w) {
+  const box = node("div",null,"actions");
+  const save = button("",()=>toggleLater(w),"watch-later");
+  save.dataset.id = w.id;
+  updateLaterButton(save);
+  box.append(save,button("分享",()=>share(w.vid ? "https://allenka.com/share/"+w.vid+"/" : w.url)));
   const yt = w.sourceUrl || (w.vid && "https://youtu.be/"+w.vid);
   if (yt && /^https:\/\/(?:[\w.-]+\.)?(youtube\.com|youtu\.be)\//i.test(yt)) {
-    const a = link("在 YouTube 開啟 ↗",yt);
+    const a = link("YouTube ↗",yt);
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    a.onclick = () => box.close();
     box.append(a);
   }
-  if (tab === "history") option("移除這筆觀看紀錄",()=>forget([w]));
-  option("取消",()=>{});
-  box.showModal();
-  const rect = anchor.getBoundingClientRect();
-  box.style.left = Math.max(8,rect.right-box.offsetWidth)+"px";
-  box.style.top = Math.max(8,Math.min(rect.bottom,innerHeight-box.offsetHeight-12))+"px";
+  if (tab === "history") box.append(button("移除紀錄",()=>forget([w])));
+  return box;
 }
 function cover(w,href,badge) {
   const a = link(null,href,"cover");
@@ -180,12 +188,10 @@ function card(w,queue,hits) {
   const info = node("div",null,"info");
   const title = link(w.title,href,"name");
   title.title = w.title;
-  const dots = button("⋮",()=>menu(w,dots),"dots");
-  dots.setAttribute("aria-label",w.title+" 的選項");
-  dots.setAttribute("aria-haspopup","dialog");
-  info.append(title,dots,node("div",[w.artist,w.type,added(w.date)].filter(Boolean).join(" · "),"meta"));
+  info.append(title,node("div",[w.artist,w.type,added(w.date)].filter(Boolean).join(" · "),"meta"));
   if (tab === "history") info.append(node("strong",w.done ? "已看完" : w.pos ? "上次看到 "+stamp(w.pos.seconds) : "已觀看"));
   article.append(cover(w,href),info);
+  article.append(actions(w));
   if (hits) {
     let shown = 0;
     const more = button("",add,"extra");
@@ -223,7 +229,7 @@ function listCards(items) {
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go("lists",l.key); }
       };
       const latest = selectWorks(l.items,"",[],[],"upload-newest","")[0];
-      if (personal) a.append(node("i",l.key==="saved"?"♡":"◷",l.key));
+      if (personal) a.append(node("i","◷",l.key));
       else {
         const pic = cover(latest,a.href,"☷  "+l.items.length+" 部");
         const div = node("div",null,"cover");
@@ -335,7 +341,7 @@ async function render(push=false) {
     }
   }
   if (!$("results").childElementCount) status.textContent = q ? "沒有符合的結果" :
-    historyTab ? "播放影片後，會在這裡留下紀錄" : list ? "從影片標題旁的 ⋮ 加入影片" : "沒有符合的作品";
+    historyTab ? "播放影片後，會在這裡留下紀錄" : list ? "點選影片下方的「＋ 稍後觀看」即可加入" : "沒有符合的作品";
 }
 async function init() {
   const [data,times] = await Promise.all([json("../data/library.json"),json("durations.json").catch(()=>({}))]);
@@ -368,7 +374,6 @@ async function init() {
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
   $("type").onchange = $("sort").onchange = ()=>change();
-  $("menu").onclick = e=>{ if(e.target===$("menu")) $("menu").close(); };
   $("toggle").onclick = ()=>{
     if (document.querySelector("header").classList.toggle("open")) $("q").focus();
     else { $("q").value=""; change(); }

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
-  <link rel="stylesheet" href="library.css?v=7">
+  <link rel="stylesheet" href="library.css?v=8">
   <script defer src="../playlist.js"></script>
   <script defer src="state.js"></script>
-  <script defer src="library.js?v=7"></script>
+  <script defer src="library.js?v=8"></script>
 </head>
 <body>
 <header>
@@ -21,6 +21,15 @@
     </form>
     <a class="live" href="../library.html">正式版 ↗</a>
     <button id="toggle" aria-label="展開搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+  </div>
+  <div class="resources" role="group" aria-label="應援專案與清單">
+    <div class="support-links" role="group" aria-label="應援專案">
+      <span>應援</span>
+      <a href="https://allenka.com/rescene/" target="_blank" rel="noopener noreferrer">RESCENE</a>
+      <a href="https://allenka.com/babymonster/" target="_blank" rel="noopener noreferrer">BABYMONSTER</a>
+      <a href="https://allenka.com/bigbang/" target="_blank" rel="noopener noreferrer">BIGBANG</a>
+    </div>
+    <a class="notion-link" href="https://allenkaka.notion.site/358f1640416380ce9943cb914b0409f1?v=372f16404163804c947b000c5be27931" target="_blank" rel="noopener noreferrer">Notion 清單 ↗</a>
   </div>
 </header>
   <nav aria-label="作品導覽">
@@ -59,11 +68,23 @@
   </div>
   <div id="modes" hidden></div>
   <div id="toolbar"></div>
+  <div id="later-tools" hidden>
+    <label>排序
+      <select id="later-sort">
+        <option value="recent">最近加入稍後觀看</option>
+        <option value="first">最早加入稍後觀看</option>
+        <option value="upload-newest">原片上傳日期：新到舊</option>
+        <option value="upload-oldest">原片上傳日期：舊到新</option>
+        <option value="manual">手動拖曳排序</option>
+      </select>
+    </label>
+    <span id="manual-help" hidden>拖曳左側把手或按上下箭頭調整順序，變更會自動儲存</span>
+  </div>
   <div id="results"></div>
   <div id="status" role="status">載入中…</div>
   <button id="more" hidden>載入更多</button>
 </main>
 <div id="toast" role="status" hidden></div>
-<footer>收藏與觀看紀錄保存在這個瀏覽器　·　<a href="../rescene/">RESCENE</a>　<a href="../babymonster/">BABYMONSTER</a>　<a href="../bigbang/">BIGBANG</a></footer>
+<footer>稍後觀看與觀看紀錄保存在這個瀏覽器</footer>
 </body>
 </html>

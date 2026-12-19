@@ -35,6 +35,18 @@ function watchLater() {
   if (ids.size) previewState.save("watch-later",[...ids]);
   return ids;
 }
+// Membership keeps insertion order. Reordering never changes when an item was added.
+function manualIds(ids) {
+  const saved = previewState.read("watch-later-order");
+  const known = new Set(Array.isArray(saved) ? saved.filter(id=>ids.has(id)) : []);
+  return [...[...ids].reverse().filter(id=>!known.has(id)), ...known];
+}
+function orderedLater(items,order) {
+  const ids = order==="manual" ? manualIds(later) : [...later];
+  if (order!=="manual" && order!=="first") ids.reverse();
+  const byId = new Map(items.map(w=>[w.id,w]));
+  return ids.map(id=>byId.get(id)).filter(Boolean);
+}
 let works, durations, slugs, lists, later, subtitleRequest;
 let tab, list, mode, limit, revision = 0, appendMore;
 const artists = new Set(), types = new Set();
@@ -73,12 +85,15 @@ function restore() {
   mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
   $("q").value = p.get("q") || "";
   $("sort").value = p.get("sort") || "newest";
+  $("later-sort").value = p.get("laterSort") || "recent";
+  if (!$("later-sort").value) $("later-sort").value = "recent";
   limit = history.state?.limit || 24;
   document.querySelector("header").classList.toggle("open",!!$("q").value);
 }
 function address(push) {
   const p = new URLSearchParams({tab});
   if (list) p.set("playlist",list);
+  if (list==="later") p.set("laterSort",$("later-sort").value);
   for (const [key,selected] of Object.entries(filters)) for (const value of selected) p.append(key,value);
   for (const key of ["q","sort"]) if ($(key).value) p.set(key,$(key).value);
   if (mode !== "全部") p.set("mode",mode);
@@ -92,6 +107,7 @@ function go(next, key="") {
   types.clear();
   $("q").value = "";
   $("sort").value = "newest";
+  $("later-sort").value = "recent";
   mode = "全部";
   document.querySelector("header").classList.remove("open");
   change(true);
@@ -127,6 +143,7 @@ function toggleLater(w) {
   if (remove) next.delete(w.id);
   else next.add(w.id);
   if (!previewState.save("watch-later",[...next])) return toast("瀏覽器無法儲存稍後觀看清單");
+  if (remove && previewState.read("watch-later-order")) previewState.save("watch-later-order",manualIds(next));
   toast((remove ? "已移出" : "已加入") + localLists.later);
   refresh();
   if (list==="later") render();
@@ -246,6 +263,75 @@ function listCards(items) {
     }
   }
 }
+function moveLater(items,from,to) {
+  if (from===to || to<0 || to>=items.length) return;
+  const visible = items.map(w=>w.id);
+  const slots = new Set(visible);
+  visible.splice(to,0,visible.splice(from,1)[0]);
+  // Only reorder the matching slots when searching within the list.
+  let index = 0;
+  const next = manualIds(later).map(id=>slots.has(id) ? visible[index++] : id);
+  if (!previewState.save("watch-later-order",next)) return toast("無法儲存手動排序");
+  limit = Math.max(limit,to+1);
+  render();
+  document.querySelectorAll(".grip")[to]?.focus({preventScroll:true});
+  toast("已移至第 "+(to+1)+" 部");
+}
+function addReorderControls(article,items,index) {
+  const controls = node("div",null,"reorder");
+  const grip = button("⠿",null,"grip");
+  grip.setAttribute("aria-label","拖曳排序，或按上下方向鍵移動第 "+(index+1)+" 部影片");
+  grip.onkeydown = e=>{
+    if (!["ArrowUp","ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    moveLater(items,index,index+(e.key==="ArrowUp" ? -1 : 1));
+  };
+  grip.onpointerdown = e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    const grid = article.parentElement;
+    grip.setPointerCapture(e.pointerId);
+    article.classList.add("moving");
+    let y = e.clientY, target = article, frame;
+    function update() {
+      if (!grid.isConnected || !grid.children.length) return cleanup();
+      const edge = innerWidth<=720 ? 100 : 48;
+      if (y<edge || y>innerHeight-48) window.scrollBy(0,y<edge ? -10 : 10);
+      const rows = [...grid.children];
+      const next = rows.find(row=>row.getBoundingClientRect().bottom>=y) || rows.at(-1);
+      if (next!==target) {
+        target.classList.remove("before","after");
+        target = next;
+        if (target!==article) target.classList.add(rows.indexOf(target)<index ? "before" : "after");
+      }
+      frame = requestAnimationFrame(update);
+    }
+    grip.onpointermove = event=>{ y=event.clientY; };
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      article.classList.remove("moving");
+      target.classList.remove("before","after");
+      grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
+    }
+    grip.onlostpointercapture = cleanup;
+    grip.onpointerup = event=>{
+      y=event.clientY;
+      cancelAnimationFrame(frame);
+      update();
+      const to = [...grid.children].indexOf(target);
+      cleanup();
+      moveLater(items,index,to);
+    };
+    update();
+  };
+  controls.append(grip);
+  for (const step of [-1,1]) {
+    const b = button(step<0 ? "↑" : "↓",()=>moveLater(items,index,index+step));
+    b.setAttribute("aria-label",step<0 ? "上移" : "下移");
+    b.disabled = index+step<0 || index+step>=items.length;
+    controls.append(b);
+  }
+  article.prepend(controls);
+}
 function listTools(items,queue) {
   const bar = $("toolbar");
   bar.append(button("‹ 播放清單",()=>go("lists")),node("h1",lists.get(list).name));
@@ -281,6 +367,9 @@ async function render(push=false) {
   status.textContent = "";
   $("more").hidden = true;
   $("filters").hidden = !home;
+  const manual = list==="later" && $("later-sort").value==="manual";
+  $("later-tools").hidden = list!=="later";
+  $("manual-help").hidden = !manual;
   const dialogue = home && mode==="字幕台詞";
   $("dialogue").hidden = !home;
   $("dialogue").setAttribute("aria-pressed",String(dialogue));
@@ -302,8 +391,8 @@ async function render(push=false) {
     if (!matching.length) status.textContent = "找不到播放清單";
     return;
   }
-  const items = list ? lists.get(list).items : base;
-  const order = list && !Object.hasOwn(localLists,list) ? "upload-oldest" : $("sort").value;
+  const order = list==="later" ? $("later-sort").value : list ? "upload-oldest" : $("sort").value;
+  const items = list==="later" ? orderedLater(lists.get(list).items,order) : list ? lists.get(list).items : base;
   let result = selectWorks(items,q,[],[],order,"");
   if (historyTab) {
     result = result.filter(w=>w.time).sort((a,b)=>b.time-a.time);
@@ -323,10 +412,12 @@ async function render(push=false) {
     while (offset < Math.min(limit,entries.length)) {
       const {w,title,hits} = entries[offset++];
       if (title!==group) {
-        grid = section(title,historyTab ? "history" : "grid");
+        grid = section(title,manual ? "manual" : historyTab ? "history" : "grid");
         group = title;
       }
-      grid.append(card(w,queue,hits));
+      const article = card(w,queue,hits);
+      if (manual) addReorderControls(article,result,offset-1);
+      grid.append(article);
     }
     $("more").hidden = offset>=entries.length;
   };
@@ -385,7 +476,7 @@ async function init() {
   initPicker("type",new Set(works.map(w=>w.type || "待分類")));
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
-  $("sort").onchange = ()=>change();
+  $("later-sort").onchange = $("sort").onchange = ()=>change();
   $("toggle").onclick = ()=>{
     if (document.querySelector("header").classList.toggle("open")) $("q").focus();
     else { $("q").value=""; mode="全部"; change(); }

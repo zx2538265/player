@@ -36,8 +36,9 @@ function watchLater() {
   return ids;
 }
 let works, durations, slugs, lists, later, subtitleRequest;
-let tab, artists, list, mode, limit, revision = 0, appendMore;
-const artistNames = new Set();
+let tab, list, mode, limit, revision = 0, appendMore;
+const artists = new Set(), types = new Set();
+const filters = {artist:artists,type:types};
 let toastTimer, searchTimer;
 function toast(text) {
   $("toast").textContent = text;
@@ -64,10 +65,13 @@ function restore() {
   const p = new URLSearchParams(location.search);
   tab = p.get("tab") === "history" ? "history" : ["lists","saved"].includes(p.get("tab")) || p.has("playlist") ? "lists" : "home";
   list = p.get("tab") === "saved" || p.get("playlist") === "saved" ? "later" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
-  artists = new Set(p.getAll("artist").filter(name=>artistNames.has(name)));
+  for (const [key,selected] of Object.entries(filters)) {
+    selected.clear();
+    const names = new Set([...$(key+"-filter").querySelectorAll("input")].map(input=>input.value));
+    for (const value of p.getAll(key)) if (names.has(value)) selected.add(value);
+  }
   mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
   $("q").value = p.get("q") || "";
-  $("type").value = p.get("type") || "";
   $("sort").value = p.get("sort") || "newest";
   limit = history.state?.limit || 24;
   document.querySelector("header").classList.toggle("open",!!$("q").value);
@@ -75,8 +79,8 @@ function restore() {
 function address(push) {
   const p = new URLSearchParams({tab});
   if (list) p.set("playlist",list);
-  for (const name of artists) p.append("artist",name);
-  for (const key of ["q","type","sort"]) if ($(key).value) p.set(key,$(key).value);
+  for (const [key,selected] of Object.entries(filters)) for (const value of selected) p.append(key,value);
+  for (const key of ["q","sort"]) if ($(key).value) p.set(key,$(key).value);
   if (mode !== "全部") p.set("mode",mode);
   history[push ? "pushState" : "replaceState"]({limit},"","?"+p);
 }
@@ -85,7 +89,8 @@ function go(next, key="") {
   tab = next;
   list = key;
   artists.clear();
-  $("q").value = $("type").value = "";
+  types.clear();
+  $("q").value = "";
   $("sort").value = "newest";
   mode = "全部";
   document.querySelector("header").classList.remove("open");
@@ -279,14 +284,15 @@ async function render(push=false) {
   $("modes").hidden = !home || !q;
   $("q").placeholder = historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人、台詞或 YouTube 連結";
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
-  $("artist-summary").textContent = artists.size ? [...artists].join("、") : "全部藝人／團體";
-  for (const input of $("artist-filter").querySelectorAll("input")) input.checked = artists.has(input.value);
+  for (const [key,selected] of Object.entries(filters)) {
+    $(key+"-summary").textContent = selected.size ? [...selected].join("、") : "全部"+$(key+"-label").textContent;
+    for (const input of $(key+"-filter").querySelectorAll("input")) input.checked = selected.has(input.value);
+  }
   $("modes").replaceChildren(...["全部","影片","字幕台詞","播放清單"].map(label =>
     control(label,mode===label,()=>{mode=label;change();})));
-  const types = $("type").value ? [$("type").value] : [];
-  const base = selectWorks(works,"",[...artists],types,$("sort").value,"");
+  const base = selectWorks(works,"",[...artists],[...types],$("sort").value,"");
   const matching = [...lists.values()].filter(l=>normalize(l.name).includes(normalize(q)) &&
-    (!(artists.size || types.length) || l.items.some(w=>base.includes(w))));
+    (!(artists.size || types.size) || l.items.some(w=>base.includes(w))));
   if (tab==="lists" && !list) {
     listCards(matching);
     if (!matching.length) status.textContent = "找不到播放清單";
@@ -343,37 +349,39 @@ async function render(push=false) {
   if (!$("results").childElementCount) status.textContent = q ? "沒有符合的結果" :
     historyTab ? "播放影片後，會在這裡留下紀錄" : list ? "點選影片下方的「＋ 稍後觀看」即可加入" : "沒有符合的作品";
 }
+function initPicker(key,names) {
+  const selected = filters[key];
+  const picker = $(key+"-picker");
+  for (const name of names) {
+    const label = node("label");
+    const input = node("input");
+    input.type = "checkbox";
+    input.value = name;
+    input.onchange = () => {
+      if (input.checked) selected.add(name);
+      else selected.delete(name);
+      change();
+    };
+    label.append(input,node("span",name));
+    $(key+"-filter").append(label);
+  }
+  $(key+"-all").onclick = () => { selected.clear(); change(); };
+  document.addEventListener("click", e => { if (!picker.contains(e.target)) picker.open = false; });
+  picker.onkeydown = e => {
+    if (e.key==="Escape") { picker.open=false; picker.querySelector("summary").focus(); }
+  };
+}
 async function init() {
   const [data,times] = await Promise.all([json("../data/library.json"),json("durations.json").catch(()=>({}))]);
   durations = times;
   slugs = data.playlistSlugs || {};
   works = data.works.filter(w=>/^https:\/\//.test(w.url)).map(w=>({...w,vid:localVideoId(w)}));
   refresh();
-  const picker = $("artist-picker");
-  for (const w of works) for (const tag of w.tags) artistNames.add(tag);
-  for (const name of artistNames) {
-    const label = node("label");
-    const input = node("input");
-    input.type = "checkbox";
-    input.value = name;
-    input.onchange = () => {
-      if (input.checked) artists.add(name);
-      else artists.delete(name);
-      change();
-    };
-    label.append(input,node("span",name));
-    $("artist-filter").append(label);
-  }
-  $("artist-all").onclick = () => { artists.clear(); change(); };
-  document.addEventListener("click", e => { if (!picker.contains(e.target)) picker.open = false; });
-  picker.onkeydown = e => {
-    if (e.key==="Escape") { picker.open=false; picker.querySelector("summary").focus(); }
-  };
-  $("type").add(new Option("全部類型",""));
-  for (const value of new Set(works.map(w=>w.type||"待分類"))) $("type").add(new Option(value,value));
+  initPicker("artist",new Set(works.flatMap(w=>w.tags)));
+  initPicker("type",new Set(works.map(w=>w.type || "待分類")));
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
-  $("type").onchange = $("sort").onchange = ()=>change();
+  $("sort").onchange = ()=>change();
   $("toggle").onclick = ()=>{
     if (document.querySelector("header").classList.toggle("open")) $("q").focus();
     else { $("q").value=""; change(); }

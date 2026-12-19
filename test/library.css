@@ -29,17 +29,17 @@ nav [aria-current=true]{border-color:var(--accent)}
 .line{padding:18px 0 22px;align-items:flex-end}
 .line select{min-height:44px}
 #sort{margin-left:auto}
-.artist-select{width:240px;min-width:0}
-#artist-label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
-#artist-picker{position:relative;font-size:14px}
-#artist-picker summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;list-style:none;background:#191b1f}
-#artist-picker summary::-webkit-details-marker{display:none}
-#artist-summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.artist-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:3;width:100%;max-height:min(320px,50dvh);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;box-shadow:0 12px 30px #0007}
-#artist-all{width:100%;min-height:44px;color:var(--accent);border-bottom:1px solid var(--line);text-align:left}
-#artist-filter label{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px;cursor:pointer;border-radius:5px;overflow-wrap:anywhere}
-#artist-filter label:hover{background:var(--line)}
-#artist-filter input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
+.filter-select{width:240px;min-width:0}
+.filter-select>span{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.filter-select details{position:relative;font-size:14px}
+.filter-select details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;list-style:none;background:#191b1f}
+.filter-select details summary::-webkit-details-marker{display:none}
+.filter-select summary span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:3;width:100%;max-height:min(320px,50dvh);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;box-shadow:0 12px 30px #0007}
+.filter-menu button{width:100%;min-height:44px;color:var(--accent);border-bottom:1px solid var(--line);text-align:left}
+.filter-menu label{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px;cursor:pointer;border-radius:5px;overflow-wrap:anywhere}
+.filter-menu label:hover{background:var(--line)}
+.filter-menu input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
 select{background:#191b1f;border:1px solid var(--line);max-width:48%}
 #toolbar{flex-wrap:wrap;margin:24px 0}
 h1,h2{font-size:21px;margin:0}
@@ -92,7 +92,9 @@ footer{margin:48px 0 24px;padding:24px 0;border-top:1px solid var(--line);line-h
  #modes{scrollbar-width:none;gap:8px;padding:14px 0 10px}
  #modes button,#toolbar button,select,.play{padding:9px 12px;font-size:14px}
  .line{flex-wrap:wrap;padding:14px 0 16px;gap:10px}
- .artist-select{width:100%}
+ .filter-select{width:calc(50% - 5px)}
+ .filter-menu{width:max(100%,190px);max-width:calc(100vw - 32px)}
+ #type-picker .filter-menu{left:auto;right:0}
  .line select{flex:1}
  .history article{grid-template-columns:39% 1fr;gap:12px}
  .actions button,.actions a{min-height:44px}

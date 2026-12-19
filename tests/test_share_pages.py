@@ -86,6 +86,19 @@ class SharePagesTests(unittest.TestCase):
         manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["playlists"]["我的駕訓大叔"], {"slug": "drive", "videos": [self.vid]})
 
+    def test_joonggosaeng_defaults_to_episode_one_regardless_of_catalog_order(self):
+        first = "OEo-LuPR0xQ"
+        (self.site / "srt" / f"{first}.srt").write_text("subtitle")
+        self.work["playlists"] = ["中古車生活白皮書", "我的駕訓大叔"]
+        self.build([self.work, dict(self.work, url=f"https://allenka.com/?v={first}")])
+
+        def target(slug):
+            page = (self.site / f"p/{slug}/index.html").read_text(encoding="utf-8")
+            return next(line for line in page.splitlines() if "const target =" in line)
+
+        self.assertIn(f"&v={first}", target("joonggosaeng"))
+        self.assertNotIn("&v=", target("drive"))
+
     def test_playlists_use_latest_available_cover_without_reordering(self):
         works = []
         playlists = {**prepare.PLAYLIST_SLUGS, "新增清單": "new-list"}

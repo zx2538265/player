@@ -129,7 +129,10 @@ def build_share_pages(payload, site):
             continue
         ids = [share_video_id(work) for work in members]
         route = f"p/{slug}/"
-        target = "index.html?" + urlencode({"playlist": name})
+        params = {"playlist": name}
+        if slug == "joonggosaeng" and "OEo-LuPR0xQ" in ids:
+            params["v"] = "OEo-LuPR0xQ"  # EP.01
+        target = "index.html?" + urlencode(params)
         redirect = f'''const query = new URLSearchParams(location.search);
     const target = new URL("../../{target}", location.href);
     const video = query.get("v");

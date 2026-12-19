@@ -150,6 +150,32 @@ test('late native play during subtitle loading cannot overwrite saved progress',
   assert.equal(JSON.parse(a.data.get(key('A'))).seconds, 125);
 });
 
+test('returning to a playlist video offers the position saved when switching away', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const move = html.slice(html.indexOf('    function moveInQueue('), html.indexOf('    previousButton.addEventListener'));
+  const load = html.slice(html.indexOf('    async function loadVideoById('), html.indexOf('    retrySubtitlesBtnEl.addEventListener'));
+  const a = setup();
+  const context = {
+    URL, location: { href: 'https://example.org/?playlist=list&v=A&t=30' },
+    history: { replaceState() {} }, queueIndex: 0, queueIds: ['A', 'B'], videoIdInput: {}, renderQueue() {},
+    progress: a.progress, player: a.player, revealPlayerSideTools() {}, loadVideoOrientation() {}, updateVideoShare() {},
+    subtitleLoadingEl: {}, subtitleLoadingSpinnerEl: {}, retrySubtitlesBtnEl: {}, subtitleLoadingMessageEl: {},
+    playerWrapEl: { setAttribute() {} }, setSubtitles() {}, loadSubtitleFromSrtFolder() { return true; }
+  };
+  vm.runInNewContext(move + load, context);
+  await context.loadVideoById('A', 30);
+  a.state('A', 1, 125);
+  context.moveInQueue(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(a.calls.at(-1)[1].startSeconds, 0);
+  context.moveInQueue(-1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(JSON.parse(a.data.get(key('A'))).seconds, 125);
+  assert.equal(a.calls.at(-1)[1].videoId, 'A');
+  assert.equal(a.prompts.at(-1), 125);
+  assert.equal(a.calls.at(-1)[1].startSeconds, 125);
+});
+
 test('actual page load flow saves before pausing and only loads the latest subtitle request', async () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   const load = html.slice(html.indexOf('    async function loadVideoById('), html.indexOf('    retrySubtitlesBtnEl.addEventListener'));

@@ -945,7 +945,7 @@
       history.replaceState(null, "", url);
       videoIdInput.value = id;
       renderQueue();
-      loadVideoById(id, 0);
+      loadVideoById(id);
     }
     previousButton.addEventListener("click", () => moveInQueue(-1));
     nextButton.addEventListener("click", () => moveInQueue(1));

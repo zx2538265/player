@@ -21,6 +21,7 @@ SITE = "https://allenka.com/"
 PLAYLIST_SLUGS = {
     "我的駕訓大叔": "drive",
     "安沅請關": "Anwonjabu",
+    "中古車生活白皮書": "joonggosaeng",
 }
 
 

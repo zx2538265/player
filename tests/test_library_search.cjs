@@ -11,6 +11,31 @@ const work = {
 };
 const link = "https://youtu.be/-glMdOcqLEo?si=abc&t=15";
 
+test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩者都失敗才顯示文字", () => {
+  const js = fs.readFileSync(require.resolve("../library.js"), "utf8");
+  const page = {
+    ...context, playlist: { value: "" }, sortSelect: { value: "curated" },
+    document: { createElement: tag => ({
+      tag, children: [], append(...items) { this.children.push(...items); },
+      setAttribute() {}, addEventListener(event, fn) { this[event] = fn; },
+      replaceWith(item) { this.replacement = item; }
+    }) }
+  };
+  vm.runInNewContext(js.slice(js.indexOf("function makeElement("), js.indexOf("function render()")), page);
+  const image = "https://i.ytimg.com/vi/-glMdOcqLEo/hqdefault.jpg";
+  const libraryThumbnail = "data/covers/test.webp";
+  const card = (fields, index) => page.makeCard({ ...work, date: "2026-12-19", ...fields }, index).children[0].children[0];
+  const preview = card({ image, libraryThumbnail }, 4);
+  assert.equal(preview.loading, "lazy");
+  assert.equal(preview.src, libraryThumbnail);
+  preview.error();
+  assert.equal(preview.src, image);
+  preview.error();
+  assert.equal(preview.replacement.className, "cover-fallback");
+  assert.equal(card({ image }, 0).src, image);
+  assert.equal(card({}, 0).className, "cover-fallback");
+});
+
 test("清單未指定影片時選最新上傳，保留清單順序與指定影片", async () => {
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const start = html.slice(html.indexOf("    async function startPlayer()"), html.indexOf("    startPlayer();"));

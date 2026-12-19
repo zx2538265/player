@@ -245,7 +245,14 @@ class SyncTests(unittest.TestCase):
         build.prepare(source, output, site)
         self.assertEqual((site / image["shareImage"]).read_bytes(), cover)
         self.assertIn(image["shareImage"], (site / "share/r0aBwvfiNjY/index.html").read_text(encoding="utf-8"))
-        self.assertEqual(len(json.loads((site / "data/library.json").read_text(encoding="utf-8"))["works"]), 2)
+        works = json.loads((site / "data/library.json").read_text(encoding="utf-8"))["works"]
+        self.assertEqual(len(works), 2)
+        self.assertNotIn("libraryThumbnail", works[0])
+        self.assertEqual(works[1]["image"], baseline["works"][0]["image"])
+        thumb = site / works[1]["libraryThumbnail"]
+        self.assertEqual(thumb.stem, hashlib.sha256(thumb.read_bytes()).hexdigest())
+        with Image.open(thumb) as preview:
+            self.assertEqual((preview.format, preview.size), ("WEBP", (480, 270)))
 
     def test_projection_and_multiple_tags(self):
         source = page()

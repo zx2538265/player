@@ -62,15 +62,24 @@ function makeCard(work, index, queueParams) {
   cover.setAttribute("aria-label", `觀看翻譯：${work.title}`);
   const image = makeElement("img");
   image.alt = "";
-  image.width = 640;
-  image.height = 360;
+  image.width = 480;
+  image.height = 270;
   image.loading = index < 3 ? "eager" : "lazy";
   image.decoding = "async";
-  image.addEventListener("error", () => {
-    image.replaceWith(makeElement("span", "cover-fallback", `${work.artist} · 影片封面暫無法載入`));
-  }, { once: true });
-  if (work.image) { image.src = work.image; cover.append(image); }
-  else cover.append(makeElement("span", "cover-fallback", work.artist));
+  const thumbnail = work.libraryThumbnail;
+  if (thumbnail || work.image) {
+    let fallback = thumbnail && work.image;
+    image.addEventListener("error", () => {
+      if (fallback) {
+        image.src = fallback;
+        fallback = null;
+      } else {
+        image.replaceWith(makeElement("span", "cover-fallback", `${work.artist} · 影片封面暫無法載入`));
+      }
+    });
+    image.src = thumbnail || work.image;
+    cover.append(image);
+  } else cover.append(makeElement("span", "cover-fallback", work.artist));
   if (work.type) cover.append(makeElement("span", "cover-type", work.type));
   const content = makeElement("div", "work-content");
   const meta = makeElement("div", "work-meta");

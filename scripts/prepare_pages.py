@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import io
 from html import escape
 from http.client import HTTPException
 import json
@@ -12,6 +13,8 @@ import re
 from urllib.parse import urlsplit, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://allenka.com/"
@@ -163,6 +166,17 @@ def fingerprint(site):
     return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
 
+def library_thumbnail(source, site):
+    with Image.open(source) as image:
+        thumbnail = ImageOps.fit(image.convert("RGB"), (480, 270), Image.Resampling.LANCZOS)
+        encoded = io.BytesIO()
+        thumbnail.save(encoded, "WEBP", quality=80, method=6)
+    content = encoded.getvalue()
+    path = f"data/covers/{hashlib.sha256(content).hexdigest()}.webp"
+    (site / path).write_bytes(content)
+    return path
+
+
 def prepare(root, catalog, site):
     if site.exists():
         raise ValueError("Output must be a new directory")
@@ -191,6 +205,8 @@ def prepare(root, catalog, site):
     if not payload.get("works"):
         raise ValueError("Empty catalog")
     for work in payload["works"]:
+        # Regenerate from verified covers, including those retained by incremental sync.
+        work.pop("libraryThumbnail", None)
         for field in ("image", "shareImage"):
             image = work.get(field, "")
             if image.startswith("data/covers/"):
@@ -201,6 +217,8 @@ def prepare(root, catalog, site):
                 if hashlib.sha256(source.read_bytes()).hexdigest() != Path(filename).stem:
                     raise ValueError("Invalid cover")
                 shutil.copy2(source, site / image)
+                if field == "shareImage":
+                    work["libraryThumbnail"] = library_thumbnail(source, site)
     playlists = build_share_pages(payload, site)
     payload["playlistSlugs"] = {name: entry["slug"] for name, entry in playlists.items()}
     (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")

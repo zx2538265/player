@@ -14,6 +14,21 @@ spec.loader.exec_module(prepare)
 
 
 class CompareTests(unittest.TestCase):
+    def test_preview_includes_only_listed_local_subtitles(self):
+        (self.root / "srt").mkdir()
+        for vid in ("AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"):
+            (self.root / "srt" / (vid + ".srt")).write_text(
+                "1\n01:02:03,456 --> 01:02:05,000\n<i>台詞</i>\n第二行\u200b\n", encoding="utf-8-sig")
+        prepare.build_preview(prepare.ROOT, self.root, [
+            {"url": "https://allenka.com/?v=AAAAAAAAAAA"},
+            {"url": "https://example.com/?v=BBBBBBBBBBB"},
+        ])
+        preview = self.root / "test"
+        self.assertEqual(json.loads((preview / "lines.json").read_text(encoding="utf-8")),
+                         {"AAAAAAAAAAA": [[3723, "台詞 第二行"]]})
+        self.assertEqual({p.name for p in preview.iterdir()},
+                         {"index.html", "library.html", "library.css", "library.js", "state.js", "lines.json"})
+
     def setUp(self):
         self.root = Path(__file__).resolve().parents[1] / ".notion-preview" / ("compare-" + uuid.uuid4().hex)
         self.root.mkdir(parents=True)

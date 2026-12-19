@@ -181,6 +181,30 @@ def library_thumbnail(source, site):
     return path
 
 
+def build_preview(root, site, works):
+    if not (root / "test").is_dir():
+        return
+    target = site / "test"
+    target.mkdir()
+    for name in ("index.html", "library.html", "library.css", "library.js", "state.js"):
+        shutil.copy2(root / "test" / name, target / name)
+    index = {}
+    for vid in sorted(set(map(share_video_id, works)) - {""}):
+        source = site / "srt" / (vid + ".srt")
+        if not source.is_file():
+            continue
+        cues = []
+        for block in re.split(r"\n[ \t]*\n+", source.read_text(encoding="utf-8-sig", errors="replace")):
+            match = re.search(r"(?m)^(\d+):(\d+):(\d+)[,.]\d+\s*-->[^\n]*\n", block)
+            if match:
+                h, m, s = map(int, match.groups())
+                line = re.sub(r"<[^>]+>|\u200b", "", block[match.end():])
+                cues.append([h * 3600 + m * 60 + s, " ".join(line.split())])
+        if cues:
+            index[vid] = cues
+    (target / "lines.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def prepare(root, catalog, site):
     if site.exists():
         raise ValueError("Output must be a new directory")
@@ -224,6 +248,7 @@ def prepare(root, catalog, site):
                 if field == "shareImage":
                     work["libraryThumbnail"] = library_thumbnail(source, site)
     playlists = build_share_pages(payload, site)
+    build_preview(root, site, payload["works"])
     payload["playlistSlugs"] = {name: entry["slug"] for name, entry in playlists.items()}
     (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     digest = fingerprint(site)

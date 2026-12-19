@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
+  <link rel="stylesheet" href="library.css">
+  <script defer src="../playlist.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="library.js"></script>
+</head>
+<body>
+<header>
+  <a href="library.html" class="brand"><i>▶</i> 艾倫的 AI 翻譯收藏室 <small>預覽版</small></a>
+  <nav aria-label="作品導覽">
+    <button data-tab="home">首頁</button><button data-tab="saved">我的收藏</button><button data-tab="history">觀看紀錄</button>
+  </nav>
+  <a class="live" href="../library.html">正式版 ↗</a>
+</header>
+<main>
+  <div class="search">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+    <input id="q" type="search" aria-label="搜尋" placeholder="搜尋作品、藝人或貼上 YouTube 連結">
+    <button id="mode" aria-pressed="false">搜尋台詞</button>
+  </div>
+  <div class="filters">
+    <select id="artist" aria-label="藝人"></select>
+    <select id="type" aria-label="類型"></select>
+    <select id="playlist" aria-label="系列"></select>
+    <select id="sort" aria-label="排序">
+      <option value="newest">最近加入</option><option value="oldest">最早加入</option>
+      <option value="upload-newest">原片最新</option><option value="upload-oldest">原片最早</option>
+    </select>
+    <button id="reset" hidden>清除篩選</button>
+  </div>
+  <div id="resume"></div>
+  <div id="feature"></div>
+  <div class="heading"><h1 id="title">最新翻譯</h1><span id="count" role="status">載入中…</span><a hidden id="play">▶ 從頭播放</a></div>
+  <div id="grid"></div>
+  <button id="more" hidden>載入更多</button>
+</main>
+<footer>收藏與觀看紀錄保存在這個瀏覽器　·　<a href="../rescene/">RESCENE</a>　<a href="../babymonster/">BABYMONSTER</a>　<a href="../bigbang/">BIGBANG</a></footer>
+</body>
+</html>

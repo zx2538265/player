@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <base href="../"><meta name="robots" content="noindex"><script src="test/state.js"></script><title>預覽版｜中文字幕播放器｜翻譯收藏室</title>
+  <base href="../"><meta name="robots" content="noindex"><title>預覽版｜中文字幕播放器｜翻譯收藏室</title>
   <script>
     const entryParams = new URLSearchParams(window.location.search);
     if (!entryParams.get("v")?.trim() && !entryParams.get("playlist")?.trim()) {
@@ -712,6 +712,13 @@
   <div class="container">
     <div class="toolbar player-header">
       <a class="library-back-link" href="test/library.html">← 預覽清單</a>
+      <script>
+        const returnView = entryParams.get("view");
+        function restoreLibraryLink() {
+          if (returnView) document.querySelector(".library-back-link").href = "test/library.html?" + new URLSearchParams(returnView);
+        }
+        restoreLibraryLink();
+      </script>
       <nav id="playlistControls" aria-label="播放清單" hidden style="display:none">
         <button type="button" id="playlistPrevious" aria-label="上一支" title="上一支">&lt;</button>
         <select id="playlistSelect" aria-label="選集"></select>
@@ -836,6 +843,7 @@
 
   </div>
 
+  <script src="test/state.js"></script>
   <script src="playlist.js"></script>
   <script src="share.js?v=20261211-2"></script>
   <script src="playback-progress.js?v=20261201-1"></script>
@@ -909,11 +917,6 @@
     const query = new URLSearchParams(window.location.search);
     let initialVideoId = query.get("v")?.trim() || "";
     const queueName = query.get("playlist");
-    const returnView = query.get("view");
-    function restoreLibraryLink() {
-      if (returnView) document.querySelector(".library-back-link").href = "test/library.html?" + new URLSearchParams(returnView);
-    }
-    restoreLibraryLink();
     const queueIds = [...new Set((query.get("queue") || "").split(",").filter(id => /^[\w-]{11}$/.test(id)))];
     let queueIndex = queueName ? queueIds.indexOf(initialVideoId) : -1;
     let queuePlayingId = "";

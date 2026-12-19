@@ -712,6 +712,13 @@
   <div class="container">
     <div class="toolbar player-header">
       <a class="library-back-link" href="library.html">← 翻譯清單</a>
+      <script>
+        const returnView = entryParams.get("view");
+        function restoreLibraryLink() {
+          if (returnView) document.querySelector(".library-back-link").href = "library.html?" + new URLSearchParams(returnView);
+        }
+        restoreLibraryLink();
+      </script>
       <nav id="playlistControls" aria-label="播放清單" hidden style="display:none">
         <button type="button" id="playlistPrevious" aria-label="上一支" title="上一支">&lt;</button>
         <select id="playlistSelect" aria-label="選集"></select>
@@ -910,11 +917,6 @@
     const query = new URLSearchParams(window.location.search);
     let initialVideoId = query.get("v")?.trim() || "";
     const queueName = query.get("playlist");
-    const returnView = query.get("view");
-    function restoreLibraryLink() {
-      if (returnView) document.querySelector(".library-back-link").href = "library.html?" + new URLSearchParams(returnView);
-    }
-    restoreLibraryLink();
     const queueIds = [...new Set((query.get("queue") || "").split(",").filter(id => /^[\w-]{11}$/.test(id)))];
     let queueIndex = queueName ? queueIds.indexOf(initialVideoId) : -1;
     let queuePlayingId = "";

@@ -11,6 +11,21 @@ const work = {
 };
 const link = "https://youtu.be/-glMdOcqLEo?si=abc&t=15";
 
+test("播放器在外部腳本載入前即可返回原搜尋與篩選", () => {
+  for (const prefix of ["", "test/"]) {
+    const html = fs.readFileSync(require.resolve("../"+prefix+"index.html"), "utf8");
+    const initial = html.split("<script src=")[0];
+    const back = {};
+    const page = {
+      URLSearchParams,
+      window: {location:{search:"?v=-glMdOcqLEo&view=q%3Dabc%26artist%3Da%26artist%3Db"}},
+      document: {querySelector: () => back}
+    };
+    for (const match of initial.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInNewContext(match[1],page);
+    assert.equal(back.href,prefix+"library.html?q=abc&artist=a&artist=b");
+  }
+});
+
 test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩者都失敗才顯示文字", () => {
   const js = fs.readFileSync(require.resolve("../library.js"), "utf8");
   const page = {

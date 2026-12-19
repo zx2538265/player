@@ -281,14 +281,18 @@ async function render(push=false) {
   status.textContent = "";
   $("more").hidden = true;
   $("filters").hidden = !home;
-  $("modes").hidden = !home || !q;
-  $("q").placeholder = historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人、台詞或 YouTube 連結";
+  const dialogue = home && mode==="字幕台詞";
+  $("dialogue").hidden = !home;
+  $("dialogue").setAttribute("aria-pressed",String(dialogue));
+  $("dialogue").textContent = dialogue ? "回到一般搜尋" : "搜尋台詞";
+  $("modes").hidden = !home || !q || dialogue;
+  $("q").placeholder = dialogue ? "輸入台詞" : historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人或 YouTube 連結";
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
   for (const [key,selected] of Object.entries(filters)) {
     $(key+"-summary").textContent = selected.size ? [...selected].join("、") : "全部"+$(key+"-label").textContent;
     for (const input of $(key+"-filter").querySelectorAll("input")) input.checked = selected.has(input.value);
   }
-  $("modes").replaceChildren(...["全部","影片","字幕台詞","播放清單"].map(label =>
+  $("modes").replaceChildren(...["全部","影片","播放清單"].map(label =>
     control(label,mode===label,()=>{mode=label;change();})));
   const base = selectWorks(works,"",[...artists],[...types],$("sort").value,"");
   const matching = [...lists.values()].filter(l=>normalize(l.name).includes(normalize(q)) &&
@@ -327,7 +331,7 @@ async function render(push=false) {
     $("more").hidden = offset>=entries.length;
   };
   appendMore();
-  if (include("字幕台詞")) {
+  if (dialogue && q) {
     status.textContent = "搜尋字幕中…";
     try {
       subtitleRequest ??= json("lines.json");
@@ -384,7 +388,13 @@ async function init() {
   $("sort").onchange = ()=>change();
   $("toggle").onclick = ()=>{
     if (document.querySelector("header").classList.toggle("open")) $("q").focus();
-    else { $("q").value=""; change(); }
+    else { $("q").value=""; mode="全部"; change(); }
+  };
+  $("dialogue").onclick = ()=>{
+    clearTimeout(searchTimer);
+    mode = mode==="字幕台詞" ? "全部" : "字幕台詞";
+    change();
+    $("q").focus();
   };
   $("q").oninput = ()=>{
     clearTimeout(searchTimer);

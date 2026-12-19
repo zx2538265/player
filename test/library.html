@@ -5,25 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
-  <link rel="stylesheet" href="library.css?v=6">
+  <link rel="stylesheet" href="library.css?v=7">
   <script defer src="../playlist.js"></script>
   <script defer src="state.js"></script>
-  <script defer src="library.js?v=5"></script>
+  <script defer src="library.js?v=7"></script>
 </head>
 <body>
 <header>
   <div class="top">
     <a href="library.html" class="brand"><i>▶</i>艾倫的 AI 翻譯收藏室 <small>預覽版</small></a>
-    <form role="search"><input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人、台詞或 YouTube 連結"><button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></form>
+    <form role="search">
+      <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人或 YouTube 連結">
+      <button type="button" id="dialogue" aria-pressed="false">搜尋台詞</button>
+      <button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    </form>
     <a class="live" href="../library.html">正式版 ↗</a>
     <button id="toggle" aria-label="展開搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
   </div>
+</header>
   <nav aria-label="作品導覽">
     <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>首頁</button>
     <button data-tab="lists"><svg viewBox="0 0 24 24"><path d="M3 5H21M3 11H13M3 17H11M17 12L22 16L17 20Z"/></svg>播放清單</button>
     <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M2 4V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>觀看紀錄</button>
   </nav>
-</header>
 <main>
   <div id="filters">
     <div class="line">

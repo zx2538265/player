@@ -88,7 +88,7 @@ function restore() {
   $("later-sort").value = p.get("laterSort") || "recent";
   if (!$("later-sort").value) $("later-sort").value = "recent";
   limit = history.state?.limit || 24;
-  document.querySelector("header").classList.toggle("open",!!$("q").value);
+  setSearchOpen(!!$("q").value || mode==="字幕台詞");
 }
 function address(push) {
   const p = new URLSearchParams({tab});
@@ -109,7 +109,7 @@ function go(next, key="") {
   $("sort").value = "newest";
   $("later-sort").value = "recent";
   mode = "全部";
-  document.querySelector("header").classList.remove("open");
+  setSearchOpen(false);
   change(true);
 }
 function change(push=false) {
@@ -375,7 +375,7 @@ async function render(push=false) {
   $("dialogue").setAttribute("aria-pressed",String(dialogue));
   $("dialogue").textContent = dialogue ? "回到一般搜尋" : "搜尋台詞";
   $("modes").hidden = !home || !q || dialogue;
-  $("q").placeholder = dialogue ? "輸入台詞" : historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人或 YouTube 連結";
+  updateSearchHint();
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
   for (const [key,selected] of Object.entries(filters)) {
     $(key+"-summary").textContent = selected.size ? [...selected].join("、") : "全部"+$(key+"-label").textContent;
@@ -466,6 +466,54 @@ function initPicker(key,names) {
     if (e.key==="Escape") { picker.open=false; picker.querySelector("summary").focus(); }
   };
 }
+function updateSearchHint() {
+  const compact = matchMedia("(max-width:380px), (min-width:721px) and (max-width:1020px)").matches;
+  const hint = compact ? "搜尋影片" : "搜尋影片、藝人或 YouTube 連結";
+  $("q").placeholder = tab==="history" ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : mode==="字幕台詞" ? "輸入台詞" : hint;
+}
+function setSearchOpen(open) {
+  document.querySelector("header").classList.toggle("open",open);
+  $("toggle").setAttribute("aria-expanded",String(open));
+}
+function initHeader() {
+  const menu = $("resources");
+  const notion = document.querySelector(".notion-link");
+  const mobile = matchMedia("(max-width:720px)");
+  function layout() {
+    menu.open = false;
+    if (mobile.matches) menu.querySelector(".live").before(notion);
+    else menu.after(notion);
+    setSearchOpen(!!$("q").value || mode==="字幕台詞");
+  }
+  layout();
+  mobile.addEventListener("change",layout);
+  window.addEventListener("resize",updateSearchHint);
+  document.addEventListener("click",e=>{
+    if (!menu.contains(e.target) || e.target.closest("a")) menu.open=false;
+  });
+  document.addEventListener("keydown",e=>{
+    if (e.key!=="Escape") return;
+    if (menu.open) {
+      menu.open=false;
+      menu.querySelector("summary").focus();
+    } else if (mobile.matches && $("search").contains(e.target)) {
+      e.preventDefault();
+      $("close-search").click();
+    }
+  });
+  $("toggle").onclick = ()=>{
+    setSearchOpen(true);
+    $("q").focus();
+  };
+  $("close-search").onclick = ()=>{
+    clearTimeout(searchTimer);
+    setSearchOpen(false);
+    $("q").value="";
+    mode="全部";
+    change();
+    $("toggle").focus();
+  };
+}
 async function init() {
   const [data,times] = await Promise.all([json("../data/library.json"),json("durations.json").catch(()=>({}))]);
   durations = times;
@@ -477,10 +525,6 @@ async function init() {
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
   $("later-sort").onchange = $("sort").onchange = ()=>change();
-  $("toggle").onclick = ()=>{
-    if (document.querySelector("header").classList.toggle("open")) $("q").focus();
-    else { $("q").value=""; mode="全部"; change(); }
-  };
   $("dialogue").onclick = ()=>{
     clearTimeout(searchTimer);
     mode = mode==="字幕台詞" ? "全部" : "字幕台詞";
@@ -513,4 +557,5 @@ async function init() {
   await render();
   if (last && last[0]===location.search) window.scrollTo(0,last[1]);
 }
+initHeader();
 init().catch(()=>{ $("status").textContent="暫時無法載入作品，請重新整理"; });

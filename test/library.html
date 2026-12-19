@@ -5,31 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
-  <link rel="stylesheet" href="library.css?v=8">
+  <link rel="stylesheet" href="library.css?v=9">
   <script defer src="../playlist.js"></script>
   <script defer src="state.js"></script>
-  <script defer src="library.js?v=8"></script>
+  <script defer src="library.js?v=9"></script>
 </head>
 <body>
 <header>
   <div class="top">
     <a href="library.html" class="brand"><i>▶</i>艾倫的 AI 翻譯收藏室 <small>預覽版</small></a>
-    <form role="search">
-      <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人或 YouTube 連結">
+    <button id="toggle" aria-controls="search" aria-expanded="false" aria-label="展開搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    <form role="search" id="search">
+      <button type="button" id="close-search" aria-label="返回並關閉搜尋"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+      <div class="search-field">
+        <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人或 YouTube 連結">
+        <button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+      </div>
       <button type="button" id="dialogue" aria-pressed="false">搜尋台詞</button>
-      <button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
     </form>
-    <a class="live" href="../library.html">正式版 ↗</a>
-    <button id="toggle" aria-label="展開搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
-  </div>
-  <div class="resources" role="group" aria-label="應援專案與清單">
-    <div class="support-links" role="group" aria-label="應援專案">
-      <span>應援</span>
-      <a href="https://allenka.com/rescene/" target="_blank" rel="noopener noreferrer">RESCENE</a>
-      <a href="https://allenka.com/babymonster/" target="_blank" rel="noopener noreferrer">BABYMONSTER</a>
-      <a href="https://allenka.com/bigbang/" target="_blank" rel="noopener noreferrer">BIGBANG</a>
+    <div class="resources">
+      <details id="resources">
+        <summary aria-label="應援練習與網站連結">
+          <span>應援練習 ⌄</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>
+        </summary>
+        <div class="resource-menu">
+          <strong>應援練習</strong>
+          <a href="https://allenka.com/rescene/" target="_blank" rel="noopener noreferrer">RESCENE</a>
+          <a href="https://allenka.com/babymonster/" target="_blank" rel="noopener noreferrer">BABYMONSTER</a>
+          <a href="https://allenka.com/bigbang/" target="_blank" rel="noopener noreferrer">BIGBANG</a>
+          <a class="live" href="../library.html">正式版 ↗</a>
+        </div>
+      </details>
+      <a class="notion-link" href="https://allenkaka.notion.site/358f1640416380ce9943cb914b0409f1?v=372f16404163804c947b000c5be27931" target="_blank" rel="noopener noreferrer">Notion 清單 ↗</a>
     </div>
-    <a class="notion-link" href="https://allenkaka.notion.site/358f1640416380ce9943cb914b0409f1?v=372f16404163804c947b000c5be27931" target="_blank" rel="noopener noreferrer">Notion 清單 ↗</a>
   </div>
 </header>
   <nav aria-label="作品導覽">

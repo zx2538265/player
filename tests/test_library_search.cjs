@@ -14,23 +14,25 @@ const link = "https://youtu.be/-glMdOcqLEo?si=abc&t=15";
 test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩者都失敗才顯示文字", () => {
   const js = fs.readFileSync(require.resolve("../library.js"), "utf8");
   const page = {
-    ...context, playlist: { value: "" }, sortSelect: { value: "curated" },
+    ...context, location: {href:"https://allenka.com/library.html"},
+    libraryState: {read:()=>null},
+    Image: class { replaceWith(item) { this.replacement = item; } },
     document: { createElement: tag => ({
       tag, children: [], append(...items) { this.children.push(...items); },
       setAttribute() {}, addEventListener(event, fn) { this[event] = fn; },
       replaceWith(item) { this.replacement = item; }
     }) }
   };
-  vm.runInNewContext(js.slice(js.indexOf("function makeElement("), js.indexOf("function render()")), page);
+  vm.runInNewContext(js.slice(0, js.indexOf("function added(")) + "\ndurations = {};", page);
   const image = "https://i.ytimg.com/vi/-glMdOcqLEo/hqdefault.jpg";
   const libraryThumbnail = "data/covers/test.webp";
-  const card = (fields, index) => page.makeCard({ ...work, date: "2026-12-19", ...fields }, index).children[0].children[0];
+  const card = fields => page.cover({ ...work, ...fields }, work.url).children[0];
   const preview = card({ image, libraryThumbnail }, 4);
   assert.equal(preview.loading, "lazy");
   assert.equal(preview.src, libraryThumbnail);
-  preview.error();
+  preview.onerror();
   assert.equal(preview.src, image);
-  preview.error();
+  preview.onerror();
   assert.equal(preview.replacement.className, "cover-fallback");
   assert.equal(card({ image }, 0).src, image);
   assert.equal(card({}, 0).className, "cover-fallback");

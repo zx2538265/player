@@ -251,17 +251,29 @@ test('actual page load flow saves before pausing and only loads the latest subti
 test('actual page state and visibility hooks forward saves without loaded subtitles', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   const handlers = html.slice(html.indexOf('    function handleVisibilityChange()'), html.indexOf('    function handleSubtitleListClick('));
-  const events = [];
+  const events = [], data = new Map();
   const context = {
+    requestedVideoId: 'AAAAAAAAAAA',
+    localStorage: {
+      getItem: key => data.get(key) ?? null,
+      setItem: (key, value) => data.set(key, value),
+      removeItem: key => data.delete(key)
+    },
     document: { hidden: true }, window: {}, subtitleLoadingEl: { hidden: true }, queueIndex: -1,
     progress: { save: () => events.push('save'), state: state => events.push(state) },
     syncSubtitle() {}, refreshSyncTimerState() {}, stopSyncTimer() {}, revealPlayerSideTools() {},
-    player: { pauseVideo() {} }, isSyncStateActive: false
+    player: { pauseVideo() {}, getVideoData: () => ({ video_id: 'AAAAAAAAAAA' }), getDuration: () => 500 }, isSyncStateActive: false
   };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../state.js'), 'utf8'), context);
   vm.runInNewContext(handlers, context);
+  data.set('yt-srt-progress-v1:AAAAAAAAAAA',JSON.stringify({seconds:125,duration:500}));
+  data.set('preview:yt-srt-progress-v1:AAAAAAAAAAA',JSON.stringify({seconds:320,duration:500}));
+  assert.equal(vm.runInNewContext("libraryState.position('AAAAAAAAAAA').seconds",context),125);
   context.handleVisibilityChange(); context.handlePlayerStateChange({ data: 2 });
   context.handlePlayerStateChange({ data: 0 });
   assert.deepEqual(events, ['save', 2, 0]);
+  assert.equal(JSON.parse(data.get('library-v1:history:AAAAAAAAAAA')).done,true);
+  assert.equal(data.get('library-v1:duration:AAAAAAAAAAA'),'500');
   context.subtitleLoadingEl.hidden = false;
   context.handlePlayerStateChange({ data: 1 });
   assert.deepEqual(events, ['save', 2, 0]);

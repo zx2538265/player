@@ -1,46 +1,100 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="韓文影片繁體中文翻譯作品目錄，搜尋作品並開啟中文字幕播放器。">
   <meta name="robots" content="noindex">
-  <title>翻譯清單｜中文字幕作品</title>
-  <link rel="stylesheet" href="library.css?v=20261211">
-  <script src="playlist.js?v=20261218" defer></script>
-  <script src="library.js?v=20261219" defer></script>
+  <title>艾倫的 AI 翻譯收藏室</title>
+  <link rel="stylesheet" href="library.css?v=20261219-3">
+  <script defer src="playlist.js?v=20261218"></script>
+  <script defer src="state.js?v=1"></script>
+  <script defer src="library.js?v=20261219-3"></script>
 </head>
 <body>
-  <a class="skip-link" href="#works">跳到作品清單</a>
-  <header class="site-header">
-    <a class="brand" href="library.html">艾倫的AI翻譯收藏室</a>
-    <nav class="header-links" aria-label="應援專案與清單">
-      <div class="support-links" role="group" aria-label="應援專案">
-        <span class="support-label">應援</span>
-        <a class="support-link" href="https://allenka.com/rescene/" target="_blank" rel="noopener noreferrer" aria-label="RESCENE 應援專案（另開分頁）">RESCENE</a>
-        <a class="support-link" href="https://allenka.com/babymonster/" target="_blank" rel="noopener noreferrer" aria-label="BABYMONSTER 應援專案（另開分頁）">BABYMONSTER</a>
-        <a class="support-link" href="https://allenka.com/bigbang/" target="_blank" rel="noopener noreferrer" aria-label="BIGBANG 應援專案（另開分頁）">BIGBANG</a>
+<a class="skip-link" href="#results">跳到作品清單</a>
+<header>
+  <div class="top">
+    <a href="library.html" class="brand"><i>▶</i>艾倫的 AI 翻譯收藏室</a>
+    <button id="toggle" aria-controls="search" aria-expanded="false" aria-label="展開搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    <form role="search" id="search">
+      <button type="button" id="close-search" aria-label="返回並關閉搜尋"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+      <div class="search-field">
+        <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人或 YouTube 連結">
+        <button type="button" id="dialogue" aria-pressed="false">搜尋台詞</button>
+        <button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
       </div>
+    </form>
+    <div class="resources">
+      <details id="resources">
+        <summary aria-label="應援練習與網站連結">
+          <span>應援練習 ⌄</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>
+        </summary>
+        <div class="resource-menu">
+          <strong>應援練習</strong>
+          <a href="https://allenka.com/rescene/" target="_blank" rel="noopener noreferrer">RESCENE</a>
+          <a href="https://allenka.com/babymonster/" target="_blank" rel="noopener noreferrer">BABYMONSTER</a>
+          <a href="https://allenka.com/bigbang/" target="_blank" rel="noopener noreferrer">BIGBANG</a>
+        </div>
+      </details>
       <a class="notion-link" href="https://allenkaka.notion.site/358f1640416380ce9943cb914b0409f1?v=372f16404163804c947b000c5be27931" target="_blank" rel="noopener noreferrer">Notion 清單 ↗</a>
-    </nav>
-  </header>
-  <main>
-    <section class="catalog" aria-label="搜尋與瀏覽作品">
-      <form class="search-form" role="search"><label for="search">搜尋作品</label><div class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="標題、藝人、節目或 YouTube 連結" autocomplete="off"><button id="clear" type="button" hidden>清除</button></div></form>
-      <div class="catalog-tools">
-        <label class="artist-select-label">播放清單<select id="playlist"><option value="">全部作品</option></select></label>
-        <div class="artist-select-label"><span id="artist-label">藝人／團體</span><details id="artist-picker" class="filter-picker"><summary aria-label="選擇藝人／團體"><span id="artist-summary">全部藝人／團體</span><span aria-hidden="true">⌄</span></summary><div class="artist-menu"><button id="artist-all" type="button">清除選擇（顯示全部）</button><div id="artist-filter" role="group" aria-labelledby="artist-label"></div></div></details></div>
-        <div class="artist-select-label"><span id="type-label">內容類型</span><details id="type-picker" class="filter-picker"><summary aria-label="選擇內容類型"><span id="type-summary">全部內容類型</span><span aria-hidden="true">⌄</span></summary><div class="artist-menu"><button id="type-all" type="button">清除選擇（顯示全部）</button><div id="type-filters" role="group" aria-labelledby="type-label"></div></div></details></div>
+    </div>
+  </div>
+</header>
+  <nav aria-label="作品導覽">
+    <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>首頁</button>
+    <button data-tab="lists"><svg viewBox="0 0 24 24"><path d="M3 5H21M3 11H13M3 17H11M17 12L22 16L17 20Z"/></svg>播放清單</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M2 4V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>觀看紀錄</button>
+  </nav>
+<main>
+  <div id="filters">
+    <div class="line">
+      <div class="filter-select">
+        <span id="artist-label" hidden>藝人／團體</span>
+        <details id="artist-picker">
+          <summary aria-labelledby="artist-label artist-summary"><span id="artist-summary">全部藝人／團體</span><span aria-hidden="true">⌄</span></summary>
+          <div class="filter-menu">
+            <button id="artist-all" type="button">清除選擇（顯示全部）</button>
+            <div id="artist-filter" role="group" aria-labelledby="artist-label"></div>
+          </div>
+        </details>
       </div>
-      <div class="section-heading"><h2 id="works">作品一覽</h2><div class="results-tools"><p id="count" role="status" aria-live="polite"></p><label class="sort-label" for="sort">排序<select id="sort"><option value="curated">清單順序</option><option value="newest">原片日期：新到舊</option><option value="oldest">原片日期：舊到新</option></select></label></div></div>
-      <a id="play-list" hidden>從頭播放</a>
-      <button type="button" id="share-list" hidden>分享整份清單</button>
-      <span id="share-list-status" role="status"></span>
-      <div id="grid" class="works-grid"></div>
-      <div id="empty" class="empty" hidden><h3>沒有找到符合的作品</h3><p>換個關鍵字，或試試其他類型。</p><button id="reset" type="button">顯示全部作品</button></div>
-      <noscript><p class="empty">請啟用 JavaScript 以瀏覽作品，或使用上方的 Notion 清單。</p></noscript>
-    </section>
-  </main>
-  <footer><span>翻譯收藏室</span><span>繁體中文字幕 · 影片由原頻道提供</span></footer>
+      <div class="filter-select">
+        <span id="type-label" hidden>內容類型</span>
+        <details id="type-picker">
+          <summary aria-labelledby="type-label type-summary"><span id="type-summary">全部內容類型</span><span aria-hidden="true">⌄</span></summary>
+          <div class="filter-menu">
+            <button id="type-all" type="button">清除選擇（顯示全部）</button>
+            <div id="type-filter" role="group" aria-labelledby="type-label"></div>
+          </div>
+        </details>
+      </div>
+      <select id="sort" aria-label="排序">
+        <option value="newest">最近加入</option><option value="oldest">最早加入</option>
+        <option value="upload-newest">原片最新</option><option value="upload-oldest">原片最早</option>
+      </select>
+    </div>
+  </div>
+  <div id="modes" hidden></div>
+  <div id="toolbar"></div>
+  <div id="later-tools" hidden>
+    <label>排序
+      <select id="later-sort">
+        <option value="recent">最近加入稍後觀看</option>
+        <option value="first">最早加入稍後觀看</option>
+        <option value="upload-newest">原片上傳日期：新到舊</option>
+        <option value="upload-oldest">原片上傳日期：舊到新</option>
+        <option value="manual">手動拖曳排序</option>
+      </select>
+    </label>
+    <span id="manual-help" hidden>拖曳左側把手或按上下箭頭調整順序，變更會自動儲存</span>
+  </div>
+  <div id="results" tabindex="-1"></div>
+  <div id="status" role="status">載入中…</div>
+  <button id="more" hidden>載入更多</button>
+</main>
+<div id="toast" role="status" hidden></div>
+<footer>稍後觀看與觀看紀錄保存在這個瀏覽器</footer>
 </body>
 </html>

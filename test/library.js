@@ -373,7 +373,7 @@ async function render(push=false) {
   const dialogue = home && mode==="字幕台詞";
   $("dialogue").hidden = !home;
   $("dialogue").setAttribute("aria-pressed",String(dialogue));
-  $("dialogue").textContent = dialogue ? "回到一般搜尋" : "搜尋台詞";
+  $("dialogue").textContent = dialogue ? "一般搜尋" : "搜尋台詞";
   $("modes").hidden = !home || !q || dialogue;
   updateSearchHint();
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
@@ -467,7 +467,7 @@ function initPicker(key,names) {
   };
 }
 function updateSearchHint() {
-  const compact = matchMedia("(max-width:380px), (min-width:721px) and (max-width:1020px)").matches;
+  const compact = matchMedia("(max-width:475px), (min-width:721px) and (max-width:1020px)").matches;
   const hint = compact ? "搜尋影片" : "搜尋影片、藝人或 YouTube 連結";
   $("q").placeholder = tab==="history" ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : mode==="字幕台詞" ? "輸入台詞" : hint;
 }

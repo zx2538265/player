@@ -8,7 +8,7 @@
   <script>
     const entryParams = new URLSearchParams(window.location.search);
     if (!entryParams.get("v")?.trim() && !entryParams.get("playlist")?.trim()) {
-      window.location.replace("library.html");
+      window.location.replace("library.html" + location.search);
     }
   </script>
   <style>
@@ -836,6 +836,7 @@
 
   </div>
 
+  <script src="state.js?v=1"></script>
   <script src="playlist.js"></script>
   <script src="share.js?v=20261211-2"></script>
   <script src="playback-progress.js?v=20261201-1"></script>
@@ -909,6 +910,11 @@
     const query = new URLSearchParams(window.location.search);
     let initialVideoId = query.get("v")?.trim() || "";
     const queueName = query.get("playlist");
+    const returnView = query.get("view");
+    function restoreLibraryLink() {
+      if (returnView) document.querySelector(".library-back-link").href = "library.html?" + new URLSearchParams(returnView);
+    }
+    restoreLibraryLink();
     const queueIds = [...new Set((query.get("queue") || "").split(",").filter(id => /^[\w-]{11}$/.test(id)))];
     let queueIndex = queueName ? queueIds.indexOf(initialVideoId) : -1;
     let queuePlayingId = "";
@@ -993,6 +999,7 @@
       nextButton.disabled = queueIndex === queueIds.length - 1 || !player?.loadVideoById;
       const back = new URLSearchParams({ playlist: queueName, sort: query.get("sort") || "upload-oldest" });
       document.querySelector(".library-back-link").href = "library.html?" + back;
+      restoreLibraryLink();
     }
 
     function moveInQueue(step) {
@@ -1477,6 +1484,11 @@
       isSyncStateActive = isPlaying || isBuffering;
       if (isSyncStateActive && player.getVideoData()?.video_id === requestedVideoId) hideVideoCover();
       progress.state(state);
+      if ((isPlaying || state === 0) && player.getVideoData?.()?.video_id === requestedVideoId) {
+        libraryState.record(requestedVideoId, state === 0);
+        const seconds = Math.round(player.getDuration?.());
+        if (seconds > 0) libraryState.save("duration:" + requestedVideoId, seconds);
+      }
       if (queueIndex >= 0 && subtitleLoadingEl.hidden && player?.getVideoData?.().video_id === queueIds[queueIndex]) {
         if (isPlaying) {
           playlistRestriction.hidden = true;

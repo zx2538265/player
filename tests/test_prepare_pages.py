@@ -19,11 +19,13 @@ class CompareTests(unittest.TestCase):
         for vid in ("AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"):
             (self.root / "srt" / (vid + ".srt")).write_text(
                 "1\n01:02:03,456 --> 01:02:05,000\n<i>台詞</i>\n第二行\u200b\n", encoding="utf-8-sig")
-        prepare.build_preview(prepare.ROOT, self.root, [
+        prepare.build_subtitle_index(self.root, [
             {"url": "https://allenka.com/?v=AAAAAAAAAAA"},
             {"url": "https://example.com/?v=BBBBBBBBBBB"},
         ])
+        prepare.build_preview(prepare.ROOT, self.root)
         preview = self.root / "test"
+        self.assertEqual((preview / "lines.json").read_bytes(), (self.root / "lines.json").read_bytes())
         self.assertEqual(json.loads((preview / "lines.json").read_text(encoding="utf-8")),
                          {"AAAAAAAAAAA": [[3723, "台詞 第二行"]]})
         self.assertEqual({p.name for p in preview.iterdir()},
@@ -69,7 +71,7 @@ class CompareTests(unittest.TestCase):
     def test_bigbang_chant_runtime_is_in_public_artifact(self):
         source = self.root / "source"
         source.mkdir()
-        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
+        for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "state.js", "durations.json", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
             (source / name).write_text("")
         shutil.copy2(prepare.ROOT / "playback-progress.js", source / "playback-progress.js")
         shutil.copy2(prepare.ROOT / "test-youtube-ratio.js", source / "test-youtube-ratio.js")

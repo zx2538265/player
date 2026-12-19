@@ -181,13 +181,17 @@ def library_thumbnail(source, site):
     return path
 
 
-def build_preview(root, site, works):
+def build_preview(root, site):
     if not (root / "test").is_dir():
         return
     target = site / "test"
     target.mkdir()
+    shutil.copy2(site / "lines.json", target / "lines.json")
     for name in ("index.html", "library.html", "library.css", "library.js", "state.js", "durations.json"):
         shutil.copy2(root / "test" / name, target / name)
+
+
+def build_subtitle_index(site, works):
     index = {}
     for vid in sorted(set(map(share_video_id, works)) - {""}):
         source = site / "srt" / (vid + ".srt")
@@ -202,14 +206,14 @@ def build_preview(root, site, works):
                 cues.append([h * 3600 + m * 60 + s, " ".join(line.split())])
         if cues:
             index[vid] = cues
-    (target / "lines.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (site / "lines.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def prepare(root, catalog, site):
     if site.exists():
         raise ValueError("Output must be a new directory")
     site.mkdir(parents=True)
-    for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
+    for name in ("index.html", "test.html", "test-youtube-ratio.js", "test-video-geometry.json", "library.html", "library.css", "library.js", "state.js", "durations.json", "playlist.js", "share.js", "playback-progress.js", ".nojekyll"):
         shutil.copy2(root / name, site / name)
     shutil.copytree(root / "srt", site / "srt")
     if (root / "bigbang").is_dir():
@@ -248,7 +252,8 @@ def prepare(root, catalog, site):
                 if field == "shareImage":
                     work["libraryThumbnail"] = library_thumbnail(source, site)
     playlists = build_share_pages(payload, site)
-    build_preview(root, site, payload["works"])
+    build_subtitle_index(site, payload["works"])
+    build_preview(root, site)
     payload["playlistSlugs"] = {name: entry["slug"] for name, entry in playlists.items()}
     (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     digest = fingerprint(site)

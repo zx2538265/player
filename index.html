@@ -436,42 +436,6 @@
     }
 
     .player-icon-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
-    .player-icon-btn[hidden] { display: none; }
-    #stopCaptureBtn { color: #ffbaba; }
-    .player-wrap.taking-shot { border-radius: 0; }
-    /* Keep paused-tab capture producing frames. Excluded from the PNG. */
-    .taking-shot::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 1px;
-      z-index: 35;
-      background: #fff;
-      animation: shot-refresh 0.4s linear infinite alternate;
-    }
-    @keyframes shot-refresh { from { opacity: 0.02; } to { opacity: 0.3; } }
-    .taking-shot .player-side-tools,
-    .taking-shot .subtitle-text,
-    .taking-shot .orientation-hint { visibility: hidden; }
-    #shotDialog {
-      width: fit-content;
-      max-width: 92vw;
-      padding: 16px;
-      border: 1px solid #454545;
-      border-radius: 16px;
-      background: #191919;
-      color: white;
-      color-scheme: dark;
-    }
-    #shotDialog::backdrop { background: rgb(0 0 0 / 72%); }
-    #shotDialog canvas { display: block; max-width: min(84vw, 1080px); max-height: 66vh; margin: 12px auto; }
-    #shotDialog canvas[hidden], #shotActions[hidden] { display: none; }
-    .shot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .shot-row strong, .shot-row label { margin-right: auto; }
-    #shotDialog button { padding: 8px 12px; border: 0; border-radius: 8px; background: #383838; color: white; cursor: pointer; }
-    #shotDialog button:hover { background: #505050; }
-    #shotDialog #saveShot { background: #275cbb; }
-    #shotStatus { margin: 10px 0 0; color: #ddd; font-size: 14px; }
     .control-label { font-size: 10px; line-height: 1.2; white-space: nowrap; }
     .fullscreen-btn .exit-icon { display: none; }
     .fullscreen-btn.is-active .enter-icon { display: none; }
@@ -830,14 +794,6 @@
           <span class="control-label">字幕</span>
         </button>
 
-        <button id="takeShotBtn" class="player-icon-btn" type="button" hidden title="擷取目前分頁的影片畫面" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span class="control-label">截圖</span>
-        </button>
-        <button id="stopCaptureBtn" class="player-icon-btn" type="button" hidden title="停止分頁擷取" aria-label="停止分頁擷取">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-          <span class="control-label">停止</span>
-        </button>
         <div class="subtitle-settings floating-subtitle-settings" id="subtitleSettings">
           <div class="settings-heading"><strong>字幕設定</strong><button id="closeSubtitleSettingsBtn" class="settings-close" type="button">關閉</button></div>
           <label class="video-orientation-setting" for="videoOrientation">
@@ -870,18 +826,6 @@
       </div>
     </div>
     </div>
-    <dialog id="shotDialog" aria-labelledby="shotTitle">
-      <div class="shot-row"><strong id="shotTitle">影片截圖</strong><time id="shotTime"></time>
-        <button type="button" id="closeShot" aria-label="關閉截圖預覽">✕</button>
-      </div>
-      <canvas id="shotPreview" hidden></canvas>
-      <div class="shot-row" id="shotActions" hidden>
-        <label><input type="checkbox" id="shotCaptions" checked> 包含中文字幕</label>
-        <button type="button" id="copyShot">複製圖片</button>
-        <button type="button" id="saveShot">下載圖片</button>
-      </div>
-      <p role="status" id="shotStatus"></p>
-    </dialog>
     <div id="resumePrompt" class="toolbar" hidden>
       <span id="resumeMessage" role="status" aria-live="polite"></span>
       <button id="resumePlayBtn" type="button">繼續播放</button>
@@ -893,7 +837,6 @@
   </div>
 
   <script src="playlist.js"></script>
-  <script defer src="screenshot.js?v=20261219-1"></script>
   <script src="share.js?v=20261211-2"></script>
   <script src="playback-progress.js?v=20261201-1"></script>
   <script src="test-youtube-ratio.js?v=20261026-1"></script>
@@ -1839,7 +1782,6 @@
     }
 
     function handleKeydown(e) {
-      if (document.getElementById("shotDialog").open) return;
       if (e.key === "Tab") lastSideToolsPointerType = null;
       const target = e.target;
       const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable;

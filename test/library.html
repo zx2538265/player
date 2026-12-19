@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
-  <link rel="stylesheet" href="library.css?v=2">
+  <link rel="stylesheet" href="library.css?v=3">
   <script defer src="../playlist.js"></script>
   <script defer src="state.js"></script>
-  <script defer src="library.js?v=2"></script>
+  <script defer src="library.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -26,8 +26,17 @@
 </header>
 <main>
   <div id="filters">
-    <div id="artists"></div>
     <div class="line">
+      <div class="artist-select">
+        <span id="artist-label">藝人／團體</span>
+        <details id="artist-picker">
+          <summary aria-labelledby="artist-label artist-summary"><span id="artist-summary">全部藝人／團體</span><span aria-hidden="true">⌄</span></summary>
+          <div class="artist-menu">
+            <button id="artist-all" type="button">清除選擇（顯示全部）</button>
+            <div id="artist-filter" role="group" aria-labelledby="artist-label"></div>
+          </div>
+        </details>
+      </div>
       <select id="type" aria-label="類型"></select>
       <select id="sort" aria-label="排序">
         <option value="newest">最近加入</option><option value="oldest">最早加入</option>

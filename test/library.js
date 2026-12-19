@@ -26,7 +26,8 @@ const stamp = s => [Math.floor(s/3600), Math.floor(s/60)%60, Math.floor(s%60)]
 const normalize = s => s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
 const localLists = {saved:"喜歡的影片", later:"稍後觀看"};
 let works, durations, slugs, lists, collections, subtitleRequest;
-let tab, artist, list, mode, limit, revision = 0, appendMore;
+let tab, artists, list, mode, limit, revision = 0, appendMore;
+const artistNames = new Set();
 let toastTimer, searchTimer;
 function toast(text) {
   $("toast").textContent = text;
@@ -54,7 +55,7 @@ function restore() {
   const p = new URLSearchParams(location.search);
   tab = p.get("tab") === "history" ? "history" : ["lists","saved"].includes(p.get("tab")) || p.has("playlist") ? "lists" : "home";
   list = p.get("tab") === "saved" ? "saved" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
-  artist = p.get("artist") || "";
+  artists = new Set(p.getAll("artist").filter(name=>artistNames.has(name)));
   mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
   $("q").value = p.get("q") || "";
   $("type").value = p.get("type") || "";
@@ -65,7 +66,7 @@ function restore() {
 function address(push) {
   const p = new URLSearchParams({tab});
   if (list) p.set("playlist",list);
-  if (artist) p.set("artist",artist);
+  for (const name of artists) p.append("artist",name);
   for (const key of ["q","type","sort"]) if ($(key).value) p.set(key,$(key).value);
   if (mode !== "全部") p.set("mode",mode);
   history[push ? "pushState" : "replaceState"]({limit},"","?"+p);
@@ -74,7 +75,8 @@ function go(next, key="") {
   clearTimeout(searchTimer);
   tab = next;
   list = key;
-  artist = $("q").value = $("type").value = "";
+  artists.clear();
+  $("q").value = $("type").value = "";
   $("sort").value = "newest";
   mode = "全部";
   document.querySelector("header").classList.remove("open");
@@ -271,13 +273,14 @@ async function render(push=false) {
   $("modes").hidden = !home || !q;
   $("q").placeholder = historyTab ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : "搜尋影片、藝人、台詞或 YouTube 連結";
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
-  for (const el of $("artists").children) el.setAttribute("aria-pressed",String(el.dataset.artist===artist));
+  $("artist-summary").textContent = artists.size ? [...artists].join("、") : "全部藝人／團體";
+  for (const input of $("artist-filter").querySelectorAll("input")) input.checked = artists.has(input.value);
   $("modes").replaceChildren(...["全部","影片","字幕台詞","播放清單"].map(label =>
     control(label,mode===label,()=>{mode=label;change();})));
   const types = $("type").value ? [$("type").value] : [];
-  const base = selectWorks(works,"",artist?[artist]:[],types,$("sort").value,"");
+  const base = selectWorks(works,"",[...artists],types,$("sort").value,"");
   const matching = [...lists.values()].filter(l=>normalize(l.name).includes(normalize(q)) &&
-    (!(artist || types.length) || l.items.some(w=>base.includes(w))));
+    (!(artists.size || types.length) || l.items.some(w=>base.includes(w))));
   if (tab==="lists" && !list) {
     listCards(matching);
     if (!matching.length) status.textContent = "找不到播放清單";
@@ -340,24 +343,31 @@ async function init() {
   slugs = data.playlistSlugs || {};
   works = data.works.filter(w=>/^https:\/\//.test(w.url)).map(w=>({...w,vid:localVideoId(w)}));
   refresh();
-  const counts = new Map();
-  for (const w of works) for (const tag of w.tags) counts.set(tag,(counts.get(tag)||0)+1);
-  for (const name of ["",...[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))]) {
-    const el = control(name || "全部",false,()=>{artist=name;change();});
-    el.dataset.artist = name;
-    $("artists").append(el);
+  const picker = $("artist-picker");
+  for (const w of works) for (const tag of w.tags) artistNames.add(tag);
+  for (const name of artistNames) {
+    const label = node("label");
+    const input = node("input");
+    input.type = "checkbox";
+    input.value = name;
+    input.onchange = () => {
+      if (input.checked) artists.add(name);
+      else artists.delete(name);
+      change();
+    };
+    label.append(input,node("span",name));
+    $("artist-filter").append(label);
   }
+  $("artist-all").onclick = () => { artists.clear(); change(); };
+  document.addEventListener("click", e => { if (!picker.contains(e.target)) picker.open = false; });
+  picker.onkeydown = e => {
+    if (e.key==="Escape") { picker.open=false; picker.querySelector("summary").focus(); }
+  };
   $("type").add(new Option("全部類型",""));
   for (const value of new Set(works.map(w=>w.type||"待分類"))) $("type").add(new Option(value,value));
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
   $("type").onchange = $("sort").onchange = ()=>change();
-  $("artists").onwheel = e=>{
-    if (!e.deltaY || e.deltaX || e.ctrlKey) return;
-    const strip = $("artists"), before = strip.scrollLeft;
-    strip.scrollLeft += e.deltaY;
-    if (strip.scrollLeft!==before) e.preventDefault();
-  };
   $("menu").onclick = e=>{ if(e.target===$("menu")) $("menu").close(); };
   $("toggle").onclick = ()=>{
     if (document.querySelector("header").classList.toggle("open")) $("q").focus();

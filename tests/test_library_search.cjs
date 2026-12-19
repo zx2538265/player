@@ -10,6 +10,37 @@ const work = {
   playlists: ["精選"], url: "https://allenka.com/?v=-glMdOcqLEo"
 };
 const link = "https://youtu.be/-glMdOcqLEo?si=abc&t=15";
+
+test("清單未指定影片時選最新上傳，保留清單順序與指定影片", async () => {
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const start = html.slice(html.indexOf("    async function startPlayer()"), html.indexOf("    startPlayer();"));
+  const works = [
+    ["BBBBBBBBBBB", "2026-03-01"], ["AAAAAAAAAAA", "2026-01-01"],
+    ["CCCCCCCCCCC", "2026-02-01"], ["DDDDDDDDDDD", null]
+  ].map(([id, uploadedAt]) => ({ ...work, uploadedAt, url: "https://allenka.com/?v=" + id }));
+  async function open(params = {}) {
+    const page = {
+      ...context, query: new URLSearchParams(params), queueName: "精選",
+      initialVideoId: params.v || "", queueIds: params.queue?.split(",") || [], queueIndex: -1,
+      loadCatalog: async () => ({ works }),
+      document: { createElement: () => ({}), head: { appendChild() {} } },
+      Option: function () {}, queueSelect: { add() {} }, videoIdInput: {}, infoEl: {},
+      renderQueue() {}, updateVideoShare() {}
+    };
+    vm.runInNewContext(start, page);
+    await page.startPlayer();
+    assert.equal(page.infoEl.textContent, undefined);
+    assert.equal(page.queueIds[page.queueIndex], page.videoIdInput.value);
+    return page;
+  }
+  const page = await open();
+  assert.deepEqual(page.queueIds, ["AAAAAAAAAAA", "CCCCCCCCCCC", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
+  assert.equal(page.initialVideoId, "BBBBBBBBBBB");
+  assert.equal((await open({ v: "AAAAAAAAAAA" })).initialVideoId, "AAAAAAAAAAA");
+  assert.equal((await open({ sort: "upload-newest" })).queueIndex, 0);
+  assert.equal((await open({ queue: "AAAAAAAAAAA,CCCCCCCCCCC" })).initialVideoId, "CCCCCCCCCCC");
+});
+
 function search(query, artists = [], types = [], list = "") {
   return context.selectWorks([work], query, artists, types, "curated", list);
 }

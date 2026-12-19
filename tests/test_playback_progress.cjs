@@ -150,6 +150,53 @@ test('late native play during subtitle loading cannot overwrite saved progress',
   assert.equal(JSON.parse(a.data.get(key('A'))).seconds, 125);
 });
 
+test('share covers fall back to YouTube and cannot return after switching or starting playback', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const script = html.slice(html.indexOf('    const videoCover ='), html.indexOf('    if (queueIndex >= 0 && queueIds.length > 1)'));
+  const pathFor = id => 'data/covers/' + id.repeat(64) + '.jpg';
+  let finish, click, played = 0;
+  const cover = {
+    addEventListener(type, handler) { if (type === 'click') click = handler; },
+    replaceChildren(image) { this.image = image; }
+  };
+  const context = {
+    document: { getElementById: () => cover },
+    player: { playVideo() { played++; } },
+    localVideoId: work => work.id,
+    loadCatalog: async () => ({ works: [
+      { id: 'a', shareImage: pathFor('a') }, { id: 'b', shareImage: pathFor('b') },
+      { id: 'c', image: pathFor('c') }, { id: 'd', shareImage: pathFor('d') }
+    ] }),
+    Image: class {
+      async decode() {
+        if (this.src === pathFor('a')) await new Promise(resolve => { finish = resolve; });
+        if (this.src === pathFor('d')) throw Error('broken image');
+      }
+    }
+  };
+  vm.runInNewContext(script, context);
+  const stale = context.loadVideoCover('a');
+  await new Promise(resolve => setImmediate(resolve));
+  await context.loadVideoCover('b');
+  finish();
+  await stale;
+  assert.equal(cover.image.src, pathFor('b'));
+  assert.equal(cover.hidden, false);
+  click();
+  assert.equal(played, 1);
+  assert.equal(cover.hidden, true);
+  for (const id of ['c', 'd', 'unknown']) {
+    await context.loadVideoCover(id);
+    assert.equal(cover.hidden, true);
+  }
+  const late = context.loadVideoCover('a');
+  await new Promise(resolve => setImmediate(resolve));
+  context.hideVideoCover();
+  finish();
+  await late;
+  assert.equal(cover.hidden, true);
+});
+
 test('returning to a playlist video offers the position saved when switching away', async () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   const move = html.slice(html.indexOf('    function moveInQueue('), html.indexOf('    previousButton.addEventListener'));
@@ -158,7 +205,7 @@ test('returning to a playlist video offers the position saved when switching awa
   const context = {
     URL, location: { href: 'https://example.org/?playlist=list&v=A&t=30' },
     history: { replaceState() {} }, queueIndex: 0, queueIds: ['A', 'B'], videoIdInput: {}, renderQueue() {},
-    progress: a.progress, player: a.player, revealPlayerSideTools() {}, loadVideoOrientation() {}, updateVideoShare() {},
+    progress: a.progress, player: a.player, revealPlayerSideTools() {}, loadVideoOrientation() {}, loadVideoCover() {}, updateVideoShare() {},
     subtitleLoadingEl: {}, subtitleLoadingSpinnerEl: {}, retrySubtitlesBtnEl: {}, subtitleLoadingMessageEl: {},
     playerWrapEl: { setAttribute() {} }, setSubtitles() {}, loadSubtitleFromSrtFolder() { return true; }
   };
@@ -182,7 +229,7 @@ test('actual page load flow saves before pausing and only loads the latest subti
   const events = [], pending = {};
   let request = 0;
   const context = {
-    requestedVideoId: '', alert() {}, revealPlayerSideTools() {}, loadVideoOrientation() {},
+    requestedVideoId: '', alert() {}, revealPlayerSideTools() {}, loadVideoOrientation() {}, loadVideoCover() {},
     progress: { detach: () => events.push('save/detach'), load: (id, time) => events.push(`load:${id}:${time}`) },
     updateVideoShare() {},
     player: { pauseVideo: () => events.push('pause'), loadVideoById() {} },

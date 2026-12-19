@@ -90,7 +90,6 @@
     .player-header:has(#playlistControls:not([hidden])) { display: grid; grid-template-columns: 1fr minmax(0, 3fr) 1fr; }
     #openShareBtn { justify-self: end; }
     #playlistControls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
-    #playlistPosition { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ddd; }
     #playlistRestriction { flex-basis: 100%; text-align: center; }
     #playlistSelect { flex: 1; min-width: 0; max-width: 32rem; height: 42px; border-radius: 10px; padding: 0 8px; color: #fff; background: #252525; border: 1px solid #444; }
     #playlistControls button:disabled { opacity: .45; }
@@ -229,6 +228,29 @@
       width: 100%;
       height: 100%;
     }
+
+    .player-surface:has(#videoCover:not([hidden])) #player { visibility: hidden; }
+    #videoCover {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      padding: 0;
+      border: 0;
+      background: #000;
+      cursor: pointer;
+    }
+    #videoCover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    #videoCover::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgb(0 0 0 / 75%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 48'%3E%3Cpath fill='white' d='M28 14v20l17-10z'/%3E%3C/svg%3E") center no-repeat;
+    }
+    #videoCover:is(:hover, :focus-visible)::after { background-color: #d00; }
 
     .subtitle-loading {
       position: absolute;
@@ -597,7 +619,6 @@
     @media (max-width: 768px) {
       .player-header:has(#playlistControls:not([hidden])) { grid-template-columns: 1fr auto; }
       #playlistControls { grid-row: 2; grid-column: 1 / -1; }
-      #playlistPosition { order: -1; flex-basis: 100%; max-width: 100%; text-align: center; }
       body {
         padding: 12px;
       }
@@ -693,7 +714,6 @@
       <a class="library-back-link" href="library.html">← 翻譯清單</a>
       <nav id="playlistControls" aria-label="播放清單" hidden style="display:none">
         <button type="button" id="playlistPrevious" aria-label="上一支" title="上一支">&lt;</button>
-        <span id="playlistPosition" aria-live="polite" hidden></span>
         <select id="playlistSelect" aria-label="選集"></select>
         <button type="button" id="playlistNext" aria-label="下一支" title="下一支">&gt;</button>
         <span id="playlistRestriction" role="status" hidden>
@@ -736,6 +756,7 @@
     <div class="player-wrap">
       <div class="player-surface">
       <div id="player"></div>
+      <button type="button" id="videoCover" aria-label="播放影片" hidden></button>
       <div id="subtitleLoading" class="subtitle-loading" hidden>
         <span id="subtitleLoadingSpinner" class="subtitle-loading-spinner" aria-hidden="true"></span>
         <span id="subtitleLoadingMessage" role="status" aria-live="polite">字幕載入中，請稍候…</span>
@@ -897,9 +918,51 @@
     const playlistRestriction = document.getElementById("playlistRestriction");
 
     const queueSelect = document.getElementById("playlistSelect");
+    let catalogPromise;
+    function loadCatalog() {
+      catalogPromise ??= fetch("data/library.json").then(response => {
+        if (!response.ok) throw new Error("Catalog unavailable");
+        return response.json();
+      }).catch(error => {
+        catalogPromise = null;
+        throw error;
+      });
+      return catalogPromise;
+    }
+
+    const videoCover = document.getElementById("videoCover");
+    let coverRequest = 0;
+    function hideVideoCover() {
+      coverRequest++;
+      videoCover.hidden = true;
+      videoCover.replaceChildren();
+    }
+
+    async function loadVideoCover(id) {
+      hideVideoCover();
+      const request = coverRequest;
+      try {
+        const { works } = await loadCatalog();
+        if (request !== coverRequest) return;
+        const src = works.find(work => work.shareImage && localVideoId(work) === id)?.shareImage;
+        if (!/^data\/covers\/[a-f0-9]{64}\.(jpg|png|webp|gif)$/.test(src)) return;
+        const image = new Image();
+        image.alt = "";
+        image.src = src;
+        await image.decode();
+        if (request !== coverRequest) return;
+        videoCover.replaceChildren(image);
+        videoCover.hidden = false;
+      } catch { /* Leave the native YouTube preview available. */ }
+    }
+    videoCover.addEventListener("click", () => {
+      hideVideoCover();
+      player.playVideo();
+    });
+
     if (queueIndex >= 0 && queueIds.length > 1) {
       queueIds.forEach((id, index) => queueSelect.add(new Option("第 " + (index + 1) + " 支", id)));
-      fetch("data/library.json").then(response => response.json()).then(({ works }) => {
+      loadCatalog().then(({ works }) => {
         const titles = new Map(works.map(work => [new URL(work.url, location.href).searchParams.get("v"), work.title]));
         for (const option of queueSelect.options) {
           if (titles.get(option.value)) option.textContent += " · " + titles.get(option.value);
@@ -909,6 +972,7 @@
     queueSelect.addEventListener("change", () => moveInQueue(queueSelect.selectedIndex - queueIndex));
 
     function handleQueueError(event) {
+      if (event.target.getVideoData()?.video_id === requestedVideoId) hideVideoCover();
       if (queueIndex < 0 || ![101, 150].includes(event.data)) return;
       const id = queueIds[queueIndex];
       if (event.target.getVideoData()?.video_id !== id || requestedVideoId !== id) return;
@@ -920,10 +984,8 @@
     function renderQueue() {
       playlistRestriction.hidden = true;
       queueControls.hidden = queueIndex < 0;
-      queueControls.style.display = queueIndex < 0 ? "none" : "";
-      document.getElementById("playlistPosition").hidden = queueIndex < 0;
+      queueControls.style.display = queueControls.hidden ? "none" : "";
       if (queueIndex < 0) return;
-      document.getElementById("playlistPosition").textContent = queueIds.length === 1 ? queueName : queueName + " · 共 " + queueIds.length + " 支";
       previousButton.hidden = nextButton.hidden = queueSelect.hidden = queueIds.length === 1;
       queueSelect.selectedIndex = queueIndex;
       queueSelect.disabled = !player?.loadVideoById;
@@ -1413,6 +1475,7 @@
       }
 
       isSyncStateActive = isPlaying || isBuffering;
+      if (isSyncStateActive && player.getVideoData()?.video_id === requestedVideoId) hideVideoCover();
       progress.state(state);
       if (queueIndex >= 0 && subtitleLoadingEl.hidden && player?.getVideoData?.().video_id === queueIds[queueIndex]) {
         if (isPlaying) {
@@ -1789,6 +1852,7 @@
 
       progress.detach();
       requestedVideoId = videoId;
+      loadVideoCover(videoId);
       isPlayerPlaying = false;
       revealPlayerSideTools();
       loadVideoOrientation(videoId);
@@ -1936,22 +2000,31 @@
     });
 
     async function startPlayer() {
-      if (queueName && !query.has("queue")) {
+      if (queueName && (!queueIds.length || !initialVideoId)) {
         try {
-          const response = await fetch("data/library.json");
-          if (!response.ok) throw new Error("Catalog unavailable");
-          const { works } = await response.json();
+          const { works } = await loadCatalog();
           const selected = selectWorks(works, "", [], [], query.get("sort") || "upload-oldest", queueName);
           const titles = new Map();
+          const allowed = queueIds.length ? new Set(queueIds) : null;
+          let latestId = "", latestTime = -Infinity;
           for (const work of selected) {
             const id = localVideoId(work);
-            if (id && !titles.has(id)) titles.set(id, work.title);
+            if (!id || (allowed && !allowed.has(id))) continue;
+            if (!titles.has(id)) titles.set(id, work.title);
+            const time = Date.parse(work.uploadedAt);
+            if (time > latestTime) {
+              latestTime = time;
+              latestId = id;
+            }
           }
-          queueIds.push(...titles.keys());
-          initialVideoId ||= queueIds[0] || "";
+          if (!allowed) queueIds.push(...titles.keys());
+          initialVideoId ||= latestId || queueIds[0] || "";
           queueIndex = queueIds.indexOf(initialVideoId);
           if (queueIds.length > 1) {
-            for (const [id, title] of titles) queueSelect.add(new Option("第 " + (queueSelect.length + 1) + " 支 · " + title, id));
+            queueIds.forEach((id, index) => {
+              const title = titles.get(id);
+              queueSelect.add(new Option("第 " + (index + 1) + " 支" + (title ? " · " + title : ""), id));
+            });
           }
           renderQueue();
           videoIdInput.value = initialVideoId;

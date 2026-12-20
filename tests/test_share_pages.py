@@ -99,6 +99,19 @@ class SharePagesTests(unittest.TestCase):
         self.assertIn(f"&v={first}", target("joonggosaeng"))
         self.assertNotIn("&v=", target("drive"))
 
+    def test_liner_starts_with_first_upload_and_lists_all_nine_in_order(self):
+        ids = "Lkby3ZUBmQ8 4d1E4p4yRoA Jhg9ZpaJgfA Eil0aH9FQXs eVY6OMFmTaM b407YiSddDI cORXi6VKhD0 lYcNfA08yQw RhIzV6UeXdA".split()
+        works = []
+        for day, vid in enumerate(ids, 1):
+            (self.site / "srt" / f"{vid}.srt").write_text("subtitle")
+            works.append(dict(self.work, url=f"https://allenka.com/?v={vid}",
+                              playlists=["萊納的文化衝擊"], uploadedAt=f"2026-07-{day:02d}"))
+        self.build(works[::-1])
+        manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["playlists"]["萊納的文化衝擊"], {"slug": "liner", "videos": ids})
+        page = (self.site / "p/liner/index.html").read_text(encoding="utf-8")
+        self.assertIn("&v=Lkby3ZUBmQ8", next(line for line in page.splitlines() if "const target =" in line))
+
     def test_playlists_use_latest_available_cover_without_reordering(self):
         works = []
         playlists = {**prepare.PLAYLIST_SLUGS, "新增清單": "new-list"}

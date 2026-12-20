@@ -22,6 +22,7 @@ PLAYLIST_SLUGS = {
     "我的駕訓大叔": "drive",
     "安沅請關": "Anwonjabu",
     "中古車生活白皮書": "joonggosaeng",
+    "萊納的文化衝擊": "liner",
 }
 
 
@@ -127,11 +128,15 @@ def build_share_pages(payload, site):
         members = [work for work in payload["works"] if name in work.get("playlists", []) and share_video_id(work)]
         if not members:
             continue
+        if slug == "liner":
+            members.sort(key=upload_time)  # Match the player's upload-oldest queue.
         ids = [share_video_id(work) for work in members]
         route = f"p/{slug}/"
         params = {"playlist": name}
         if slug == "joonggosaeng" and "OEo-LuPR0xQ" in ids:
             params["v"] = "OEo-LuPR0xQ"  # EP.01
+        elif slug == "liner":
+            params["v"] = ids[0]
         target = "index.html?" + urlencode(params)
         redirect = f'''const query = new URLSearchParams(location.search);
     const target = new URL("../../{target}", location.href);

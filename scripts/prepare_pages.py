@@ -214,6 +214,24 @@ def build_subtitle_index(site, works):
     (site / "lines.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def publish_tournament(source, site):
+    target = site / "song-tournament"
+    files = ["index.html", "artists.json", "shared/style.css"]
+    files.extend(f"shared/{name}.js" for name in (
+        "app", "bracket", "catalog", "frame-scale", "result", "sources", "tournament"))
+    artists = json.loads((source / "artists.json").read_text(encoding="utf-8"))
+    if not isinstance(artists, list) or "rescene" not in artists:
+        raise ValueError("Missing RESCENE tournament")
+    for artist in artists:
+        if not isinstance(artist, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", artist):
+            raise ValueError("Invalid tournament artist")
+        files.extend(f"{artist}/{name}" for name in ("index.html", "config.json", "songs.json", "theme.css"))
+    files.append("rescene/pulse-banner.webp")
+    for name in files:
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, target / name)
+
+
 def prepare(root, catalog, site):
     if site.exists():
         raise ValueError("Output must be a new directory")
@@ -261,6 +279,8 @@ def prepare(root, catalog, site):
     build_preview(root, site)
     payload["playlistSlugs"] = {name: entry["slug"] for name, entry in playlists.items()}
     (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    if (root / "song-tournament").is_dir():
+        publish_tournament(root / "song-tournament", site)
     digest = fingerprint(site)
     (site / "release.json").write_text(json.dumps({"version": 1, "digest": digest}) + "\n", encoding="utf-8")
     return digest

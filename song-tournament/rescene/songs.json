@@ -1,0 +1,540 @@
+[
+  {
+    "id": "yoyo",
+    "artist": "RESCENE",
+    "title": "YoYo",
+    "album": "Re:Scene",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "uDYy2UyO1X4",
+        "durationSeconds": 107,
+        "channel": "RESCENE",
+        "previewStart": null,
+        "shortVersion": true
+      },
+      "audio": {
+        "videoId": "QC641OJe_Aw",
+        "durationSeconds": 210,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "uhuh",
+    "artist": "RESCENE",
+    "title": "UhUh",
+    "album": "Re:Scene",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "zpSejlkSXLA",
+        "durationSeconds": 214,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "v6R4vvOkNH4",
+        "durationSeconds": 203,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "lucky-you",
+    "artist": "RESCENE",
+    "title": "Lucky you",
+    "album": "SCENEDROME",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "0UMsSFysM8o",
+        "durationSeconds": 129,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "love-attack",
+    "artist": "RESCENE",
+    "title": "LOVE ATTACK",
+    "album": "SCENEDROME",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "9XttLI0oH0I",
+        "durationSeconds": 197,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "1uDzUPzS2w8",
+        "durationSeconds": 182,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "new-world",
+    "artist": "RESCENE",
+    "title": "New World",
+    "album": "SCENEDROME",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "QNXeGm-Wkms",
+        "durationSeconds": 178,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "vq_ztakbeHk",
+        "durationSeconds": 178,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "pinball",
+    "artist": "RESCENE",
+    "title": "Pinball",
+    "album": "SCENEDROME",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "B8JJ8RNM-60",
+        "durationSeconds": 197,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "oP-WPpwBz80",
+        "durationSeconds": 193,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "crash",
+    "artist": "RESCENE",
+    "title": "CRASH",
+    "album": "Glow Up",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "_ivLUJ3R62U",
+        "durationSeconds": 191,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "glow-up",
+    "artist": "RESCENE",
+    "title": "Glow Up",
+    "album": "Glow Up",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "h0xUtrb_JBc",
+        "durationSeconds": 187,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "k7D4i1ILCCk",
+        "durationSeconds": 148,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "going-on",
+    "artist": "RESCENE",
+    "title": "Going on",
+    "album": "Glow Up",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "SIre1awR938",
+        "durationSeconds": 134,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "in-my-lotion",
+    "artist": "RESCENE",
+    "title": "In my lotion",
+    "album": "Glow Up",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "rm3yX5-vusA",
+        "durationSeconds": 210,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "cotton-candy",
+    "artist": "RESCENE",
+    "title": "Cotton Candy",
+    "album": "Glow Up",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "e3xnTvAMezI",
+        "durationSeconds": 205,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "deja-vu",
+    "artist": "RESCENE",
+    "title": "Deja Vu",
+    "album": "Dearest",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "ZbO9PBdFRdc",
+        "durationSeconds": 207,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "_1juftZumOQ",
+        "durationSeconds": 184,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "mood",
+    "artist": "RESCENE",
+    "title": "Mood",
+    "album": "Dearest",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "5rFDUT1DoBM",
+        "durationSeconds": 178,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "heart-drop",
+    "artist": "RESCENE",
+    "title": "Heart Drop",
+    "album": "lip bomb",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "ByX8EZq8500",
+        "durationSeconds": 187,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "EoJdDngHNxc",
+        "durationSeconds": 183,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "bloom",
+    "artist": "RESCENE",
+    "title": "Bloom",
+    "album": "lip bomb",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "MC6-82GRK5I",
+        "durationSeconds": 189,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "Z5LPrVc1MtU",
+        "durationSeconds": 176,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "love-echo",
+    "artist": "RESCENE",
+    "title": "Love Echo",
+    "album": "lip bomb",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "0kZRjyGUQc0",
+        "durationSeconds": 184,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "hello-xo",
+    "artist": "RESCENE",
+    "title": "Hello XO",
+    "album": "lip bomb",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "jVKfnPIkTwY",
+        "durationSeconds": 169,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "mvp",
+    "artist": "RESCENE",
+    "title": "MVP",
+    "album": "lip bomb",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "TF2y-wSc2ss",
+        "durationSeconds": 210,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "finest-thing",
+    "artist": "RESCENE",
+    "title": "Finest Thing",
+    "album": "PULSE",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "V_kzqTam8lQ",
+        "durationSeconds": 140,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "with",
+    "artist": "RESCENE",
+    "title": "With",
+    "album": "PULSE",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "pey3E47eSc8",
+        "durationSeconds": 202,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "rodFpxo7wkE",
+        "durationSeconds": 191,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "inside-out",
+    "artist": "RESCENE",
+    "title": "Inside Out",
+    "album": "PULSE",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "nrBsmCzbE0U",
+        "durationSeconds": 211,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "meme",
+    "artist": "RESCENE",
+    "title": "MEME",
+    "album": "PULSE",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "uGM5hvD6ku4",
+        "durationSeconds": 181,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "dragon",
+    "artist": "RESCENE",
+    "title": "Dragon",
+    "album": "PULSE",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "2mi_9Q01MkI",
+        "durationSeconds": 220,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "counting-star",
+    "artist": "RESCENE",
+    "title": "Counting Star",
+    "album": "Counting Star (The Magic Star X RESCENE)",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "mBAEnI5kjdI",
+        "durationSeconds": 195,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "bambambam",
+    "artist": "RESCENE",
+    "title": "밤밤밤",
+    "album": "남주의 첫날밤을 가져버렸다 OST Part. 1",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "AfiBC_VR2K4",
+        "durationSeconds": 207,
+        "channel": "MUSIC&NEW 뮤직앤뉴",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "UcIt0TBe8pg",
+        "durationSeconds": 201,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "love-frequency",
+    "artist": "RESCENE",
+    "title": "Love Frequency (고백주파수)",
+    "album": "Love Frequency (Original Soundtrack from Just For Meeting You)",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "39gg4Su8MI8",
+        "durationSeconds": 163,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "busy-boy",
+    "artist": "RESCENE",
+    "title": "Busy Boy",
+    "album": "[RESCENE X ???]",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "c70TkZH7fr0",
+        "durationSeconds": 150,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "higher",
+    "artist": "RESCENE",
+    "title": "Higher",
+    "album": "Music from THE SPECIALS",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "HlR_f2gHxoo",
+        "durationSeconds": 180,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "runaway",
+    "artist": "RESCENE",
+    "title": "Runaway",
+    "album": "Runaway",
+    "defaultSource": "mv",
+    "sources": {
+      "mv": {
+        "videoId": "rsZwrTNklos",
+        "durationSeconds": 196,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
+      "audio": {
+        "videoId": "op05giODUE0",
+        "durationSeconds": 182,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "pretty-girl",
+    "artist": "RESCENE",
+    "title": "Pretty Girl",
+    "album": "Pretty Girl - Special Single",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "YVjcmz9sBIs",
+        "durationSeconds": 210,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  },
+  {
+    "id": "magic",
+    "artist": "RESCENE",
+    "title": "Magic (From \"Hexed\"/Korean Single Version)",
+    "album": "Magic (From \"Hexed\"/Korean Single Version)",
+    "defaultSource": "audio",
+    "sources": {
+      "audio": {
+        "videoId": "LE1Ps3U5oX8",
+        "durationSeconds": 227,
+        "channel": "RESCENE - Topic",
+        "previewStart": null
+      }
+    }
+  }
+]

@@ -103,6 +103,21 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(track["videoId"], "5eiytN0_YR8")
         self.assertEqual(len(track["cues"]), 37)
 
+    def test_tournament_is_isolated_and_versioned(self):
+        source = prepare.ROOT / "song-tournament"
+        site = self.root / "public"
+        (site / "rescene").mkdir(parents=True)
+        (site / "rescene/index.html").write_text("practice")
+        prepare.publish_tournament(source, site)
+        game = site / "song-tournament"
+        self.assertEqual((site / "rescene/index.html").read_text(), "practice")
+        self.assertEqual((game / "rescene/index.html").read_bytes(), (source / "rescene/index.html").read_bytes())
+        self.assertFalse((game / ".git").exists())
+        self.assertFalse((game / "rescene/metadata.json").exists())
+        before = prepare.fingerprint(site)
+        (game / "shared/app.js").write_text("updated")
+        self.assertNotEqual(before, prepare.fingerprint(site))
+
     def test_release_metadata_not_part_of_digest(self):
         before = prepare.fingerprint(self.root)
         (self.root / "release.json").write_text("{}")

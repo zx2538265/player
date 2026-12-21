@@ -136,6 +136,7 @@ class CompareTests(unittest.TestCase):
             prepare.version_remine_assets(site)
             html = (practice / "index.html").read_text(encoding="utf-8")
             version = re.search(r'practice\.js(\?v=[a-f0-9]{16})"', html)[1]
+            self.assertEqual(json.loads((practice / "version.json").read_bytes())["version"], version[3:])
             self.assertIn('href="https://allenka.com/rescene/"', html)
             self.assertIn('href="../song-tournament/rescene/"', html)
             for path, assets in {

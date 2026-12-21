@@ -3,6 +3,37 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+test('stale entry updates once before interaction and never interrupts playback', async () => {
+  const script = fs.readFileSync('rescene/remine.js','utf8');
+  async function check(version, type='navigate', active=false, elapsed=500) {
+    let reloads=0, requests=0;
+    const control = {dataset:{},setAttribute(){},querySelector(){return {};}};
+    const document = {
+      currentScript:{src:'https://allenka.com/rescene/remine.js?v=1111111111111111'},
+      body:{append(){}}, querySelector:()=>control, createElement:()=>control
+    };
+    const context = {
+      document, URL, navigator:{userActivation:{hasBeenActive:active}},
+      location:{reload(){reloads++;}},
+      performance:{getEntriesByType:()=>[{type}],now:()=>elapsed},
+      fetch:async (url,options)=>{
+        if (url.pathname==='/rescene/version.json' && options.cache==='no-store') requests++;
+        return {ok:true,json:async()=>({version})};
+      }
+    };
+    vm.runInNewContext(script,context);
+    await new Promise(resolve=>setImmediate(resolve));
+    return [requests,reloads];
+  }
+  const next='2222222222222222';
+  assert.deepEqual(await check(next),[1,1]);
+  assert.deepEqual(await check('1111111111111111'),[1,0]);
+  assert.deepEqual(await check(next,'reload'),[0,0]);
+  assert.deepEqual(await check(next,'navigate',true),[1,0]);
+  assert.deepEqual(await check(next,'navigate',false,6000),[1,0]);
+  assert.deepEqual(await check('invalid'),[1,0]);
+});
+
 for (const site of ['rescene', 'song-tournament/rescene']) {
   test(site + ' shares the public entry URL and supports manual copy', async () => {
     const html = fs.readFileSync(site + '/index.html', 'utf8');

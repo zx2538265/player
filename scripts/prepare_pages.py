@@ -241,6 +241,8 @@ def version_remine_assets(site):
     # change must also invalidate its loader, but unrelated releases must not.
     inputs = {root.name: fingerprint(root) for root in roots}
     version = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:16]
+    if (site / "rescene/remine.js").is_file():
+        (site / "rescene/version.json").write_bytes(json.dumps({"version": version}).encode())
     # Only local asset references, never navigation, canonical or YouTube URLs.
     patterns = {
         ".html": r'(?:src=|href=|\bfrom\s+)',

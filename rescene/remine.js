@@ -1,3 +1,24 @@
+// A cached entry page can still point at a complete older set of assets.
+// Check once on arrival, never during an active session or after a reload.
+(async () => {
+  const src = document.currentScript?.src;
+  if (!src) return;
+  const current = new URL(src).searchParams.get("v");
+  if (!current || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+  try {
+    const manifest = new URL("version.json", src);
+    manifest.searchParams.set("check", Date.now());
+    const response = await fetch(manifest, {cache:"no-store"});
+    if (!response.ok) return;
+    const {version} = await response.json();
+    if (!/^[a-f0-9]{16}$/.test(version) || version === current) return;
+    if (performance.now() < 5000 && !navigator.userActivation?.hasBeenActive &&
+        !document.hidden && document.activeElement?.tagName !== "IFRAME") {
+      location.reload();
+    }
+  } catch { /* Keep the current page usable even if the version check fails. */ }
+})();
+
 // Share the public entry point, without a local preview URL or personal state.
 (() => {
   const trigger = document.querySelector("#invite");

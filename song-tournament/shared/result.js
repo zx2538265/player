@@ -45,7 +45,6 @@ export function paint(canvas, tree, tracks, images, config, wide) {
   } else {
   text(tracks.get(tree.champion).title,width/2,166,94,ivory,width*.86,800);
   text("我的本命曲    ✦    " + images.size + " 首參賽    ·    " + (images.size-1) + " 場對決",width/2,258,32,ivory,width*.86,500);
-  text("金色  冠軍路線      /      亮色  我的選擇      /      灰色  止步",width/2,height-57,30,ivory,width*.9,500);
   }
 
   function color(n) {

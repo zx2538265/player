@@ -1,7 +1,10 @@
 const root = new URL("../", import.meta.url);
+const version = new URL(import.meta.url).searchParams.get("v");
 
 async function json(path) {
-  const response = await fetch(new URL(path, root));
+  const url = new URL(path, root);
+  if (version) url.searchParams.set("v", version);
+  const response = await fetch(url);
   if (!response.ok) throw new Error("無法載入 " + path);
   return response.json();
 }

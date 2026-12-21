@@ -415,7 +415,7 @@ $('browseSongs').onclick = event => {
 };
 window.addEventListener('hashchange',fromHash);
 window.onYouTubeIframeAPIReady = () => {if(songs.length) mountPlayer(songs[selected],generation);};
-fetch('songs.json?v=20261115-name-phonetics').then(response => {if(!response.ok) throw new Error('catalog'); return response.json();}).then(data => {
+fetch('songs.json').then(response => {if(!response.ok) throw new Error('catalog'); return response.json();}).then(data => {
   const firstSlugs = ['with', 'inside-out'];
   songs = [...firstSlugs.flatMap(slug => data.filter(song => song.slug === slug)),
     ...data.filter(song => !firstSlugs.includes(song.slug))];

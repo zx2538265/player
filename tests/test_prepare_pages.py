@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import re
 from pathlib import Path
 import shutil
 import unittest
@@ -96,8 +97,11 @@ class CompareTests(unittest.TestCase):
         for name in ("index.html", "practice.css", "ux.css", "practice.js", "chant.js", "subtitles.js", "songs.json", "share-cover.png", "share-cover-wide.png"):
             self.assertEqual((site / "babymonster" / name).read_bytes(), (source / "babymonster" / name).read_bytes())
         self.assertFalse((site / "babymonster/README.md").exists())
-        for name in ("index.html", "practice.css", "pulse.css", "remine.css", "remine.js", "practice.js", "chant.js", "subtitles.js", "songs.json", "banner.png", "pulse-banner.webp"):
+        for name in ("practice.css", "pulse.css", "remine.css", "remine.js", "chant.js", "subtitles.js", "songs.json", "banner.png", "pulse-banner.webp"):
             self.assertEqual((site / "rescene" / name).read_bytes(), (source / "rescene" / name).read_bytes())
+        html = (site / "rescene/index.html").read_text(encoding="utf-8")
+        version = re.search(r'practice\.js\?v=([a-f0-9]{16})"', html)[1]
+        self.assertIn("songs.json?v=" + version, (site / "rescene/practice.js").read_text(encoding="utf-8"))
         self.assertFalse((site / "rescene/README.md").exists())
         track = json.loads((site / "bigbang/songs.json").read_text(encoding="utf-8"))[0]["chant"]
         self.assertEqual(track["videoId"], "5eiytN0_YR8")
@@ -117,6 +121,43 @@ class CompareTests(unittest.TestCase):
         before = prepare.fingerprint(site)
         (game / "shared/app.js").write_text("updated")
         self.assertNotEqual(before, prepare.fingerprint(site))
+
+    def test_remine_versions_follow_assets_without_changing_entry_links(self):
+        def build(name, change=None):
+            site = self.root / name
+            practice = site / "rescene"
+            practice.mkdir(parents=True)
+            for file in ("index.html", "remine.js", "practice.js", "songs.json"):
+                shutil.copy2(prepare.ROOT / "rescene" / file, practice / file)
+            prepare.publish_tournament(prepare.ROOT / "song-tournament", site)
+            if change:
+                with (site / change).open("ab") as output:
+                    output.write(b"\n")
+            prepare.version_remine_assets(site)
+            html = (practice / "index.html").read_text(encoding="utf-8")
+            version = re.search(r'practice\.js(\?v=[a-f0-9]{16})"', html)[1]
+            self.assertIn('href="https://allenka.com/rescene/"', html)
+            self.assertIn('href="../song-tournament/rescene/"', html)
+            for path, assets in {
+                "rescene/index.html": ["remine.js", "pulse-banner.webp", "chant.js", "pulse.css"],
+                "rescene/practice.js": ["songs.json"],
+                "song-tournament/index.html": ["shared/catalog.js", "shared/style.css"],
+                "song-tournament/rescene/index.html": ["shared/app.js", "theme.css", "rescene/remine.js"],
+                "song-tournament/rescene/theme.css": ["pulse-banner.webp"],
+                "song-tournament/shared/app.js": ["catalog.js", "result.js", "sources.js"],
+                "song-tournament/shared/result.js": ["bracket.js"],
+                "song-tournament/shared/bracket.js": ["tournament.js"],
+            }.items():
+                text = (site / path).read_text(encoding="utf-8")
+                for asset in assets:
+                    self.assertIn(asset + version, text, path)
+            return version
+
+        initial = build("initial")
+        self.assertEqual(initial, build("unchanged"))
+        self.assertNotEqual(initial, build("practice", "rescene/songs.json"))
+        self.assertNotEqual(initial, build("catalog", "song-tournament/rescene/songs.json"))
+        self.assertNotEqual(initial, build("module", "song-tournament/shared/bracket.js"))
 
     def test_release_metadata_not_part_of_digest(self):
         before = prepare.fingerprint(self.root)

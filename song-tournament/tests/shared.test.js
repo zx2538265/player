@@ -5,6 +5,17 @@ import { artists, catalog } from "../shared/catalog.js";
 import { draw, matchup, progress } from "../shared/tournament.js";
 
 const read = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url)));
+test("published catalog requests inherit the module version", async t => {
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async url => {
+    requests.push(url);
+    return {ok:true, json:() => read(url.pathname.split("/song-tournament/").at(-1))};
+  });
+  const published = await import("../shared/catalog.js?v=123abc");
+  await published.catalog("rescene");
+  assert.deepEqual(requests.map(url=>url.pathname.split("/").at(-1)), ["artists.json","config.json","songs.json"]);
+  assert.ok(requests.every(url=>url.search === "?v=123abc"));
+});
 test("every registered catalog supports its configured draws", async () => {
   for (const id of await artists(read)) {
     const { songs, config } = await catalog(id, read);

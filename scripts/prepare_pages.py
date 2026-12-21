@@ -232,6 +232,33 @@ def publish_tournament(source, site):
         shutil.copy2(source / name, target / name)
 
 
+def version_remine_assets(site):
+    """Give both public entry points and their dependencies one stable cache key."""
+    roots = [site / name for name in ("rescene", "song-tournament") if (site / name).is_dir()]
+    if not roots:
+        return
+    # Hash the published files before rewriting. A data-only or nested module
+    # change must also invalidate its loader, but unrelated releases must not.
+    inputs = {root.name: fingerprint(root) for root in roots}
+    version = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:16]
+    # Only local asset references, never navigation, canonical or YouTube URLs.
+    patterns = {
+        ".html": r'(?:src=|href=|\bfrom\s+)',
+        ".css": r'url\(\s*',
+        ".js": r'(?:\bfrom\s+|\bfetch\(\s*)',
+    }
+    asset = r"""(?P<quote>["'])(?P<path>[.\w/-]+\.(?:js|css|json|webp|png))(?:\?v=[\w.-]+)?(?P=quote)"""
+    for suffix, prefix in patterns.items():
+        reference = re.compile(f"(?P<prefix>{prefix})" + asset)
+        for root in roots:
+            for file in root.rglob("*" + suffix):
+                source = file.read_text(encoding="utf-8")
+                updated = reference.sub(
+                    rf"\g<prefix>\g<quote>\g<path>?v={version}\g<quote>", source)
+                if updated != source:
+                    file.write_bytes(updated.encode("utf-8"))
+
+
 def prepare(root, catalog, site):
     if site.exists():
         raise ValueError("Output must be a new directory")
@@ -281,6 +308,7 @@ def prepare(root, catalog, site):
     (site / "data/library.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     if (root / "song-tournament").is_dir():
         publish_tournament(root / "song-tournament", site)
+    version_remine_assets(site)
     digest = fingerprint(site)
     (site / "release.json").write_text(json.dumps({"version": 1, "digest": digest}) + "\n", encoding="utf-8")
     return digest

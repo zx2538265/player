@@ -16,6 +16,14 @@ button,a {
 }
 button:hover,a:hover { border-color: currentColor }
 .primary { background: var(--accent,#333); color: white }
+.size-hint { text-wrap:balance }
+.size-choices { display:flex; justify-content:center; flex-wrap:wrap; gap:clamp(6px,2vw,14px) }
+.size-choices button {
+  flex:1 0 5.5rem; max-width:9rem; margin:0; padding:10px 3px;
+  font-size:clamp(15px,4vw,18px); font-variant-numeric:tabular-nums;
+}
+.size-choices span { display:block; font-size:13px; font-weight:500; color:var(--muted,inherit) }
+.size-choices .primary span { color:inherit }
 .song-list { margin:1.6rem auto 0; text-align:left; border-top:1px solid var(--line,#ddd) }
 .song-list h3 { display:flex; align-items:center; justify-content:space-between; margin:1rem 0 .45rem }
 .song-list input { width:100%; padding:11px 14px; margin:4px 0 10px; border:1px solid var(--line,#ccc); border-radius:10px; background:var(--surface,#fff); color:inherit; font:inherit }

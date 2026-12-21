@@ -381,10 +381,14 @@ function start({config, songs}) {
     stage.replaceChildren();
     if (!game) {
       add(stage, "h2", "哪一首是你的本命曲？");
-      add(stage, "p", songs.length + " 首歌，選一個賽制開始對決");
+      add(stage, "p", "選擇參賽歌曲數量，兩兩對決選出你的最愛").className = "size-hint";
+      const choices = add(stage, "div");
+      choices.className = "size-choices";
       for (const n of config.rounds) {
-        const button = add(stage, "button", n === "all" ? "全曲挑戰" : n + " 強",
+        const count = n === "all" ? songs.length : n;
+        const button = add(choices, "button", (n === "all" ? "全部 " : "") + count + " 首",
           () => update(draw(tracks.keys(), n)));
+        add(button, "span", (count - 1) + " 場對決");
         if (n === config.defaultRound) button.className = "primary";
       }
       showCatalog();

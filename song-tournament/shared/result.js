@@ -111,6 +111,29 @@ function paint(canvas, tree, tracks, images, config, wide) {
   }
 }
 
+export async function savePoster(blob, filename, mobile, browser = navigator) {
+  if (mobile && browser.share && browser.canShare && typeof File !== "undefined") {
+    try {
+      const file = new File([blob], filename, {type:"image/png"});
+      const data = {files:[file]};
+      if (browser.canShare(data)) {
+        await browser.share(data);
+        return "shared";
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return "cancelled";
+      // Embedded browsers can deny file sharing even after canShare succeeds.
+    }
+  }
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return "download";
+}
+
 export function showResult(host, game, config, tracks, {play, back, restart}) {
   const tree = bracket(game);
   const winner = tracks.get(tree.champion);
@@ -192,13 +215,31 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
   canvas.setAttribute("aria-label",winner.title+" 依序擊敗 "+tree.opponents.map(name).join("、"));
   const [wide,tall,save] = host.querySelectorAll(".tools button");
   const images = new Map(game.seed.map(id=>[id,null]));
-  let landscape;
+  const feedback = find(".feedback");
+  let landscape, coversReady = false, revision = 0, poster;
+  function preparePoster() {
+    const current = ++revision;
+    const filename = [config.id,tree.champion,landscape ? "wide" : "tall"].join("-")+".png";
+    poster = null;
+    save.disabled = true;
+    save.textContent = "產生圖片中…";
+    // Prepare before the tap so the share sheet opens within the user gesture.
+    canvas.toBlob(blob => {
+      if (!host.isConnected || current !== revision) return;
+      if (blob) poster = {blob,filename};
+      save.disabled = false;
+      save.textContent = blob ? "儲存圖片" : "重新產生圖片";
+      feedback.textContent = !blob ? "圖片產生失敗，請再試一次" :
+        [...images.values()].includes(null) ? "部分封面未載入，已用音符代替" : "";
+    }, "image/png");
+  }
   function draw(horizontal) {
     landscape = horizontal;
     wide.setAttribute("aria-pressed",String(horizontal));
     tall.setAttribute("aria-pressed",String(!horizontal));
     paint(canvas,tree,tracks,images,config,horizontal);
     find("output").textContent = "PNG · "+canvas.width+" × "+canvas.height;
+    if (coversReady) preparePoster();
   }
   tall.onclick = () => draw(false);
   wide.onclick = () => draw(true);
@@ -208,6 +249,7 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
     images.set(id,await cover(tracks.get(id),id === tree.champion));
   })).then(() => {
     if (!host.isConnected) return;
+    coversReady = true;
     draw(landscape);
     for (const item of host.querySelectorAll("[data-opponent]")) {
       const img = images.get(item.dataset.opponent);
@@ -216,23 +258,22 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
         item.firstChild.after(img);
       }
     }
-    save.textContent = "↓ 儲存圖片";
-    save.disabled = false;
-    if ([...images.values()].includes(null)) find(".feedback").textContent = "部分封面未載入，已用音符代替";
   });
-  save.onclick = () => {
-    const filename = [config.id,tree.champion,landscape ? "wide" : "tall"].join("-")+".png";
-    canvas.toBlob(blob => {
-      if (!blob) {
-        find(".feedback").textContent = "圖片產生失敗，請再試一次";
-        return;
+  save.onclick = async () => {
+    if (!poster) return preparePoster();
+    const current = poster;
+    const mobile = matchMedia("(max-width: 720px), (pointer: coarse) and (hover: none)").matches;
+    save.disabled = true;
+    try {
+      const result = await savePoster(current.blob, current.filename, mobile);
+      if (poster === current && mobile && result === "download") {
+        feedback.textContent = "無法開啟分享選單，已改用 PNG 下載。";
       }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    });
+    } catch {
+      if (poster === current) feedback.textContent = "無法儲存圖片，請再試一次。";
+    } finally {
+      if (poster === current) save.disabled = false;
+    }
   };
   find("h2").focus({preventScroll:true});
   window.scrollTo(0,0);

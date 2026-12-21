@@ -5,7 +5,7 @@ export function playbackSources(song, { audioOnly = false } = {}) {
 }
 
 // YouTube iframe states, also available before the asynchronous API loads.
-const ENDED = 0, PLAYING = 1, PAUSED = 2;
+const ENDED = 0, PLAYING = 1, PAUSED = 2, BUFFERING = 3;
 
 // Independent playheads for the current matchup across mobile and desktop.
 export function auditionPositions(storage, key, match) {
@@ -33,14 +33,16 @@ export function auditionPositions(storage, key, match) {
       try { storage?.removeItem(key); } catch { /* Storage unavailable. */ }
     },
     get: id => seconds.get(id) ?? 0,
-    save(player, id) {
+    save(player, id, {buffering = false} = {}) {
       // During a quick switch the iframe may still report the previous video.
       const loaded = player.getVideoData?.()?.video_id;
       if (loaded && loaded !== id) return;
       const state = player.getPlayerState();
       if (state === ENDED) { seconds.delete(id); persist(); return; }
-      if (state !== PLAYING && state !== PAUSED) return;
+      const interrupted = buffering && state === BUFFERING;
+      if (state !== PLAYING && state !== PAUSED && !interrupted) return;
       const time = player.getCurrentTime();
+      if (interrupted && !time) return;
       if (Number.isFinite(time) && time >= 0) { seconds.set(id, time); persist(); }
     }
   };

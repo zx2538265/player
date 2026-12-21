@@ -138,7 +138,11 @@ body:has(:is(.finish,.picks) dialog[open]) { overflow:hidden }
   .poster footer { gap:6px; font-size:11px }
   .chart span { font-size:10px; right:5px; top:5px; padding:4px 6px }
 }
-.duel-player { margin-bottom:14px }
+.duel-player { display:grid; grid-template-columns:minmax(0,1fr); margin-bottom:14px }
+.duel-player .video-box { grid-area:1 / 1 }
+.duel-player .video-box[aria-hidden="true"] { visibility:hidden; pointer-events:none }
+.duel-player .playback-hint { margin-top:8px; font-size:13px; color:var(--accent) }
+.duel-player a { justify-self:center }
 .duel-player a[hidden] { display:none }
 .duel-player a { font-size:13px; padding:8px 12px }
 .pair .audition {

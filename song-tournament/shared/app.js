@@ -154,128 +154,139 @@ function start({config, songs}) {
   function mobilePlayer(pair) {
     const panel = add(stage, "div");
     panel.className = "duel-player";
-    const buttons = new Map();
-    const videoId = id => playbackSources(tracks.get(id))[0].videoId;
-    let active = pair.find(id => videoId(id) === positions.active) ?? pair[0];
-    let player;
-    let phase = "idle";
-    let pendingTimer;
-    function waiting() {
-      clearTimeout(pendingTimer);
-      phase = "loading";
-      fallback.hidden = true;
-      pendingTimer = setTimeout(() => {
-        if (panel.isConnected && phase === "loading") retry();
-      }, 8000);
-      redraw();
-    }
-    function retry() {
-      clearTimeout(pendingTimer);
-      phase = "retry";
-      fallback.hidden = false;
-      redraw();
-    }
-    function matchesSelection() {
-      const loaded = player?.getVideoData?.()?.video_id;
-      return !loaded || loaded === videoId(active);
-    }
-    const frame = play(panel, tracks.get(active), () => {
-      if (!player) {
-        for (const button of buttons.values()) button.disabled = false;
-      }
-      retry();
-    }, {
-      ready(target) {
-        player = target;
-        playheads.set(target, () => (phase === "playing" || phase === "idle") ? videoId(active) : null);
-        for (const button of buttons.values()) button.disabled = false;
-        redraw();
-      },
-      blocked() {
-        if (phase === "loading") retry();
-      },
-      state(value) {
-        if (!player || !matchesSelection()) return false;
-        if (value === YT.PlayerState.PLAYING) {
-          clearTimeout(pendingTimer);
-          phase = "playing";
-          positions.select(videoId(active));
-          fallback.hidden = true;
-        } else if (value === YT.PlayerState.BUFFERING) {
-          if (phase === "playing") positions.save(player, videoId(active), {buffering:true});
-          if (phase === "playing" || phase === "idle") waiting();
-          return;
-        } else if (value === YT.PlayerState.PAUSED || value === YT.PlayerState.ENDED) {
-          // loadVideoById can report a pause at zero before the requested seek.
-          if (phase === "loading" || phase === "retry") return false;
-          phase = "idle";
-          positions.save(player, videoId(active));
-        }
-        redraw();
-      }
-    });
-    const fallback = add(panel, "a", "無法播放？在 YouTube 開啟 ↗");
+    const slots = pair.map(id => ({
+      id, videoId:playbackSources(tracks.get(id))[0].videoId, phase:"idle"
+    }));
+    let active = slots.find(slot => slot.videoId === positions.active) ?? slots[0];
+    const hint = add(panel, "div");
+    hint.className = "playback-hint";
+    hint.setAttribute("role", "status");
+    const fallback = add(panel, "a", "在 YouTube 開啟 ↗");
     fallback.target = "_blank";
     fallback.rel = "noopener";
-    fallback.hidden = true;
-    const timer = setTimeout(() => {
-      if (!player && panel.isConnected) {
-        fallback.hidden = false;
-        for (const button of buttons.values()) button.disabled = false;
-      }
-    }, 8000);
 
+    // Keep both iframe documents mounted. Only the visible player may play.
     function redraw() {
-      if (player) clearTimeout(timer);
-      const song = tracks.get(active);
-      const [source] = playbackSources(song);
-      frame.title = videoTitle(song, source);
-      fallback.href = "https://www.youtube.com/watch?v=" + source.videoId;
-      for (const [id,button] of buttons) {
-        const selected = id === active;
-        const playing = selected && phase === "playing";
-        const loading = selected && phase === "loading";
-        const failed = selected && phase === "retry";
-        const time = Math.floor(positions.get(videoId(id)));
+      const failed = active.phase === "retry";
+      hint.hidden = fallback.hidden = !failed;
+      hint.textContent = failed ? "播放未開始，請點影片中的播放鍵或按重試。" : "";
+      fallback.href = "https://www.youtube.com/watch?v=" + active.videoId;
+      for (const slot of slots) {
+        const selected = slot === active;
+        slot.box.inert = !selected;
+        slot.box.setAttribute("aria-hidden", String(!selected));
+        const button = slot.button;
+        if (!button) continue;
+        const time = Math.floor(positions.get(slot.videoId));
         const clock = Math.floor(time / 60) + ":" + String(time % 60).padStart(2, "0");
+        const loading = selected && slot.phase === "loading";
+        const playing = selected && slot.phase === "playing";
         let label = time ? "續播 " + clock : "試聽";
         if (playing) label = "暫停";
         if (loading) label = "載入中…";
-        if (failed) label = time ? "重試 " + clock : "重試";
-        if (player) button.disabled = loading;
+        if (slot.phase === "retry") label = time ? "重試 " + clock : "重試";
+        button.disabled = loading;
         button.textContent = (loading ? "" : playing ? "Ⅱ " : "▶ ") + label;
-        button.setAttribute("aria-label", label + " " + tracks.get(id).title);
+        button.setAttribute("aria-label", label + " " + tracks.get(slot.id).title);
         button.closest("article").classList.toggle("listening", selected);
       }
     }
 
-    return (card, id) => {
-      const button = add(card, "button", "▶ 試聽", () => {
-        const [source] = playbackSources(tracks.get(id));
-        if (!player) {
-          active = id;
+    function stopWatching(slot) {
+      clearInterval(slot.timer);
+      slot.timer = null;
+    }
+    function retry(slot) {
+      stopWatching(slot);
+      slot.phase = "retry";
+      redraw();
+    }
+    // PLAYING can alternate with BUFFERING while the clock stays frozen.
+    // Only real progress, not another state event, resets the stall counter.
+    function watch(slot) {
+      if (slot.timer != null) return;
+      let last = slot.player?.getCurrentTime() ?? 0;
+      let stalled = 0;
+      slot.timer = setInterval(() => {
+        if (!panel.isConnected || active !== slot) return stopWatching(slot);
+        const time = slot.player?.getCurrentTime() ?? 0;
+        if (time > last + 0.05) stalled = 0;
+        else stalled++;
+        last = time;
+        if (stalled >= 8) retry(slot);
+      }, 1000);
+    }
+
+    for (const slot of slots) {
+      const frame = play(panel, tracks.get(slot.id), () => {
+        if (slot === active) retry(slot);
+      }, {
+        ready(player) {
+          slot.player = player;
+          playheads.set(player, () => slot === active && slot.phase === "playing" ? slot.videoId : null);
+          if (slot === active && slot.phase === "loading") player.playVideo();
           redraw();
-          frame.src = "https://www.youtube.com/embed/" + source.videoId +
-            "?playsinline=1&autoplay=1&start=" + Math.floor(positions.get(source.videoId));
-          return;
-        }
-        if (active === id && phase === "loading") return;
-        if (active !== id || phase === "retry" || !matchesSelection()) {
-          if (phase === "playing" || phase === "idle") positions.save(player, videoId(active));
-          active = id;
-          positions.select(source.videoId);
-          waiting();
-          player.loadVideoById(source.videoId, positions.get(source.videoId));
-        } else if (phase === "playing" && player.getPlayerState() === YT.PlayerState.PLAYING) {
-          player.pauseVideo();
-        } else {
-          waiting();
-          player.playVideo();
+        },
+        blocked() {
+          if (slot === active && slot.phase === "loading") retry(slot);
+        },
+        state(value) {
+          const player = slot.player;
+          if (!player) return false;
+          const {PLAYING, BUFFERING, PAUSED, ENDED} = YT.PlayerState;
+          if (slot !== active) {
+            if (value === PLAYING || value === BUFFERING) player.pauseVideo();
+            return false;
+          }
+          if (value === PLAYING) {
+            slot.phase = "playing";
+            positions.select(slot.videoId);
+            watch(slot);
+          } else if (value === BUFFERING) {
+            if (slot.phase === "retry") return false;
+            if (slot.phase === "playing") positions.save(player, slot.videoId, {buffering:true});
+            slot.phase = "loading";
+            watch(slot);
+          } else if (value === PAUSED || value === ENDED) {
+            if (slot.phase === "retry" || (slot.phase === "loading" && value === PAUSED)) return false;
+            stopWatching(slot);
+            slot.phase = "idle";
+            positions.save(player, slot.videoId);
+          }
+          redraw();
         }
       });
-      button.className = "audition";
-      button.disabled = true;
-      buttons.set(id,button);
+      slot.box = frame.parentElement;
+    }
+
+    function toggle(slot) {
+      if (slot !== active) {
+        const previous = active;
+        stopWatching(previous);
+        if (previous.phase === "playing") positions.save(previous.player, previous.videoId);
+        if (previous.phase !== "retry") previous.phase = "idle";
+        previous.player?.pauseVideo();
+        active = slot;
+        positions.select(slot.videoId);
+      } else if (slot.phase === "loading") {
+        return;
+      } else if (slot.phase === "playing" && slot.player.getPlayerState() === YT.PlayerState.PLAYING) {
+        slot.player.pauseVideo();
+        return;
+      }
+      const reload = slot.phase === "retry";
+      slot.phase = "loading";
+      redraw();
+      watch(slot);
+      if (!slot.player) return; // onReady will handle the pending request.
+      if (reload) slot.player.loadVideoById(slot.videoId, positions.get(slot.videoId));
+      else slot.player.playVideo();
+    }
+
+    return (card, id) => {
+      const slot = slots.find(item => item.id === id);
+      slot.button = add(card, "button", "▶ 試聽", () => toggle(slot));
+      slot.button.className = "audition";
       redraw();
     };
   }

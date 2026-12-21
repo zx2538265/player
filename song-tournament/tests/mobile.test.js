@@ -6,7 +6,7 @@ async function duel(t) {
   const elements = [];
   function element() {
     const el = {
-      isConnected:true, classList:{toggle(){},add(){}}, append(){}, replaceChildren(){},
+      isConnected:true, classList:{toggle(){},add(){}}, append(...children){for(const child of children) child.parentElement=this;}, replaceChildren(){},
       add(){}, setAttribute(){}, contains:()=>false, querySelector:element,
       closest:selector=>selector==="article" ? el : null
     };
@@ -16,18 +16,26 @@ async function duel(t) {
   const calls = [];
   const songs = ["a","b"].map(id=>({id,title:id,sources:{audio:{videoId:id.repeat(11)}}}));
   const data = [["rescene"],{name:"RESCENE",id:"rescene",catalogVersion:1,rounds:[2],defaultRound:2},songs];
-  let events;
-  const player = {
-    id:songs[0].sources.audio.videoId, time:32, state:1,
-    getPlayerState(){return this.state;}, getCurrentTime(){return this.time;},
-    getVideoData(){return {video_id:this.id};},
-    emit(state){this.state=state;events.onStateChange({target:this,data:state});},
-    loadVideoById(id,time){calls.push(["load",id,time]);},
-    playVideo(){calls.push(["play"]);}, pauseVideo(){calls.push(["pause"]);},
-    destroy(){}
-  };
+  const devices = [];
   const YT = {PlayerState:{PLAYING:1,PAUSED:2,BUFFERING:3,ENDED:0},
-    Player:class { constructor(frame,options){ events=options.events;return player; } }};
+    Player:class {
+      constructor(frame,{events}) {
+        this.frame=frame;
+        this.events=events;
+        this.id=frame.src.split("embed/")[1].split("?")[0];
+        this.time=0;
+        this.state=-1;
+        devices.push(this);
+      }
+      getPlayerState(){return this.state;}
+      getCurrentTime(){return this.time;}
+      getVideoData(){return {video_id:this.id};}
+      emit(state){this.state=state;this.events.onStateChange({target:this,data:state});}
+      loadVideoById(id,time){calls.push(["load",id,time]);}
+      playVideo(){calls.push(["play",this.id]);}
+      pauseVideo(){calls.push(["pause",this.id]);}
+      destroy(){}
+    }};
   const globals = {
     YT, Option:class {}, document:{createElement:element,querySelector:element,addEventListener(){}},
     window:{YT,addEventListener(){},localStorage:{getItem:()=>JSON.stringify({seed:["a","b"],picks:[]})}},
@@ -40,77 +48,89 @@ async function duel(t) {
     Object.defineProperty(globalThis,key,{configurable:true,value});
     t.after(()=>original ? Object.defineProperty(globalThis,key,original) : delete globalThis[key]);
   }
-  t.mock.timers.enable({apis:["setTimeout"]});
+  t.mock.timers.enable({apis:["setTimeout","setInterval"]});
   await import("../shared/app.js?test="+encodeURIComponent(t.name));
   await new Promise(resolve=>setImmediate(resolve));
-  events.onReady({target:player});
-  player.emit(1);
+  assert.equal(devices.length,2);
+  const [left,right]=devices;
+  for (const player of devices) player.events.onReady({target:player});
+  left.time=32;
+  left.emit(1);
+  calls.length=0;
   const [a,b] = elements.filter(el=>el.className==="audition");
-  return {a,b,player,events,calls};
+  return {a,b,left,right,calls};
 }
 
-test("tapping resume while the switch buffers never pauses playback",async t=>{
-  const {a,b,player,calls}=await duel(t);
+test("switching keeps both frames mounted and pauses before revealing the next",async t=>{
+  const {a,b,left,right,calls}=await duel(t);
+  const frames=[left.frame.src,right.frame.src];
   b.onclick();
-  player.id="bbbbbbbbbbb"; player.time=12; player.emit(1);
+  assert.deepEqual(calls,[["pause",left.id],["play",right.id]]);
+  assert.equal(left.frame.parentElement.inert,true);
+  assert.equal(right.frame.parentElement.inert,false);
+  right.time=12;right.emit(1);
   a.onclick();
-  player.id="aaaaaaaaaaa"; player.time=0; player.emit(3);
-  a.onclick();
-  assert.deepEqual(calls,[["load","bbbbbbbbbbb",0],["load","aaaaaaaaaaa",32]]);
+  assert.deepEqual(calls.slice(-2),[["pause",right.id],["play",left.id]]);
+  assert.deepEqual([left.frame.src,right.frame.src],frames);
+  assert.equal(left.frame.parentElement.inert,false);
+  assert.equal(right.frame.parentElement.inert,true);
+  assert.match(b.textContent,/0:12/);
 });
 
-test("buffering midway keeps the latest time and still allows switching",async t=>{
-  const {a,b,player,calls}=await duel(t);
-  player.time=74; player.emit(3);
+test("late playback from the hidden frame cannot interrupt the active song",async t=>{
+  const {a,b,left,right,calls}=await duel(t);
+  b.onclick();
+  right.emit(1);
+  calls.length=0;
+  left.emit(1);
+  left.events.onError();
+  assert.deepEqual(calls,[["pause",left.id]]);
+  assert.match(b.textContent,/暫停/);
+  assert.match(a.textContent,/續播 0:32/);
+});
+
+test("tapping while buffering never pauses and the other button stays enabled",async t=>{
+  const {a,b,left,right,calls}=await duel(t);
+  left.time=74; left.emit(3);
   assert.equal(a.disabled,true);
   assert.equal(b.disabled,false);
-  b.onclick();
-  player.id="bbbbbbbbbbb"; player.time=4; player.emit(1);
   a.onclick();
-  assert.deepEqual(calls.at(-1),["load","aaaaaaaaaaa",74]);
+  assert.deepEqual(calls,[]);
+  b.onclick();
+  right.emit(1);
+  assert.match(a.textContent,/1:14/);
 });
 
-test("a stalled switch can be retried at the saved time",async t=>{
-  const {a,b,player,calls}=await duel(t);
-  b.onclick();
-  player.id="bbbbbbbbbbb"; player.time=12; player.emit(1);
-  a.onclick();
-  player.id="aaaaaaaaaaa"; player.time=0; player.emit(3);
-  t.mock.timers.tick(10000);
-  assert.match(a.textContent,/重試/);
-  a.onclick();
-  assert.deepEqual(calls.at(-1),["load","aaaaaaaaaaa",32]);
-  assert.equal(calls.length,3);
-});
-
-test("late events from the previous video cannot change the new button",async t=>{
-  const {a,b,player,calls}=await duel(t);
-  b.onclick();
-  player.emit(1);
-  assert.match(b.textContent,/載入/);
-  a.onclick();
-  assert.deepEqual(calls.at(-1),["load","aaaaaaaaaaa",32]);
-  player.emit(1);
-  assert.match(a.textContent,/暫停/);
-  a.onclick();
-  assert.deepEqual(calls.at(-1),["pause"]);
-});
+for (const scenario of ["buffering","frozen","alternating"]) {
+  test("stalled resume allows retry at saved time: "+scenario,async t=>{
+    const {a,b,left,right,calls}=await duel(t);
+    b.onclick(); right.emit(1);
+    a.onclick();
+    left.emit(scenario==="frozen"?1:3);
+    for(let i=0;i<10;i++){
+      if(scenario==="alternating" && i<7) left.emit(i%2 ? 1 : 3);
+      t.mock.timers.tick(1000);
+    }
+    assert.match(a.textContent,/重試.*0:32/);
+    a.onclick();
+    assert.deepEqual(calls.at(-1),["load",left.id,32]);
+  });
+}
 
 test("blocked playback and a transient zero pause preserve the resume point",async t=>{
-  const {a,b,player,events,calls}=await duel(t);
-  b.onclick();
-  player.id="bbbbbbbbbbb"; player.time=12; player.emit(1);
+  const {a,b,left,right,calls}=await duel(t);
+  b.onclick();right.emit(1);
   a.onclick();
-  player.id="aaaaaaaaaaa"; player.time=0; player.emit(2);
-  events.onAutoplayBlocked?.({target:player});
+  left.time=0;left.emit(2);
+  left.events.onAutoplayBlocked({target:left});
   assert.match(a.textContent,/重試.*0:32/);
   a.onclick();
-  assert.deepEqual(calls.at(-1),["load","aaaaaaaaaaa",32]);
-  player.time=33; player.emit(1);
-  t.mock.timers.tick(10000);
+  assert.deepEqual(calls.at(-1),["load",left.id,32]);
+  left.time=33;left.emit(1);
+  for(let i=0;i<12;i++){left.time++;t.mock.timers.tick(1000);}
   assert.match(a.textContent,/暫停/);
-  player.emit(2);
-  assert.match(a.textContent,/續播 0:33/);
+  left.emit(2);
+  assert.match(a.textContent,/續播 0:45/);
   a.onclick();
-  assert.deepEqual(calls.at(-1),["play"]);
+  assert.deepEqual(calls.at(-1),["play",left.id]);
 });

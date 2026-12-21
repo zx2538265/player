@@ -13,7 +13,7 @@
 
 - shared/catalog.js 載入登錄清單與指定團體的資料，檢查設定與來源。
 - shared/tournament.js 隨機抽籤，首輪輪空至下一輪湊足二的次方。保存籤表與選擇紀錄，依團體 ID 和曲庫版本隔離 localStorage。
-- shared/app.js 和 shared/style.css 提供介面。桌機對決左右各一個 YouTube 播放器，720px 以下共用上方播放器。投票進度保存在 localStorage，同場兩首歌的試聽位置保存在 sessionStorage，換場後清空。預覽兩站時請以 player 網站根目錄提供服務，RESCENE 導覽與分享會載入 /rescene/remine.css 和 /rescene/remine.js。
+- shared/app.js 和 shared/style.css 提供介面。桌機對決左右各一個 YouTube 播放器，720px 以下兩個播放器共用上方區域，切歌時暫停並隱藏原曲，保留各自的播放位置。投票進度保存在 localStorage，同場兩首歌的試聽位置保存在 sessionStorage，換場後清空。預覽兩站時請以 player 網站根目錄提供服務，RESCENE 導覽與分享會載入 /rescene/remine.css 和 /rescene/remine.js。
 - shared/sources.js 提供 playbackSources，原本的 sources.mjs 仍可匯入。
 
 ## RESCENE 曲庫

@@ -32,6 +32,10 @@ button:hover,a:hover { border-color: currentColor }
 }
 .size-choices span { display:block; font-size:13px; font-weight:500; color:var(--muted,inherit) }
 .size-choices .primary span { color:inherit }
+.game-rules { max-width:34rem; margin:14px auto 0; font-size:14px; text-align:left }
+.game-rules summary { cursor:pointer; padding:11px 16px; text-align:center; font-weight:600; color:var(--accent,#333) }
+.game-rules p { margin:0 18px; padding:12px 0; border-top:1px solid var(--line,#ddd) }
+.game-rules strong { display:block; margin-bottom:3px; color:var(--accent,#333) }
 .song-list { margin:1.6rem auto 0; text-align:left; border-top:1px solid var(--line,#ddd) }
 .song-list h3 { display:flex; align-items:center; justify-content:space-between; margin:1rem 0 .45rem }
 .song-list input { width:100%; padding:11px 14px; margin:4px 0 10px; border:1px solid var(--line,#ccc); border-radius:10px; background:var(--surface,#fff); color:inherit; font:inherit }

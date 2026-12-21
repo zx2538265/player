@@ -368,6 +368,32 @@ function start({config, songs}) {
     }
   }
 
+  function showRules() {
+    const rules = add(stage, "details");
+    rules.className = "game-rules";
+    add(rules, "summary", "賽制與輪空說明");
+    function explain(title, description) {
+      const line = add(rules, "p");
+      add(line, "strong", title);
+      add(line, "span", description);
+    }
+    const sizes = config.rounds.map(n => n === "all" ? songs.length : n);
+    const partial = sizes.filter(n => n < songs.length);
+    if (partial.length) {
+      explain("隨機抽歌", "選 " + partial.join(" 首或 ") + " 首時，系統會從全部 " +
+        songs.length + " 首中隨機抽出指定數量，每首歌被抽中的機會相同。");
+    }
+    explain("單淘汰", "每局隨機排出對戰順序。每場選一首晉級，另一首淘汰，直到選出冠軍。");
+    for (const count of sizes) {
+      const next = 2 ** (Math.ceil(Math.log2(count)) - 1);
+      const byes = 2 * next - count;
+      if (!byes) continue;
+      explain(count + " 首參賽時，誰會輪空？", "首輪隨機抽出 " + byes + " 首直接晉級 " + next +
+        " 強，其餘 " + (count - byes) + " 首兩兩對決，決定剩下的 " + (count - next) +
+        " 個名額。輪空不算勝場。");
+    }
+  }
+
   function showCatalog() {
     const section = add(stage, "section");
     section.className = "song-list";
@@ -426,6 +452,7 @@ function start({config, songs}) {
         add(button, "span", (count - 1) + " 場對決");
         if (n === config.defaultRound) button.className = "primary";
       }
+      showRules();
       showCatalog();
       return;
     }

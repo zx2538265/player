@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 // Exercise the real mobile buttons and YouTube callbacks without streaming media.
-async function duel(t) {
+async function duel(t, {mobile=true, ids=["a","b"], picks=[]}={}) {
   const elements = [];
   function element() {
     const el = {
-      isConnected:true, classList:{toggle(){},add(){}}, append(...children){for(const child of children) child.parentElement=this;}, replaceChildren(){},
+      isConnected:true, children:[], classList:{toggle(){},add(){}}, append(...children){for(const child of children) child.parentElement=this;this.children.push(...children);}, replaceChildren(){this.children=[];},
+      showModal(){this.open=true;}, close(){this.open=false;}, remove(){this.isConnected=false;},
       add(){}, setAttribute(){}, contains:()=>false, querySelector:element,
       closest:selector=>selector==="article" ? el : null
     };
@@ -14,7 +15,7 @@ async function duel(t) {
     return el;
   }
   const calls = [];
-  const songs = ["a","b"].map(id=>({id,title:id,sources:{audio:{videoId:id.repeat(11)}}}));
+  const songs = ids.map(id=>({id,title:id,sources:{audio:{videoId:id.repeat(11)}}}));
   const data = [["rescene"],{name:"RESCENE",id:"rescene",catalogVersion:1,rounds:[2],defaultRound:2},songs];
   const devices = [];
   const YT = {PlayerState:{PLAYING:1,PAUSED:2,BUFFERING:3,ENDED:0},
@@ -36,10 +37,13 @@ async function duel(t) {
       pauseVideo(){calls.push(["pause",this.id]);}
       destroy(){}
     }};
+  const key="song-tournament:rescene:v1";
+  const db=new Map([[key,JSON.stringify({seed:ids,picks})]]);
+  const storage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};
   const globals = {
-    YT, Option:class {}, document:{createElement:element,querySelector:element,addEventListener(){}},
-    window:{YT,addEventListener(){},localStorage:{getItem:()=>JSON.stringify({seed:["a","b"],picks:[]})}},
-    matchMedia:()=>({matches:true,addEventListener(){}}),
+    YT, Image:class {}, Option:class {}, document:{createElement:element,querySelector:element,addEventListener(){}},
+    window:{YT,addEventListener(){},localStorage:storage,sessionStorage:storage},
+    matchMedia:()=>({matches:mobile,addEventListener(){}}),
     location:new URL("https://example.org/song-tournament/rescene/"),
     fetch:async()=>({ok:true,json:()=>data.shift()})
   };
@@ -58,8 +62,40 @@ async function duel(t) {
   left.emit(1);
   calls.length=0;
   const [a,b] = elements.filter(el=>el.className==="audition");
-  return {a,b,left,right,calls};
+  const button=text=>elements.findLast(el=>el.textContent===text);
+  return {a,b,left,right,calls,button,db,key};
 }
+
+test("desktop pauses the first song when the second starts buffering",async t=>{
+  const {left,right,calls}=await duel(t,{mobile:false});
+  right.emit(3);
+  assert.deepEqual(calls,[["pause",left.id]]);
+});
+
+test("rapid taps and stale cards cannot advance a second match",async t=>{
+  const {button,db,key}=await duel(t,{ids:["a","b","c","d","e","f","g","h"]});
+  const vote=button("選這首");
+  vote.onclick();
+  button("選這首").onclick();
+  assert.equal(JSON.parse(db.get(key)).picks.length,1);
+  t.mock.timers.tick(500);
+  vote.onclick();
+  assert.equal(JSON.parse(db.get(key)).picks.length,1);
+  button("選這首").onclick();
+  assert.equal(JSON.parse(db.get(key)).picks.length,2);
+});
+
+test("reset can be cancelled or confirmed without a native prompt",async t=>{
+  const {button,db,key}=await duel(t,{ids:["a","b","c","d"],picks:["a"]});
+  button("重選賽制").onclick();
+  button("取消").onclick();
+  assert.ok(db.has(key));
+  button("重選賽制").onclick();
+  button("清除進度").onclick();
+  assert.equal(db.has(key),false);
+  assert.equal(db.has("song-tournament:rescene:audition"),false);
+  assert.ok(button("哪一首是你的本命曲？"));
+});
 
 test("switching keeps both frames mounted and pauses before revealing the next",async t=>{
   const {a,b,left,right,calls}=await duel(t);

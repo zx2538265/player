@@ -16,6 +16,14 @@ button,a {
 }
 button:hover,a:hover { border-color: currentColor }
 .primary { background: var(--accent,#333); color: white }
+.reset-game {
+  width:min(90vw,24rem); padding:24px 16px; border:1px solid var(--line,#ddd);
+  border-radius:18px; background:var(--surface,#fff); color:inherit; text-align:center;
+}
+.reset-game::backdrop { background:#10272e88 }
+.reset-game h3 { margin:0 }
+.reset-game p { margin:12px auto 18px; color:var(--muted,#555); text-wrap:balance }
+.reset-game button { min-height:44px; padding:9px 16px }
 .size-hint { text-wrap:balance }
 .size-choices { display:flex; justify-content:center; flex-wrap:wrap; gap:clamp(6px,2vw,14px) }
 .size-choices button {

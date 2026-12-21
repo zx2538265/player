@@ -55,6 +55,11 @@ function add(parent, tag, text, action) {
 }
 
 const players = new Set();
+function pauseOthers(target) {
+  for (const other of players) {
+    if (other !== target) other.pauseVideo?.();
+  }
+}
 let apiReady;
 function connectPlayer(frame, onError, controls) {
   if (!apiReady) {
@@ -74,11 +79,15 @@ function connectPlayer(frame, onError, controls) {
           if (!frame.isConnected) return;
           fitPlayer(frame, target);
           controls?.ready(target);
+          // A user may have pressed the iframe's play button before API setup.
+          if (target.getPlayerState?.() === YT.PlayerState.PLAYING) {
+            if (controls?.state(YT.PlayerState.PLAYING) !== false) pauseOthers(target);
+          }
         },
         onError: () => { if (frame.isConnected) onError?.(); },
         onAutoplayBlocked: () => { if (frame.isConnected) controls?.blocked?.(); },
         onStateChange({target, data}) {
-          if (!frame.isConnected) return;
+          if (!frame.isConnected || !players.has(target)) return;
           if (controls?.state(data) === false) return;
           const surface = frame.closest(".tap-player");
           if (surface) {
@@ -86,9 +95,9 @@ function connectPlayer(frame, onError, controls) {
             surface.setAttribute("aria-label", (playing ? "暫停 " : "播放 ") + frame.title);
             surface.classList.toggle("playing", playing);
           }
-          if (data !== YT.PlayerState.PLAYING || !players.has(target)) return;
-          for (const other of players) {
-            if (other !== target) other.pauseVideo?.();
+          if (data === YT.PlayerState.PLAYING ||
+              (data === YT.PlayerState.BUFFERING && controls?.desktop)) {
+            pauseOthers(target);
           }
         }
       }
@@ -124,8 +133,25 @@ function start({config, songs}) {
     positions?.clear();
     positions = null;
     game = next;
-    notice.textContent = store.save(game) ? "" : "此瀏覽器無法儲存進度";
+    notice.textContent = store.save(game) ? "" : game ? "此瀏覽器無法儲存進度" : "無法清除瀏覽器中的進度，重新整理後可能會恢復";
     render();
+  }
+
+  function requestReset() {
+    if (!game) return;
+    if (!game.picks.length) return update(null);
+    const dialog = add(stage, "dialog");
+    dialog.className = "reset-game";
+    dialog.setAttribute("aria-labelledby", "reset-title");
+    add(dialog, "h3", "確定要清除進度嗎？").id = "reset-title";
+    add(dialog, "p", "這局的選擇和結果將會清除，並回到賽制選擇頁。");
+    add(dialog, "button", "取消", () => dialog.close()).autofocus = true;
+    add(dialog, "button", "清除進度", () => {
+      dialog.close();
+      update(null);
+    }).className = "primary";
+    dialog.onclose = () => dialog.remove();
+    dialog.showModal();
   }
 
   const compact = matchMedia("(max-width: 720px)");
@@ -291,6 +317,7 @@ function start({config, songs}) {
     };
   }
 
+  let voteLocked = false;
   function card(parent, id, audition) {
     const song = tracks.get(id);
     const panel = add(parent, "article");
@@ -306,6 +333,7 @@ function start({config, songs}) {
         link.textContent = "無法播放？在 YouTube 開啟 ↗";
         link.classList.add("unavailable");
       }, {
+        desktop:true,
         ready(target) {
           player = target;
           playheads.set(target, () => videoId);
@@ -323,14 +351,21 @@ function start({config, songs}) {
       link.rel = "noopener";
       link.setAttribute("aria-label", "在 YouTube 開啟 " + song.title);
     }
-    add(panel, "button", "選這首", () =>
-      update({...game, picks: [...game.picks, id]})).className = "primary";
+    const match = game;
+    add(panel, "button", "選這首", () => {
+      if (voteLocked || game !== match || !panel.isConnected) return;
+      voteLocked = true;
+      setTimeout(() => { voteLocked = false; }, 400);
+      update({...game, picks: [...game.picks, id]});
+    }).className = "primary";
   }
 
   function clearPlayers() {
     playheads.clear();
-    for (const player of players) player.destroy();
-    players.clear();
+    for (const player of players) {
+      players.delete(player);
+      try { player.destroy(); } catch { /* render removes the iframe as well */ }
+    }
   }
 
   function showCatalog() {
@@ -401,7 +436,7 @@ function start({config, songs}) {
       showResult(result, game, config, tracks, {
         play,
         back: () => update({...game, picks: game.picks.slice(0, -1)}),
-        restart: () => update(null)
+        restart: requestReset
       });
       return;
     } else {
@@ -419,9 +454,7 @@ function start({config, songs}) {
     }
     if (game.picks.length) add(stage, "button", "上一步", () =>
       update({...game, picks: game.picks.slice(0, -1)}));
-    add(stage, "button", "重選賽制", () => {
-      if (!game.picks.length || confirm("放棄本次進度並重新抽籤？")) update(null);
-    });
+    add(stage, "button", "重選賽制", requestReset);
     showPicks(stage, game, config, tracks);
   }
   render();

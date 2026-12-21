@@ -166,9 +166,7 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
   find("h2").textContent = winner.title;
   find(".victory p").textContent = [winner.album,game.seed.length+" 首參賽",tree.opponents.length+" 場勝利"].join("　·　");
   find("nav button").onclick = back;
-  find("nav button:last-child").onclick = () => {
-    if (confirm("這次結果將被清除。確定要重新選擇賽制嗎？")) restart();
-  };
+  find("nav button:last-child").onclick = restart;
   find("a").href = "https://www.youtube.com/watch?v="+playbackSources(winner)[0].videoId;
   const media = find(".media");
   play(media,winner,() => {

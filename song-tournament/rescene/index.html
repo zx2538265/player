@@ -3,16 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Song Tournament</title>
+<title>RESCENE 歌曲世界盃</title>
+<link rel="canonical" href="https://allenka.com/song-tournament/rescene/">
+<meta name="description" content="REMINE，你的本命曲是哪一首？從 31 首 RESCENE 歌曲中兩兩對決，選出冠軍，收藏你的晉級圖。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="歌曲世界盃">
+<meta property="og:title" content="RESCENE 歌曲世界盃">
+<meta property="og:description" content="REMINE，你的本命曲是哪一首？從 31 首 RESCENE 歌曲中兩兩對決，選出冠軍，收藏你的晉級圖。">
+<meta property="og:url" content="https://allenka.com/song-tournament/rescene/">
+<meta property="og:image" content="https://allenka.com/song-tournament/rescene/pulse-banner.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:alt" content="RESCENE《PULSE》團體概念照">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RESCENE 歌曲世界盃">
+<meta name="twitter:description" content="REMINE，你的本命曲是哪一首？從 31 首 RESCENE 歌曲中兩兩對決，選出冠軍，收藏你的晉級圖。">
+<meta name="twitter:image" content="https://allenka.com/song-tournament/rescene/pulse-banner.webp">
+<meta name="twitter:image:alt" content="RESCENE《PULSE》團體概念照">
 <link rel="stylesheet" href="../shared/style.css">
-<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./theme.css?v=2">
+<link rel="stylesheet" href="../../rescene/remine.css">
+<script src="../../rescene/remine.js" defer></script>
 </head>
 <body>
 <main>
 <small id="label">SONG TOURNAMENT</small>
-<h1></h1>
+<div class="game-heading">
+  <h1>RESCENE</h1>
+  <button id="invite" aria-haspopup="dialog" data-title="分享歌曲世界盃" data-description="邀請朋友來選本命曲，連結不包含你的遊戲進度。">分享</button>
+</div>
+<nav class="remine-nav" aria-label="RESCENE 專案">
+  <a href="../../rescene/">應援練習室</a><span aria-current="page">歌曲世界盃</span>
+</nav>
 <section id="stage" aria-live="polite">曲庫載入中…</section>
 <p id="notice" role="status"></p>
+<footer class="remine-footer">
+  <strong>REMINE</strong> 非官方粉絲企劃
+  <a href="../../rescene/">應援練習室</a>
+  <a href="https://www.youtube.com/@RESCENE_official" target="_blank" rel="noopener">官方 YouTube ↗</a>
+</footer>
 </main>
 <script type="module" src="../shared/app.js"></script>
 </body></html>

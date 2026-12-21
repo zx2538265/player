@@ -11,7 +11,7 @@ function fitPlayer(frame, player) {
     // In device emulation the iframe's hit area can diverge from the painted
     // viewport. Handle taps on the visible box only in this case.
     const surface = frame.parentElement;
-    if (!surface.closest(".pair") || !player.playVideo) return;
+    if (!surface.closest(".pair, .duel-player") || !player.playVideo) return;
     frame.style.pointerEvents = "none";
     frame.tabIndex = -1;
     surface.classList.add("tap-player");
@@ -33,13 +33,18 @@ function fitPlayer(frame, player) {
     };
   }
 }
-import { showResult } from "./result.js";
+import { showResult, showPicks } from "./result.js";
 import { catalog } from "./catalog.js";
 import { draw, matchup, progress } from "./tournament.js";
-import { playbackSources } from "./sources.js";
+import { playbackSources, auditionPositions } from "./sources.js";
 
 const stage = document.querySelector("#stage");
 const notice = document.querySelector("#notice");
+
+function videoTitle(song, source) {
+  return song.title + " " + (source.label ?? (source === song.sources.mv ? "MV" : "正式音源"));
+}
+
 function add(parent, tag, text, action) {
   const el = document.createElement(tag);
   if (text) el.textContent = text;
@@ -50,7 +55,7 @@ function add(parent, tag, text, action) {
 
 const players = new Set();
 let apiReady;
-function connectPlayer(frame, onError) {
+function connectPlayer(frame, onError, controls) {
   if (!apiReady) {
     apiReady = new Promise(resolve => {
       if (window.YT?.Player) return resolve();
@@ -64,9 +69,15 @@ function connectPlayer(frame, onError) {
     if (!frame.isConnected) return;
     const player = new YT.Player(frame, {
       events: {
-        onReady: ({target}) => fitPlayer(frame, target),
-        onError: () => onError?.(),
+        onReady: ({target}) => {
+          if (!frame.isConnected) return;
+          fitPlayer(frame, target);
+          controls?.ready(target);
+        },
+        onError: () => { if (frame.isConnected) onError?.(); },
         onStateChange({target, data}) {
+          if (!frame.isConnected) return;
+          controls?.state(data);
           const surface = frame.closest(".tap-player");
           if (surface) {
             const playing = data === YT.PlayerState.PLAYING;
@@ -93,38 +104,224 @@ function start({config, songs}) {
   try { storage = window.localStorage; } catch { /* private browsing */ }
   const store = progress(config, songs, storage);
   let game = store.load();
+  let session;
+  try { session = window.sessionStorage; } catch { /* private browsing */ }
+  const positionKey = "song-tournament:" + config.id + ":audition";
+  const playheads = new Map();
+  let positions;
+  function remember() {
+    for (const [player, currentId] of playheads) positions.save(player, currentId());
+  }
+  window.addEventListener("pagehide", remember);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) remember(); });
 
   function update(next) {
+    positions?.clear();
+    positions = null;
     game = next;
     notice.textContent = store.save(game) ? "" : "此瀏覽器無法儲存進度";
     render();
   }
 
-  function play(panel, song, onError) {
+  const compact = matchMedia("(max-width: 720px)");
+  compact.addEventListener("change", () => {
+    if (stage.querySelector(".pair")) {
+      remember();
+      render();
+    }
+  });
+
+  function play(panel, song, onError, controls) {
     const [source] = playbackSources(song);
     const box = add(panel, "div");
     box.className = "video-box";
     const player = add(box, "iframe");
-    player.title = song.title + (source === song.sources.mv ? " MV" : " 正式音源");
+    player.title = videoTitle(song, source);
     player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    const startAt = Math.floor(positions?.get(source.videoId) ?? 0);
     player.src = "https://www.youtube.com/embed/" + source.videoId +
-      "?enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin);
-    connectPlayer(player, onError);
+      "?enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin) +
+      (startAt ? "&start=" + startAt : "");
+    connectPlayer(player, onError, controls);
+    return player;
   }
 
-  function card(parent, id) {
+  function mobilePlayer(pair) {
+    const panel = add(stage, "div");
+    panel.className = "duel-player";
+    const buttons = new Map();
+    const videoId = id => playbackSources(tracks.get(id))[0].videoId;
+    let active = pair.find(id => videoId(id) === positions.active) ?? pair[0];
+    let player;
+    let state = -1;
+    const frame = play(panel, tracks.get(active), () => {
+      if (!player) {
+        for (const button of buttons.values()) button.disabled = false;
+      }
+      state = -1;
+      redraw();
+      fallback.hidden = false;
+    }, {
+      ready(target) {
+        player = target;
+        playheads.set(target, () => videoId(active));
+        for (const button of buttons.values()) button.disabled = false;
+        redraw();
+      },
+      state(value) {
+        state = value;
+        if (player && (value === YT.PlayerState.PAUSED || value === YT.PlayerState.ENDED)) {
+          positions.save(player, videoId(active));
+        }
+        if (value === YT.PlayerState.PLAYING) {
+          positions.select(videoId(active));
+          fallback.hidden = true;
+        }
+        redraw();
+      }
+    });
+    const fallback = add(panel, "a", "無法播放？在 YouTube 開啟 ↗");
+    fallback.target = "_blank";
+    fallback.rel = "noopener";
+    fallback.hidden = true;
+    const timer = setTimeout(() => {
+      if (!player && panel.isConnected) {
+        fallback.hidden = false;
+        for (const button of buttons.values()) button.disabled = false;
+      }
+    }, 8000);
+
+    function redraw() {
+      if (player) clearTimeout(timer);
+      const song = tracks.get(active);
+      const [source] = playbackSources(song);
+      frame.title = videoTitle(song, source);
+      fallback.href = "https://www.youtube.com/watch?v=" + source.videoId;
+      for (const [id,button] of buttons) {
+        const selected = id === active;
+        const playing = selected && player && (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING);
+        const time = Math.floor(positions.get(videoId(id)));
+        const clock = Math.floor(time / 60) + ":" + String(time % 60).padStart(2, "0");
+        const label = playing ? "暫停" : time ? "續播 " + clock : "試聽";
+        button.textContent = (playing ? "Ⅱ " : "▶ ") + label;
+        button.setAttribute("aria-label", label + " " + tracks.get(id).title);
+        button.closest("article").classList.toggle("listening", selected);
+      }
+    }
+
+    return (card, id) => {
+      const button = add(card, "button", "▶ 試聽", () => {
+        const [source] = playbackSources(tracks.get(id));
+        if (!player) {
+          active = id;
+          redraw();
+          frame.src = "https://www.youtube.com/embed/" + source.videoId + "?playsinline=1&autoplay=1";
+          return;
+        }
+        if (active !== id) {
+          positions.save(player, videoId(active));
+          active = id;
+          positions.select(source.videoId);
+          state = -1;
+          fallback.hidden = true;
+          redraw();
+          player.loadVideoById(source.videoId, positions.get(source.videoId));
+        } else if ([YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(player.getPlayerState())) {
+          player.pauseVideo();
+        } else {
+          player.playVideo();
+        }
+      });
+      button.className = "audition";
+      button.disabled = true;
+      buttons.set(id,button);
+      redraw();
+    };
+  }
+
+  function card(parent, id, audition) {
     const song = tracks.get(id);
     const panel = add(parent, "article");
     add(panel, "small", song.album);
     add(panel, "h2", song.title);
-    play(panel, song);
+    if (audition) audition(panel, id);
+    else {
+      const [{videoId}] = playbackSources(song);
+      const media = add(panel, "div");
+      media.className = "duel-media";
+      let player;
+      play(media, song, () => {
+        link.textContent = "無法播放？在 YouTube 開啟 ↗";
+        link.classList.add("unavailable");
+      }, {
+        ready(target) {
+          player = target;
+          playheads.set(target, () => videoId);
+        },
+        state(value) {
+          if (value === YT.PlayerState.PLAYING) positions.select(videoId);
+          if (player && (value === YT.PlayerState.PAUSED || value === YT.PlayerState.ENDED)) {
+            positions.save(player, videoId);
+          }
+        }
+      });
+      const link = add(media, "a", "YouTube ↗");
+      link.href = "https://www.youtube.com/watch?v=" + videoId;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.setAttribute("aria-label", "在 YouTube 開啟 " + song.title);
+    }
     add(panel, "button", "選這首", () =>
       update({...game, picks: [...game.picks, id]})).className = "primary";
   }
 
   function clearPlayers() {
+    playheads.clear();
     for (const player of players) player.destroy();
     players.clear();
+  }
+
+  function showCatalog() {
+    const section = add(stage, "section");
+    section.className = "song-list";
+    const heading = add(section, "h3", "全部歌曲");
+    const count = add(heading, "span", songs.length + " 首");
+    const search = add(section, "input");
+    search.type = "search";
+    search.placeholder = "搜尋歌名或專輯";
+    search.setAttribute("aria-label", search.placeholder);
+    const list = add(section, "ol");
+    const empty = add(section, "p", "找不到符合的歌曲，試試其他關鍵字。");
+    empty.hidden = true;
+    const normalize = value => value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+    const keywords = songs.map(song => normalize(song.title + " " + song.album));
+    search.oninput = () => {
+      const query = normalize(search.value);
+      let found = 0;
+      keywords.forEach((value,i) => {
+        list.children[i].hidden = !value.includes(query);
+        if (!list.children[i].hidden) found++;
+      });
+      count.textContent = (query ? found + " / " : "") + songs.length + " 首";
+      empty.hidden = found > 0;
+    };
+    for (const song of songs) {
+      const item = add(list, "li");
+      const [{videoId}] = playbackSources(song);
+      const link = add(item, "a");
+      link.href = "https://www.youtube.com/watch?v=" + videoId;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.setAttribute("aria-label", song.title + "，在 YouTube 開啟（新分頁）");
+      const image = add(link, "img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.src = "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg";
+      const info = add(link, "div");
+      add(info, "strong", song.title);
+      if (song.album !== song.title) add(info, "span", song.album);
+      add(link, "span", "YouTube ↗");
+    }
   }
 
   function render() {
@@ -138,6 +335,7 @@ function start({config, songs}) {
           () => update(draw(tracks.keys(), n)));
         if (n === config.defaultRound) button.className = "primary";
       }
+      showCatalog();
       return;
     }
     const {champion, pair, remaining} = matchup(game);
@@ -153,15 +351,22 @@ function start({config, songs}) {
     } else {
       const round = remaining === 2 ? "決賽" : remaining + " 強";
       add(stage, "p", round + "　·　第 " + (game.picks.length + 1) + " / " + (game.seed.length - 1) + " 場");
+      const meter = add(stage, "progress");
+      meter.max = game.seed.length - 1;
+      meter.value = game.picks.length;
+      meter.setAttribute("aria-label", "已完成的對決");
+      positions ??= auditionPositions(session, positionKey, JSON.stringify([game.seed,game.picks]));
+      const audition = compact.matches ? mobilePlayer(pair) : null;
       const cards = add(stage, "div");
       cards.className = "pair";
-      pair.forEach(id => card(cards, id));
+      pair.forEach(id => card(cards, id, audition));
     }
     if (game.picks.length) add(stage, "button", "上一步", () =>
       update({...game, picks: game.picks.slice(0, -1)}));
     add(stage, "button", "重選賽制", () => {
       if (!game.picks.length || confirm("放棄本次進度並重新抽籤？")) update(null);
     });
+    showPicks(stage, game, config, tracks);
   }
   render();
 }

@@ -13,12 +13,12 @@
 
 - shared/catalog.js 載入登錄清單與指定團體的資料，檢查設定與來源。
 - shared/tournament.js 隨機抽籤，首輪輪空至下一輪湊足二的次方。保存籤表與選擇紀錄，依團體 ID 和曲庫版本隔離 localStorage。
-- shared/app.js 和 shared/style.css 提供介面。對決及冠軍頁每首歌直接顯示一個 YouTube 播放器，優先使用 MV，沒有 MV 時使用正式音源。點擊影片才播放，YouTube API 啟用後會暫停另一側。
+- shared/app.js 和 shared/style.css 提供介面。桌機對決左右各一個 YouTube 播放器，720px 以下共用上方播放器。投票進度保存在 localStorage，同場兩首歌的試聽位置保存在 sessionStorage，換場後清空。預覽兩站時請以 player 網站根目錄提供服務，RESCENE 導覽與分享會載入 /rescene/remine.css 和 /rescene/remine.js。
 - shared/sources.js 提供 playbackSources，原本的 sources.mjs 仍可匯入。
 
 ## RESCENE 曲庫
 
-31 首歌曲包含 12 支優先播放的官方 MV，另 19 首使用正式音源。全部保留完整 Art Track。YoYo 的 MV 是短版，밤밤밤 採 MUSIC&NEW 的 OST MV。Pretty Girl 的 Special Video、Mood 的 The film、Busy Boy 的粉絲剪輯和表演版均未列為 MV。外語重製、混音、加速版及伴奏不重複參賽。
+31 首歌曲中，12 首優先播放官方 MV，4 首採用指定影片，另 15 首使用正式音源。指定影片為 Pretty Girl 的 Special Video、Mood 的 The film、Love Frequency 的 Special Clip 和 Busy Boy 的 Performance Video。全部保留完整 Art Track。YoYo 的 MV 是短版，밤밤밤 採 MUSIC&NEW 的 OST MV。外語重製、混音、加速版及伴奏不重複參賽。
 
 參考[官方發行清單](https://www.youtube.com/@RESCENE_official/releases)和[官方影片](https://www.youtube.com/@RESCENE_official/videos)。[音源清單](rescene/audio.csv) 與 [YouTube 資料快照](rescene/metadata.json) 供核對，嵌入旗標不保證實際播放。更新 RESCENE 曲庫時同步維護快照與 tests/catalog.test.mjs 的預期數量。
 

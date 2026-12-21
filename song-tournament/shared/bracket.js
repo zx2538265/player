@@ -1,5 +1,36 @@
 import { matchup } from "./tournament.js";
 
+// Build only from recorded choices. Empty slots never count as wins.
+export function liveBracket(game) {
+  const history = [];
+  const {pair, champion} = matchup(game, history);
+  const levels = [];
+  const rounds = [];
+  let offset = 0;
+  for (const {round, byes} of history) {
+    const entries = [];
+    const slots = [];
+    for (let i = 0; i < round.length;) {
+      const bye = i < byes;
+      const a = round[i++];
+      const b = bye ? null : round[i++];
+      const id = bye ? a : game.picks[offset++] ?? null;
+      const current = !id && offset === game.picks.length + 1;
+      entries.push({id:a, bye, current}, bye ? null : {id:b, current});
+      slots.push({id, bye, current, opponent:id && !bye ? (id === a ? b : a) : null});
+    }
+    levels.unshift(entries);
+    rounds.push({count:round.length, slots});
+  }
+  let row = rounds.at(-1).slots.map(({id}) => ({id}));
+  levels.unshift(row);
+  while (row.length > 1) {
+    row = Array.from({length:row.length/2}, () => ({id:null}));
+    levels.unshift(row);
+  }
+  return {levels, rounds, pair, champion, completed:game.picks.length};
+}
+
 // Preserve the original slot for each bye without counting it as a victory.
 export function bracket(game) {
   const rounds = [];

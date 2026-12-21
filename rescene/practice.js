@@ -267,7 +267,8 @@ function mountPlayer(song, token) {
   if (!source || !window.YT?.Player || token !== generation || player) return;
   player = new YT.Player('player', {
     videoId:source.videoId, width:'100%', height:'100%',
-    playerVars:{playsinline:1, origin:location.origin, rel:0, start:Math.floor(bounds().start), ...(bounds().end === null ? {} : {end:Math.floor(bounds().end)})},
+    // Keep the fractional tail. The playback clock stops at the exact catalog bound.
+    playerVars:{playsinline:1, origin:location.origin, rel:0, start:Math.floor(bounds().start), ...(bounds().end === null ? {} : {end:Math.ceil(bounds().end)})},
     events:{
       onReady:event => {
         if(token !== generation) return;
@@ -336,6 +337,7 @@ function selectSong(index, updateHash = true, autoplay = null, sourceIndex = 0) 
   if(!source && pendingPlay) advance(song.title + '（無影片）');
 }
 function fromHash() {
+  if (location.hash === '#catalogTitle' && generation) return;
   if (location.hash === '#practice' && songs.length && player) return;
   // Freeze the old public links: display numbers and catalog order may change.
   const legacySlugs = ['love-attack','runaway','deja-vu','pinball','pretty-girl','uhuh','glow-up','heart-drop','bloom','yoyo','busy-boy'];
@@ -406,6 +408,11 @@ function manualSeek(time) { cueTarget = null; loopTarget = null; $('loopCue').ch
 $('back').onclick = () => {if(ready) manualSeek(player.getCurrentTime()-5);};
 $('seek').oninput = () => {if(ready) manualSeek(Number($('seek').value));};
 $('speed').onchange = () => {if(ready) { preferences.speed = Number($('speed').value); savePreferences(); player.setPlaybackRate(preferences.speed); }};
+$('browseSongs').onclick = event => {
+  event.preventDefault();
+  $('catalogTitle').focus({preventScroll:true});
+  $('catalogTitle').scrollIntoView({block:'start'});
+};
 window.addEventListener('hashchange',fromHash);
 window.onYouTubeIframeAPIReady = () => {if(songs.length) mountPlayer(songs[selected],generation);};
 fetch('songs.json?v=20261115-name-phonetics').then(response => {if(!response.ok) throw new Error('catalog'); return response.json();}).then(data => {

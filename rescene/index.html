@@ -23,10 +23,21 @@
   <link rel="stylesheet" href="practice.css?v=20261026-phonetic-v1">
   <script src="chant.js?v=20261026-phonetic-v1" defer></script>
   <script src="subtitles.js?v=20260925-pretty-girl" defer></script>
-  <script src="practice.js?v=20261115-smooth-follow-v1" defer></script>
-<link rel="stylesheet" href="pulse.css?v=20261115-double-tap-v1"></head>
+  <script src="practice.js?v=20261221" defer></script>
+<link rel="stylesheet" href="pulse.css?v=20261115-double-tap-v1">
+<link rel="stylesheet" href="./remine.css">
+<script src="./remine.js" defer></script></head>
 <body>
-  <header><a class="brand" href="./">RESCENE<span>REMINE PRACTICE ROOM</span></a><a class="header-link" href="#catalogTitle">選一首來練 ↗</a></header>
+  <header>
+    <a class="brand" href="./">RESCENE<span>REMINE PRACTICE ROOM</span></a>
+    <div class="remine-actions">
+      <a id="browseSongs" class="header-link" href="#catalogTitle">選一首來練 ↓</a>
+      <button id="invite" aria-haspopup="dialog" data-title="分享應援練習室" data-description="邀請朋友一起練應援，連結不包含你的收藏或播放進度。">分享</button>
+    </div>
+  </header>
+  <nav class="remine-nav" aria-label="RESCENE 專案">
+    <span aria-current="page">應援練習室</span><a href="../song-tournament/rescene/">歌曲世界盃</a>
+  </nav>
   <main>
 <section class="hero pulse-banner" aria-labelledby="heroTitle">
       <figure class="concept"><img src="pulse-banner.webp" width="2640" height="1056" alt="RESCENE 五位成員穿著白色服裝的 Pulse 團體概念照" fetchpriority="high"></figure>
@@ -77,7 +88,12 @@
         <p class="list-hint">點歌開始練習，☆ 收藏常練的歌曲</p><div id="songList"></div>
         <details class="catalog-note"><summary>歌單與來源說明</summary><p>這是 REMINE 的非官方練習室，收錄 13 首應援教學影片供練習，包含 11 首官方教學、ゆっぴー頻道的 YoYo 與농담곰탕탕후루頻道的 Busy Boy 教學，並非演出歌單。提示依來源畫面定位，逐句聽校待完成。</p><p>收藏與偏好僅儲存在此瀏覽器。</p><a href="https://artist.mnetplus.world/main/stg/rescene-official" target="_blank" rel="noopener">RESCENE 官方網站 ↗</a></details>
       </aside>
-    </div><footer>RESCENE / REMINE PRACTICE ROOM <span>Every voice, one pulse.</span></footer>
+    </div>
+    <footer class="remine-footer">
+      <strong>REMINE</strong> 非官方粉絲企劃
+      <a href="../song-tournament/rescene/">歌曲世界盃</a>
+      <a href="https://www.youtube.com/@RESCENE_official" target="_blank" rel="noopener">官方 YouTube ↗</a>
+    </footer>
   </main>
 </body>
 </html>

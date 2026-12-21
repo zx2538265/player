@@ -9,6 +9,9 @@ main { width:min(1280px,94vw); margin:auto; padding:1.4rem 0 }
 #label { display:block; font-size:10px; letter-spacing:2px; color:var(--muted) }
 h1 { font:italic 40px/1 Georgia,serif; margin:.3em 0 .45em; letter-spacing:-1px }
 main:has(.pair) h1, main:has(.finish) h1 { font-size:30px }
+.game-heading { position:relative; display:flow-root }
+#invite { position:absolute; right:0; top:50%; transform:translateY(-50%); margin:0; padding:8px 12px; font-size:14px; min-height:44px }
+@media(max-width:380px) { .game-heading h1 { font-size:30px } }
 #stage { border-top:1px solid var(--line); padding-top:.5rem }
 #stage > p { font-weight:600; letter-spacing:.1em; color:var(--accent) }
 #stage > h2:first-child::before {
@@ -16,7 +19,6 @@ main:has(.pair) h1, main:has(.finish) h1 { font-size:30px }
   background:url("./pulse-banner.webp") center / cover;
   border-radius:16px; margin-bottom:1.4rem;
 }
-#stage:has(>h2) { max-width:980px; margin:auto }
 article,details { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 32px #29455106 }
 article small { color:var(--muted); letter-spacing:.1em }
 article h2 { font:500 28px/1.25 Georgia,system-ui,serif }

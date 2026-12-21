@@ -129,12 +129,26 @@ test('With live version uses its own player, cues, countdown and bounds; guide r
  s.navigate('#with/missing');assert.equal(s.players.at(-1).options.videoId,'cLtl2aFq_6M');
 });
 
+test('browsing the catalog keeps the song, player and timestamp',async()=>{
+ const s=await setup(require('../rescene/songs.json'),'#pinball');
+ const p=s.players[0];p.ready();p.time=75;p.emit(1);
+ let prevented=false;
+ s.get('browseSongs').onclick({preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);
+ assert.equal(s.location.hash,'#pinball');
+ s.navigate('#catalogTitle');
+ assert.equal(s.players.length,1);
+ assert.equal(p.time,75);assert.equal(p.state,1);
+});
 test('Inside Out live version retains all 34 cues and switches independently from With',async()=>{
  const catalog=require('../rescene/songs.json'),song=catalog.find(s=>s.slug==='inside-out');
  const live=song.sources.find(source=>source.slug==='live');
  const s=await setup(catalog,'#inside-out/live');let p=s.players[0];p.ready();
  assert.equal(p.options.videoId,'_hvATW8DixU');assert.equal(s.location.hash,'#inside-out');assert.equal(s.get('sourceButtons').children.length,2);
  assert.equal(s.get('ktvList').children.length,34);assert.equal(live.chant.videoId,live.videoId);
+ assert.ok(p.options.playerVars.end >= live.endSeconds);
+ p.time=213.3;p.state=1;s.tick();
+ assert.equal(s.get('ktvList').children.at(-1).dataset.state,'active');
  for(let i=0;i<live.chant.cues.length;i++){
   const cue=live.chant.cues[i],original=song.chant.cues[i];
   assert.equal(cue.text,original.text);assert.equal(cue.phoneticZh,original.phoneticZh);

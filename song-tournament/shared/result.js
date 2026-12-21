@@ -1,4 +1,4 @@
-import { bracket, layout } from "./bracket.js";
+import { bracket, layout, liveBracket } from "./bracket.js";
 import { playbackSources } from "./sources.js";
 
 function cover(song, large) {
@@ -38,18 +38,25 @@ function paint(canvas, tree, tracks, images, config, wide) {
     ctx.fillText(value,x,y,max);
   }
   text(config.name + "    /    SONG TOURNAMENT",width/2,68,38,pink,width*.9);
+  if (tree.pair) {
+    text("目前晉級圖",width/2,162,76,ivory,width*.86);
+    text("已完成 " + tree.completed + " / " + (images.size-1) + " 場對決",width/2,252,36,ivory,width*.86);
+    text("金色  對決中      /      亮色  已晉級      /      灰色  止步或待定",width/2,height-57,30,ivory,width*.9);
+  } else {
   text(tracks.get(tree.champion).title,width/2,166,94,ivory,width*.86,800);
   text("我的本命曲    ✦    " + images.size + " 首參賽    ·    " + (images.size-1) + " 場對決",width/2,258,32,ivory,width*.86,500);
   text("金色  冠軍路線      /      亮色  我的選擇      /      灰色  止步",width/2,height-57,30,ivory,width*.9,500);
+  }
 
   function color(n) {
-    if (n.id === tree.champion) return gold;
+    if (!n.id) return "#756575";
+    if (n.current || n.id === tree.champion) return gold;
     return n.parent?.id === n.id ? pink : "#756575";
   }
   for (const n of nodes) {
     if (!n.parent) continue;
     ctx.strokeStyle = color(n);
-    ctx.lineWidth = n.id === tree.champion ? 12 : n.id === n.parent.id ? 7 : 3;
+    ctx.lineWidth = n.id === tree.champion ? 12 : n.id && n.id === n.parent.id ? 7 : 3;
     ctx.beginPath();
     ctx.moveTo(n.x,n.y);
     ctx.lineTo(n.parent.x,n.parent.y);
@@ -58,9 +65,23 @@ function paint(canvas, tree, tracks, images, config, wide) {
   for (const n of nodes) {
     const {x,y,size:w,id} = n;
     const h = w*.84, top = y-h/2, left = x-w/2;
+    if (!id) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(left,top,w,h,w*.075);
+      ctx.fillStyle = panel;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff65";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10,9]);
+      ctx.stroke();
+      text(n.d ? "?" : "冠軍待定",x,y,n.d ? w*.24 : w*.12,ivory,w*.9);
+      ctx.restore();
+      continue;
+    }
     const image = images.get(id);
     const title = tracks.get(id).title;
-    const active = !n.parent || n.parent.id === id || id === tree.champion;
+    const active = !n.parent?.id || n.parent.id === id || id === tree.champion;
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(left,top,w,h,w*.075);
@@ -115,8 +136,6 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
     </aside>
     <details><summary></summary><div class="rounds"></div></details>
     <dialog aria-label="晉級圖預覽">
-      <div class="zoom-tools"><button aria-label="縮小">−</button><button>原尺寸</button><button aria-label="放大">＋</button><button>關閉 ✕</button></div>
-      <div class="viewport" tabindex="0"></div>
     </dialog>`;
   const find = selector => host.querySelector(selector);
   const name = id => tracks.get(id).title;
@@ -219,9 +238,17 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
   window.scrollTo(0,0);
 }
 
-function enableZoom(dialog, chart, canvas) {
+function enableZoom(dialog, chart, canvas, onOpen) {
+  const embedded = chart.contains(canvas);
+  dialog.innerHTML = `
+    <div class="zoom-tools">
+      <button data-minus aria-label="縮小">−</button><button data-fit>適合視窗</button>
+      <button data-plus aria-label="放大">＋</button><button data-close>關閉 ✕</button>
+    </div>
+    <div class="viewport" tabindex="0"></div>`;
   const view = dialog.querySelector(".viewport");
-  const [minus,fit,plus,close] = dialog.querySelectorAll("button");
+  const minus = dialog.querySelector("[data-minus]");
+  const plus = dialog.querySelector("[data-plus]");
   let zoom;
   function resize(value) {
     const x = (view.scrollLeft+view.clientWidth/2)/view.scrollWidth;
@@ -232,21 +259,98 @@ function enableZoom(dialog, chart, canvas) {
     view.scrollTop = y*view.scrollHeight-view.clientHeight/2;
     minus.disabled = zoom === 1;
     plus.disabled = zoom === 6;
-    fit.textContent = "適合視窗";
   }
   chart.onclick = () => {
     dialog.showModal();
     view.append(canvas);
+    onOpen?.();
     resize(1);
     view.focus();
   };
   plus.onclick = () => resize(zoom+1);
   minus.onclick = () => resize(zoom-1);
-  fit.onclick = () => resize(1);
-  close.onclick = () => dialog.close();
+  dialog.querySelector("[data-fit]").onclick = () => resize(1);
+  dialog.querySelector("[data-close]").onclick = () => dialog.close();
   dialog.onclose = () => {
     canvas.style.removeProperty("width");
-    chart.prepend(canvas);
+    if (embedded) chart.prepend(canvas);
+    else canvas.remove();
     chart.focus({preventScroll:true});
   };
+}
+
+export function showPicks(host, game, config, tracks) {
+  const tree = liveBracket(game);
+  const block = document.createElement("section");
+  block.className = "picks";
+  block.innerHTML = `
+    <header><h2>我的選擇</h2><select aria-label="查看輪次"></select><span></span></header>
+    <div class="slots"></div>
+    <p role="status" hidden></p>
+    <button class="open-tree" aria-haspopup="dialog">查看目前晉級圖　↗</button>
+    <dialog aria-label="目前晉級圖">
+    </dialog>`;
+  host.append(block);
+  const select = block.querySelector("select");
+  const slots = block.querySelector(".slots");
+  const info = block.querySelector("p");
+  const name = id => tracks.get(id).title;
+  for (const {count} of tree.rounds) select.add(new Option(count === 2 ? "決賽" : count+" 強"));
+  select.selectedIndex = tree.rounds.length-1;
+  function display() {
+    const {slots:entries} = tree.rounds[select.selectedIndex];
+    const total = entries.filter(slot => slot.id).length;
+    block.querySelector("header span").textContent = "已晉級 "+total+" / "+entries.length;
+    slots.replaceChildren();
+    info.hidden = true;
+    for (const {id,bye,opponent,current} of entries) {
+      if (!id) {
+        const empty = document.createElement("div");
+        empty.className = current ? "pending current" : "pending";
+        empty.textContent = current ? "對決中" : "?";
+        slots.append(empty);
+        continue;
+      }
+      const button = document.createElement("button");
+      const detail = name(id)+(bye ? " 首輪輪空，直接晉級" : " 勝過 "+name(opponent));
+      button.setAttribute("aria-label",detail);
+      button.title = detail;
+      button.className = "pick";
+      if (!bye && slots.children.length === total-1) button.classList.add("latest");
+      const img = new Image();
+      img.alt = "";
+      img.src = "https://i.ytimg.com/vi/"+playbackSources(tracks.get(id))[0].videoId+"/mqdefault.jpg";
+      const title = document.createElement("span");
+      title.textContent = name(id);
+      button.append(img,title);
+      if (bye) {
+        const badge = document.createElement("b");
+        badge.textContent = "輪空";
+        button.append(badge);
+      }
+      button.onclick = () => {
+        info.textContent = detail;
+        info.hidden = false;
+      };
+      slots.append(button);
+    }
+  }
+  select.onchange = display;
+  display();
+
+  const open = block.querySelector(".open-tree");
+  const dialog = block.querySelector("dialog");
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role","img");
+  canvas.setAttribute("aria-label",tree.pair.map(name).join(" 對決 "));
+  const images = new Map(game.seed.map(id=>[id,null]));
+  let loaded = false;
+  enableZoom(dialog, open, canvas, () => {
+    const draw = () => paint(canvas,tree,tracks,images,config,matchMedia("(orientation: landscape)").matches);
+    draw();
+    if (loaded) return;
+    loaded = true;
+    Promise.all(game.seed.map(async id => images.set(id,await cover(tracks.get(id),false))))
+      .then(() => { if (dialog.open) draw(); });
+  });
 }

@@ -227,8 +227,15 @@
     "artist": "RESCENE",
     "title": "Mood",
     "album": "Dearest",
-    "defaultSource": "audio",
+    "defaultSource": "mv",
     "sources": {
+      "mv": {
+        "videoId": "v5we0mJpoDM",
+        "label": "The film",
+        "durationSeconds": 182,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
       "audio": {
         "videoId": "5rFDUT1DoBM",
         "durationSeconds": 178,
@@ -446,8 +453,15 @@
     "artist": "RESCENE",
     "title": "Love Frequency (고백주파수)",
     "album": "Love Frequency (Original Soundtrack from Just For Meeting You)",
-    "defaultSource": "audio",
+    "defaultSource": "mv",
     "sources": {
+      "mv": {
+        "videoId": "Ihsh9VRZLlo",
+        "label": "Special Clip",
+        "durationSeconds": 164,
+        "channel": "TOON STUDIO",
+        "previewStart": null
+      },
       "audio": {
         "videoId": "39gg4Su8MI8",
         "durationSeconds": 163,
@@ -461,8 +475,15 @@
     "artist": "RESCENE",
     "title": "Busy Boy",
     "album": "[RESCENE X ???]",
-    "defaultSource": "audio",
+    "defaultSource": "mv",
     "sources": {
+      "mv": {
+        "videoId": "ewubELWBMaE",
+        "label": "Performance Video",
+        "durationSeconds": 164,
+        "channel": "AA Project",
+        "previewStart": null
+      },
       "audio": {
         "videoId": "c70TkZH7fr0",
         "durationSeconds": 150,
@@ -512,8 +533,15 @@
     "artist": "RESCENE",
     "title": "Pretty Girl",
     "album": "Pretty Girl - Special Single",
-    "defaultSource": "audio",
+    "defaultSource": "mv",
     "sources": {
+      "mv": {
+        "videoId": "qZlu2j2SiBA",
+        "label": "Special Video",
+        "durationSeconds": 213,
+        "channel": "RESCENE",
+        "previewStart": null
+      },
       "audio": {
         "videoId": "YVjcmz9sBIs",
         "durationSeconds": 210,

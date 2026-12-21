@@ -1,0 +1,9 @@
+{
+  "id": "rescene",
+  "name": "RESCENE",
+  "koreanName": "리센느",
+  "fandom": "REMINE",
+  "rounds": [8, 16, "all"],
+  "defaultRound": "all",
+  "catalogVersion": 1
+}

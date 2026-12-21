@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song Tournament</title>
+<link rel="stylesheet" href="./shared/style.css">
+<main><small>SONG TOURNAMENT</small><h1>歌曲世界盃</h1><nav></nav></main>
+<script type="module">
+import {artists} from "./shared/catalog.js";
+const nav = document.querySelector("nav");
+try {
+  const ids = await artists();
+  if (ids.length === 1) location.replace("./" + ids[0] + "/");
+  else for (const id of ids) {
+    const link = document.createElement("a");
+    link.href = "./" + id + "/";
+    link.textContent = id.toUpperCase();
+    nav.append(link);
+  }
+} catch (error) { nav.textContent = error.message; }
+</script></html>

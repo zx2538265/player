@@ -15,7 +15,7 @@ function cover(song, large) {
   });
 }
 
-function paint(canvas, tree, tracks, images, config, wide) {
+export function paint(canvas, tree, tracks, images, config, wide) {
   const {width,height,nodes} = layout(tree.levels,wide);
   canvas.width = width;
   canvas.height = height;
@@ -90,9 +90,11 @@ function paint(canvas, tree, tracks, images, config, wide) {
     ctx.save();
     ctx.clip();
     if (image) {
-      const crop = image.width*9/16;
+      // The opponent list resizes these same images. Canvas reads source pixels.
+      const {naturalWidth, naturalHeight} = image;
+      const crop = naturalWidth*9/16;
       ctx.globalAlpha = active ? 1 : .52;
-      ctx.drawImage(image,0,(image.height-crop)/2,image.width,crop,left,top,w,w*9/16);
+      ctx.drawImage(image,0,(naturalHeight-crop)/2,naturalWidth,crop,left,top,w,w*9/16);
     } else {
       text("♫",x,top+w*.28,w*.26,color(n),w);
     }
@@ -243,7 +245,7 @@ export function showResult(host, game, config, tracks, {play, back, restart}) {
   }
   tall.onclick = () => draw(false);
   wide.onclick = () => draw(true);
-  draw(matchMedia("(min-width: 901px)").matches);
+  draw(true);
   enableZoom(find("dialog"),find(".chart"),canvas);
   Promise.all(game.seed.map(async id => {
     images.set(id,await cover(tracks.get(id),id === tree.champion));

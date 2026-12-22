@@ -17,10 +17,16 @@ export async function createPlayer(target,events){
   await api();
   if(!target.isConnected)return;
   return new YT.Player(target,{
-    width:'100%',height:'100%',videoId,
-    playerVars:{playsinline:1,controls:0,origin:location.origin,rel:0,disablekb:1},
+    width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
+    playerVars:{playsinline:1,controls:0,origin:location.origin,rel:0,disablekb:1,fs:0},
     events
   });
+}
+
+export function loadSong(player,startSeconds){
+  player.unMute?.();
+  player.setVolume?.(100);
+  player.loadVideoById({videoId,startSeconds});
 }
 
 // Keep the host clock anchored to successive iframe readings, even across stalls.

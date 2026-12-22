@@ -1,5 +1,5 @@
 import {videoId,start,end,beat,levels,build} from './chart.mjs';
-import {createPlayer,localPreview,Clock} from './youtube.mjs';
+import {loadSong,createPlayer,localPreview,Clock} from './youtube.mjs';
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), g = canvas.getContext('2d');
 const colors = ['#fcfcf3','#ffcf83','#ffa7bf','#85ebce'];
@@ -397,25 +397,27 @@ function fail(msg){
     $('#practice').onclick=()=>startRound({at:checkpoint,saved});
   }
 }
-let waitingSince;
-function waitForPlay(message,delay=800){
+let waitingSince, promptAt, firstPlayingAt, correctedStart, recovering=false;
+function waitForPlay(delay=7000){
   needsGesture=false;
   if(state!=='waiting')waitingSince=performance.now();
+  promptAt=performance.now()+delay;
+  firstPlayingAt=undefined;
   state='waiting';
   clock.reset();
   clearTimeout(deadline);
   // Keep the frozen lanes visible until the first advancing playback sample.
   $('#sync').hidden=true;
-  deadline=setTimeout(()=>{
-    if(state!=='waiting')return;
-    $('#sync').textContent=message+' · 點此播放';
-    $('#sync').hidden=false;
-  },delay);
+}
+function syncPrompt(message){
+  const hint=$('#sync');
+  if(hint.textContent!==message)hint.textContent=message;
+  hint.hidden=false;
 }
 let retryAt, retryCount, retryAnchor;
 function playVideo(){
   waitingSince=performance.now();
-  waitForPlay('影片同步中');
+  waitForPlay();
   player.playVideo();
 }
 function freeze(){
@@ -438,9 +440,20 @@ function changed(event){
   if(event.data===0){
     if(previous>=to-.45&&notes.every(n=>n.done))finish();
     else fail('影片提前結束');
+  }else if((event.data===-1||event.data===5)&&previous!==undefined&&!recovering&&!document.hidden){
+    if(state==='play')freeze();
+    recovering=true;
+    waitForPlay();
+    syncPrompt('正在接續播放…');
+    const round=generation;
+    const at=previous;
+    deadline=setTimeout(()=>{
+      if(round!==generation||state!=='waiting'||document.hidden||![-1,5].includes(player.getPlayerState()))return;
+      loadSong(player,at);
+    },400);
   }else if((event.data===2||event.data===3)&&state==='play'){
     freeze();
-    waitForPlay(event.data===2?'影片已停止':'影片緩衝中，判定已暫停');
+    waitForPlay(event.data===2?0:7000);
   }
 }
 function retryStream(){
@@ -499,19 +512,15 @@ function startRound(practice=null,reconnecting=false){
   $('#again').textContent=practice?'再練這段':'重新開始';
   deadline=setTimeout(()=>{if(state==='loading')fail('影片載入逾時')},20000);
   startSeconds=seek-1.6;
+  correctedStart=recovering=false;
   // Keep this call synchronous when the player is ready: the tap is still active.
   if(connection?.ready)launchVideo();
   else if(!connection)connectPlayer(local);
 }
 let connection, startSeconds, needsGesture=false;
 function launchVideo(){
-  waitForPlay('影片同步中',2500);
-  if(connection.cued&&player.getPlayerState()===5&&startSeconds===start-1.6){
-    player.playVideo();
-  }else{
-    player.loadVideoById({videoId,startSeconds});
-  }
-  connection.cued=false;
+  waitForPlay();
+  loadSong(player,startSeconds);
 }
 function prepareHome(){
   if($('#source').value==='local'){
@@ -522,7 +531,7 @@ function prepareHome(){
   else if(connection.ready)player.pauseVideo();
 }
 async function connectPlayer(local){
-  const current=connection={local,ready:false,cued:false};
+  const current=connection={local,ready:false};
   const guard=fn=>event=>{if(current===connection)fn(event)};
   try{
     const connect=local?localPreview:createPlayer;
@@ -531,24 +540,12 @@ async function connectPlayer(local){
         player=e.target;
         current.ready=true;
         if(state==='loading')launchVideo();
-        else if(state==='home'&&!local){
-          player.cueVideoById({videoId,startSeconds:start-1.6});
-          current.cued=true;
-        }
       }),
       onStateChange:guard(changed),
       onPlaybackRateChange:guard(e=>{if(e.data!==1)fail('請以正常速度播放')}),
       onAutoplayBlocked:guard(()=>{
         if(state!=='waiting')return;
-        clearTimeout(deadline);
         needsGesture=true;
-        $('#sync').textContent=previous===undefined?'▶　點擊開始':'▶　點擊繼續';
-        if(!local){
-          const hint=document.createElement('small');
-          hint.textContent='若仍無法播放，請點下方影片中央的 ▶';
-          $('#sync').append(hint);
-        }
-        $('#sync').hidden=false;
       }),
       onError:guard(e=>{
         if(state==='home'){disconnect();return}
@@ -620,7 +617,6 @@ function finish(){
   ].join('\n'));
   offerCard(title,total,cues.length-mistakes.size);
 }
-$('#sync').onclick=playVideo;
 $('#again').onclick=()=>startRound(focus);
 $('#exit').onclick=$('#menu').onclick=returnHome;
 function returnHome(){
@@ -646,7 +642,7 @@ document.onvisibilitychange=()=>{
   if(document.hidden&&!needsGesture&&(state==='play'||state==='waiting')){
     resumeOnReturn=true;
     if(state==='play')freeze();
-    waitForPlay('影片同步中');player.pauseVideo();
+    waitForPlay();player.pauseVideo();
   }else if(!document.hidden&&resumeOnReturn&&state==='waiting'){
     resumeOnReturn=false;waitingSince=performance.now();playVideo();
   }
@@ -656,20 +652,43 @@ new ResizeObserver(resize).observe(canvas);
 function frame(now){
   requestAnimationFrame(frame);
   if(document.hidden)return;
+  if(!['waiting','play'].includes(state))return;
+  const playback=player?.getPlayerState?.();
+  if(state==='waiting'){
+    if(playback===1||playback===3){
+      if(needsGesture){needsGesture=false;waitingSince=now}
+      if(now>=promptAt)syncPrompt('影片緩衝中…');
+      else if(!recovering&&!$('#sync').hidden)$('#sync').hidden=true;
+    }else if(now>=promptAt){
+      needsGesture=true;
+      syncPrompt(previous===undefined?'請點擊下方影片開始':'請點擊下方影片繼續');
+    }
+  }
   if(state==='waiting'&&!needsGesture&&now-waitingSince>12000&&$('#source').value!=='local'){
     if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
     return;
   }
-  if(!['waiting','play'].includes(state)||player?.getPlayerState?.()!==1)return;
+  if(playback!==1){firstPlayingAt=undefined;return}
   const raw=player.getCurrentTime();
   const expected=retryAt??(focus?focus.at-beat*4:from);
-  if(previous===undefined&&raw<expected-6)return;
-  if(previous===undefined&&raw>expected+.6)return fail('播放起點與應援譜不符');
+  if(previous===undefined){
+    // YouTube may briefly report zero or the previous round's position.
+    firstPlayingAt??=now;
+    const outside=raw<expected-6||raw>expected+.6;
+    if(!connection.local&&!correctedStart&&now-firstPlayingAt>(outside?800:4000)){
+      correctedStart=true;
+      waitingSince=now;
+      clock.reset();
+      player.seekTo(startSeconds,true);
+      return;
+    }
+    if(outside)return;
+  }
   if(previous!==undefined&&state==='waiting'&&Math.abs(raw-previous)>.65)return fail('播放位置已變更');
   const status=clock.sample(raw,now);
   if(status==='jump')return fail('播放位置已變更，請重新開始');
   if(status==='stall'){
-    if(state==='play'){freeze();waitForPlay('等待影片繼續播放')}
+    if(state==='play'){freeze();waitForPlay()}
     return;
   }
   if(status==='play'){
@@ -677,7 +696,7 @@ function frame(now){
     previous=raw;
     if(state!=='play'){
       clearTimeout(deadline);
-      state='play';needsGesture=false;keepAwake();$('#sync').hidden=$('#overlay').hidden=true;
+      state='play';recovering=needsGesture=false;keepAwake();$('#sync').hidden=$('#overlay').hidden=true;
       resize();
     }
   }

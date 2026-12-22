@@ -243,13 +243,30 @@ def version_remine_assets(site):
     version = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:16]
     if (site / "rescene/remine.js").is_file():
         (site / "rescene/version.json").write_bytes(json.dumps({"version": version}).encode())
+    stamp_assets(roots, version)
+
+
+def version_rhythm_assets(site):
+    game = site / "game/rhythm/rescene"
+    if not game.is_dir():
+        return
+    digest = hashlib.sha256(fingerprint(game).encode())
+    for name in ("songs.json", "pulse-banner.webp"):
+        digest.update(hashlib.sha256((site / "rescene" / name).read_bytes()).digest())
+    version = digest.hexdigest()[:16]
+    (game / "version.json").write_bytes(json.dumps({"version": version}).encode())
+    stamp_assets([game], version)
+
+
+def stamp_assets(roots, version):
     # Only local asset references, never navigation, canonical or YouTube URLs.
     patterns = {
         ".html": r'(?:src=|href=|\bfrom\s+)',
         ".css": r'url\(\s*',
         ".js": r'(?:\bfrom\s+|\bfetch\(\s*)',
+        ".mjs": r'(?:\bfrom\s+|\bfetch\(\s*)',
     }
-    asset = r"""(?P<quote>["'])(?P<path>[.\w/-]+\.(?:js|css|json|webp|png))(?:\?v=[\w.-]+)?(?P=quote)"""
+    asset = r"""(?P<quote>["'])(?P<path>[.\w/-]+\.(?:m?js|css|json|webp|png))(?:\?v=[\w.-]+)?(?P=quote)"""
     for suffix, prefix in patterns.items():
         reference = re.compile(f"(?P<prefix>{prefix})" + asset)
         for root in roots:
@@ -316,6 +333,7 @@ def prepare(root, catalog, site):
     if (root / "song-tournament").is_dir():
         publish_tournament(root / "song-tournament", site)
     version_remine_assets(site)
+    version_rhythm_assets(site)
     digest = fingerprint(site)
     (site / "release.json").write_text(json.dumps({"version": 1, "digest": digest}) + "\n", encoding="utf-8")
     return digest

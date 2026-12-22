@@ -27,6 +27,8 @@ for(const [level,name] of levels.entries())test(name+' covers the official track
     if(n.index!==null)assert.ok(cues[n.index].taps.includes(n.t));
   }
   for(const c of cues){
+    assert.ok(c.taps.every(t=>c.attacks.includes(t)));
+    assert.ok(c.attacks.every((t,i)=>!i||t>c.attacks[i-1]));
     if(c.text==='1234')assert.equal(c.taps.length,4);
     if(c.text==='RESCENE!')assert.equal(c.taps.length,3);
   }
@@ -53,6 +55,12 @@ test('chorus and alternating calls retain the guide recording timing',()=>{
   assert.deepEqual(taps(161),[72.86,73.145,73.425]);
   assert.deepEqual(cues.filter(c=>c.text==='I am all you need').map(c=>c.taps[0]),
     [152.14,154.28,156.44,158.575]);
+});
+test('all levels highlight the full chant even when some notes are skipped',()=>{
+  const timelines=levels.map((_,i)=>build(song,i).cues.map(c=>c.attacks));
+  assert.deepEqual(timelines[0],timelines[1]);
+  assert.deepEqual(timelines[1],timelines[2]);
+  assert.equal(timelines[0][0].length,5);
 });
 test('rejects drift and missing cue',()=>{
   const changed=structuredClone(song);

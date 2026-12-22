@@ -121,7 +121,7 @@ a{color:var(--accent);display:inline-block;margin-top:16px;font-size:13px}
 #call small{color:#ffe1a7;letter-spacing:1px}
 #call i{display:inline-block;height:6px;width:10px;border-radius:4px;background:#ffffff33;margin:2px}
 #call .lit{background:#ffedae}
-#call.now b{color:#ffedae}
+
 #overlay{gap:10px;padding-inline:5%}
 #overlay h2{font-size:clamp(23px,5vw,38px);margin:0}
 #overlay button{max-width:335px;flex-shrink:0}
@@ -153,3 +153,58 @@ a{color:var(--accent);display:inline-block;margin-top:16px;font-size:13px}
 @media(max-height:670px){
  #call{top:34%}#call b{font-size:12px}#call small{font-size:9px}#call div{display:none}
 }
+
+/* Song browser and preferences */
+#album{width:100%;touch-action:pan-y;position:relative}
+#album .banner{display:block;width:100%;max-height:24dvh;object-position:center 40%}
+#album.locked .banner{filter:grayscale(.65);opacity:.52}
+#home nav{display:flex;align-items:center;justify-content:center;gap:14px}
+nav button,#settings{background:transparent;border:0}
+nav button{font:26px Georgia;width:44px}
+#number{font:12px Arial;letter-spacing:3px;font-variant-numeric:tabular-nums}
+#settings{font-size:13px;min-height:36px}
+#options{width:min(90%,365px);border:none;border-radius:20px;background:var(--surface);color:var(--ink);padding:24px}
+#options::backdrop{background:#091e29a8}
+#options form{display:grid;gap:12px}
+#options{max-height:90dvh;overscroll-behavior:contain;padding:clamp(15px,4vw,24px)}
+#options label span,#options p{text-align:left}
+#options small{display:block;color:#58717a;font-size:12px;line-height:1.45}
+#options input[type=range]{flex:1;min-width:0}
+#options output{width:56px}
+@media(max-height:680px){#options form{gap:8px}#options .meta{display:none}}
+#options label{justify-content:space-between;min-height:34px;font-size:15px}
+#options h2{font:600 22px Arial;margin:0 0 6px}
+#options select{font:inherit;color:inherit;background:#edf3f2;padding:8px;border:0;border-radius:6px}
+#options input[type=checkbox]{width:21px;height:21px}
+#options p{font-size:12px}
+#home{gap:clamp(3px,1dvh,12px)}
+#home .controls{gap:clamp(4px,1dvh,12px)}
+#home h1{font-size:clamp(24px,5dvh,46px)}
+#home .title{padding:0}
+#home:has(#available:not([hidden])) h1{font-size:clamp(20px,3.5dvh,30px)}
+@media(max-height:760px){
+ #album .banner{max-height:17dvh}
+ #home .choices button{min-height:40px}
+ #home .controls,#home{gap:4px}
+}
+@media(max-height:610px){
+ #album .banner{max-height:13dvh}
+ #home nav button{min-height:32px}
+ #home .choices button{min-height:35px}
+ #home{padding-top:max(50px,calc(env(safe-area-inset-top) + 48px))}
+ #hint{font-size:11px}
+}
+#exit{touch-action:none;-webkit-touch-callout:none}
+#call b,#call span{color:#d7e5e8}
+#call em{font-style:normal}
+#call b .sung{color:#ffedae;text-shadow:0 0 12px #f7bf7077}
+#call span .sung{color:#91f7e1}
+#call.done small{color:#ffaec9}
+#overlay.result{background:radial-gradient(ellipse at top,#355c68,#102630 85%);color:#f9f6e8}
+main:has(.result:not([hidden])) header{color:white;border-color:#ffffff24}
+.result .meta{color:#a9dad5}
+.result h2{color:#ffdfae}
+.result #details{line-height:1.9}
+.result #details::first-line{font:italic clamp(21px,6vw,28px) Georgia}
+#share{background:#a6eddb;border:none;color:#183740}
+@media(max-height:650px){.result #details{line-height:1.38}.result #details::first-line{font-size:19px}}

@@ -19,6 +19,38 @@ slider.oninput=()=>{
   mem.save('delay',slider.value);
 };
 slider.oninput();
+const speed=$('#speed'),position=$('#position'),sound=$('#sound'),vibrate=$('#vibrate');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+for(const control of [speed,position,sound,vibrate,$('#reading')]){
+  const toggle=control.type==='checkbox';
+  const saved=mem.read(control.id);
+  if(toggle)control.checked=saved===1;
+  else if([...control.options].some(o=>Number(o.value)===saved))control.value=String(saved);
+  control.onchange=()=>mem.save(control.id,toggle?Number(control.checked):control.value);
+}
+if(!navigator.vibrate)vibrate.parentElement.hidden=true;
+$('#settings').onclick=()=>$('#options').showModal();
+let audioCtx,lock;
+async function keepAwake(){
+  if(lock||!navigator.wakeLock||document.hidden||state!=='play')return;
+  try{
+    const handle=await navigator.wakeLock.request('screen');
+    if(state!=='play'||lock){handle.release();return}
+    lock=handle;
+    handle.onrelease=()=>{if(lock===handle)lock=null};
+  }catch{/* Power saving may disable wake locks. */}
+}
+function hitSound(){
+  if(vibrate.checked)navigator.vibrate?.(12);
+  if(!sound.checked||audioCtx?.state!=='running')return;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;
+  osc.frequency.setValueAtTime(1160,t);
+  osc.frequency.exponentialRampToValueAtTime(570,t+.055);
+  gain.gain.setValueAtTime(.045,t);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.065);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t);osc.stop(t+.07);
+}
 function resize(){
   const scale=Math.min(2,devicePixelRatio);
   if(w===canvas.clientWidth&&h===canvas.clientHeight&&canvas.width===Math.floor(w*scale))return;
@@ -36,7 +68,13 @@ function judge(n,grade,t){
   maxCombo=Math.max(maxCombo,combo);
   points+=[10,8,5,0][grade];
   feedback={grade,t};
-  if(grade!==3)bursts.push({lane:n.lane,t});
+  if(state!=='play')return;
+  bursts.push({lane:n.lane,t,grade});
+  if([10,30,50,100].includes(combo))celebration={t,combo};
+  if(n.index!==null&&grade!==3&&notes.every(other=>other.index!==n.index||(other.done&&other.grade!==3))){
+    completeAt=cues[n.index];
+    if(n.index===cues.length-1)celebration={t,final:true};
+  }
 }
 function press(id,lane){
   if(state!=='play'||held.has(id))return;
@@ -49,6 +87,7 @@ function press(id,lane){
   if(!n)return;
   const error=Math.abs(n.t-t);
   const grade=error<=.045?0:error<=.09?1:2;
+  hitSound();
   if(n.end)n.hold={id,grade};
   else judge(n,grade,t);
 }
@@ -121,7 +160,9 @@ function drawNote(ctx,n,cx,cy,r,length){
       circleIn(ctx,cx,tail,r*.36,color,'white',2);
     }
     if(n.index!==null)circleIn(ctx,cx,cy,r*.91,'transparent','#ffedae',2);
-    circleIn(ctx,cx,cy,r*.76,color,'white',1.5);
+    const pearl=ctx.createRadialGradient(cx-r*.23,cy-r*.36,0,cx,cy,r*.8);
+    pearl.addColorStop(0,'#ffffff');pearl.addColorStop(.48,color);pearl.addColorStop(1,color+'ca');
+    circleIn(ctx,cx,cy,r*.76,pearl,'white',1.5);
     ctx.shadowBlur=0;
     labelIn(ctx,n.index!==null&&n.kind<2?'★':['✦','♪','♥','Ⅱ'][n.kind],cx,cy+r*.23,r*.68,'#274e57');
 }
@@ -143,7 +184,9 @@ drawLegend();
 function target(x,y,r,active){
   g.save();
   g.shadowColor=active?'#85ebce':'#061d26';
-  g.shadowBlur=active?18:5;
+  if(active&&!reduce.matches)r*=.93;
+  g.shadowBlur=active?20:5+Math.min(combo,100)*.12;
+  if(combo>=10&&!active)g.shadowColor=combo>=50?'#ffbfce':'#99e9d8';
   circle(x,y,r,active?'#a9f4df':'#0a2029','#f5fffc',Math.max(3,r*.075));
   g.shadowBlur=0;
   circle(x,y,r-6,'transparent',active?'#387969':'#78b8b999',1.5);
@@ -151,17 +194,25 @@ function target(x,y,r,active){
 }
 function stage(t){
   // Leave room below the rings for thumbs to land without touching the video.
-  const line=h*.83;
-  const radius=Math.min(w*.12,h*.092);
+  const line=h*Number(position.value);
+  const radius=Math.min(w*.12,h*.09);
   // Keep closely spaced notes distinct on short screens.
-  const r=Math.min(radius*.84,(line-75)*.095);
+  const r=Math.min(radius*.84,(line-75)*.095*Number(speed.value));
   const x=i=>w*(i?.83:.17);
-  const y=at=>line-(at-t)*(line-75)/[1.8,1.5,1.28][mode];
+  const y=at=>line-(at-t)*Number(speed.value)*(line-75)/[1.8,1.5,1.28][mode];
   [score().toLocaleString(),combo,accuracy()].forEach((value,i)=>{
     if(hud[i].textContent!==String(value))hud[i].textContent=value;
   });
   box(0,64,w,3,0,'#ffffff22');
-  box(0,64,w*Math.max(0,Math.min(1,(t-from)/(to-from))),3,0,'#a6eadc');
+  const progress=g.createLinearGradient(0,0,w,0);
+  progress.addColorStop(0,'#90eacf');progress.addColorStop(1,'#ffa7bf');
+  box(0,64,w*Math.max(0,Math.min(1,(t-from)/(to-from))),3,0,progress);
+  if(!reduce.matches){
+    const cx=w*(.5+.32*Math.sin(t*.52)),cy=h*.44;
+    const glow=g.createRadialGradient(cx,cy,0,cx,cy,h*.55);
+    glow.addColorStop(0,notes.some(n=>n.hold&&!n.done)?'#77efc761':'#a3c8e71c');
+    glow.addColorStop(1,'#abcfff00');box(0,68,w,h-68,0,glow);
+  }
   const pressed=[...held.values()];
   for(let i=0;i<2;i++){
     const cx=x(i);
@@ -179,30 +230,47 @@ function stage(t){
   for(const n of notes){
     const cy=n.hold?line:y(n.t),cx=x(n.lane);
     if(n.done||cy<68-r)continue;
+    if(n.kind===2&&n.lane===0){
+      const link=g.createLinearGradient(cx,0,x(1),0);
+      link.addColorStop(0,'#ffa7bfa8');link.addColorStop(.5,'#ffa7bf0a');link.addColorStop(1,'#ffa7bfa8');
+      box(cx,cy-1,x(1)-cx,2,1,link);
+    }
     drawNote(g,n,cx,cy,r,n.end?Math.max(0,cy-y(n.end)):0);
   }
-  bursts=bursts.filter(b=>t-b.t<.4);
+  const palette=['#ffeba7','#8ff6db','#a7d9ff','#ff91ab'];
+  bursts=bursts.filter(b=>t-b.t<.42);
   for(const b of bursts){
+    const f=Math.max(0,(t-b.t)/.42),color=palette[b.grade];
     g.save();
-    g.beginPath();
-    g.rect(b.lane?w*.67:0,0,w*.33,h);
-    g.clip();
-    const f=(t-b.t)/.4;
-    g.globalAlpha=1-f;
-    for(let i=0;i<10;i++){
-      const a=i*Math.PI/5;
-      g.beginPath();g.ellipse(x(b.lane)+Math.cos(a)*r*(.8+f),line+Math.sin(a)*r*(.8+f)-f*36,4,9,a+f*3,0,Math.PI*2);
-      g.fillStyle=i%2?'#ffdfeb':'#ffedc7';g.fill();
+    g.beginPath();g.rect(b.lane?w*.68:0,68,w*.32,h-68);g.clip();
+    g.globalAlpha=(1-f)*.9;
+    circle(x(b.lane),line,radius*(reduce.matches?1:.91+f*.55),'transparent',color,3);
+    if(!reduce.matches&&b.grade!==3){
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4,d=radius*(.83+f*.76);
+        label(b.grade===0?'✦':'·',x(b.lane)+Math.cos(a)*d,line+Math.sin(a)*d+4,15,color);
+      }
     }
     g.restore();
   }
   g.restore();
   drawCue(t);
-  // Keep the HUD counter on compact screens instead of repeating it over the chant.
-  if(combo>1&&(h>=500||call.hidden)){
-    label(combo,w/2,h*.50,Math.min(36,h*.068));label('COMBO',w/2,h*.50+16,10,'#c4dedc');
+  const age=t-celebration?.t;
+  if(age>=0&&age<(celebration.final?2.5:.85)&&!reduce.matches){
+    g.save();
+    g.globalAlpha=1-age/(celebration.final?2.5:.85);
+    for(let i=0;i<(celebration.final?44:12);i++){
+      const [a,b,c]=stars[i];
+      label('✦',w*a,70+((b+age*.21)%1)*(h-70),9+c*16,i%2?'#ffdda4':'#ffafc5');
+    }
+    g.restore();
   }
-  if(feedback&&t-feedback.t<.42)label(labels[feedback.grade],w/2,h*.61,Math.min(21,w*.048),['#fff2ad','#a5ffef','#fff','#ffa7bf'][feedback.grade]);
+  if(combo>1&&(h>=500||call.hidden)){
+    const glow=age>=0&&age<.6&&!reduce.matches;
+    label(combo,w/2,h*.50,Math.min(36,h*.068)*(glow?1+.14*Math.sin(age*5):1),glow?'#ffdf92':'white');
+    label('COMBO',w/2,h*.50+16,10,'#c4dedc');
+  }
+  if(feedback&&t-feedback.t<.42)label(labels[feedback.grade],w/2,h*.61,Math.min(21,w*.048),palette[feedback.grade]);
   if(h>440)label('LOVE ATTACK',w/2,h-16,13);
   label(Math.max(0,Math.ceil(to-t))+'s',w/2,line+6,15,'#bddbdc');
 }
@@ -214,24 +282,72 @@ let charts, cues, from, to, focus=null, generation=0, deadline, previous, lastCu
 const time=()=>clock.read(performance.now())-Number(slider.value)/1000;
 const score=()=>Math.round(points*100000/notes.length);
 const call=$('#call');
+// Group written syllables by vocal attack. Notes can omit attacks on easier levels.
+const phrases={
+  'Feeling love attack!':['Feel','ing ','love ','at','tack!'],
+  'RESCENE!':['RE','SCE','NE!'],
+  'LOVE ATTACK!':['LOVE ','AT','TACK!'],
+  'started':['star','ted'],'waiting for':['waiting ','for'],
+  'With me, With me':['With ','me, ','With ','me'],
+  'Ambergris':['Am','ber','gris'],'Beautiful':['Beau','ti','ful'],
+  'Fabulous':['Fa','bu','lous'],'On and on':['On ','and ','on'],
+  'I am all you need':['I ','am ','all ','you ','need'],
+  'One, two, three, four':['One, ','two, ','three, ','four']
+};
+function highlight(el,text,count,step){
+  const units=phrases[text]??text.match(/\S\s*/gu)??[];
+  const parts=units.length===count?units:[text];
+  el.replaceChildren(...parts.map((part,i)=>{
+    const unit=document.createElement('em');
+    unit.textContent=part;
+    if(i<step)unit.className='sung';
+    return unit;
+  }));
+}
+let lastFlash,completeAt,celebration;
 function drawCue(t){
   const cue=cues.find((c,i)=>t>=c.taps[0]-beat*2&&t<c.until&&
     (!cues[i+1]||t<cues[i+1].taps[0]-.18));
-  const step=cue?.taps.filter(at=>t>=at).length;
-  if(cue===lastCue&&step===lastStep)return;
-  lastCue=cue;lastStep=step;
+  const step=cue?.attacks.filter(at=>t>=at).length;
+  const done=cue&&completeAt===cue;
+  if(cue===lastCue&&step===lastStep&&done===lastFlash)return;
+  lastCue=cue;lastStep=step;lastFlash=done;
   call.hidden=!cue;
   if(!cue)return;
-  call.classList.toggle('now',step>0);
-  $('#call small').textContent=step?'一起喊':'準備';
-  $('#call b').textContent=cue.text;
-  $('#call span').textContent=$('#reading').checked?cue.phoneticZh||'':'';
-  $('#call div').replaceChildren(...cue.taps.map((_,i)=>{
+  call.classList.toggle('done',done);
+  $('#call small').textContent=done?'♥ 完整應援':step?'一起喊':'準備';
+  highlight($('#call b'),cue.text,cue.attacks.length,step);
+  const reading=cue.phoneticZh||(cue.text==='RESCENE!'?'李 森 呢':'');
+  highlight($('#call span'),$('#reading').checked?reading:'',cue.attacks.length,step);
+  $('#call div').replaceChildren(...cue.taps.map(at=>{
     const dot=document.createElement('i');
-    if(i<step)dot.className='lit';
+    if(at<=t)dot.className='lit';
     return dot;
   }));
 }
+let catalog=[],trackIndex=0,swipe;
+function selectSong(index){
+  if(!catalog.length)return;
+  trackIndex=(index+catalog.length)%catalog.length;
+  const song=catalog[trackIndex],ready=song.chant.videoId===videoId;
+  $('#number').textContent=String(trackIndex+1).padStart(2,'0')+'　/　'+catalog.length;
+  $('#album').classList.toggle('locked',!ready);
+  $('#home h1').textContent=song.title;
+  $('#home .meta').textContent='FANCHANT　 /　'+song.chant.cues.length+' 句應援';
+  $('.timing').textContent=ready?'112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS':'尚未製譜　 ·　 暫未開放';
+  $('.choices').hidden=!ready;
+  $('#available').hidden=ready;
+}
+$('#next').onclick=()=>selectSong(trackIndex+1);
+$('#prev').onclick=()=>selectSong(trackIndex-1);
+$('#available').onclick=()=>selectSong(catalog.findIndex(s=>s.chant.videoId===videoId));
+$('#album').onpointerdown=e=>{
+  swipe=e.clientX;
+  e.currentTarget.setPointerCapture(e.pointerId);
+};
+$('#album').onpointerup=e=>{
+  if(Math.abs(e.clientX-swipe)>45)selectSong(trackIndex+Math.sign(swipe-e.clientX));
+};
 function showTracks(){
   const choices=$('.choices');
   choices.replaceChildren();
@@ -243,11 +359,14 @@ function showTracks(){
   });
 }
 function panel(title,msg){
+  lock?.release();lock=null;
+  $('#share').hidden=state!=='result';
+  $('#overlay').classList.toggle('result',state==='result');
   $('#sync').hidden=true;
   $('main').classList.remove('active');
   call.hidden=true;
   $('#overlay').hidden=false;
-  $('h2').textContent=title;
+  $('#overlay h2').textContent=title;
   $('#details').textContent=msg;
   $('#practice').hidden=true;
   lastCue=null;
@@ -276,7 +395,7 @@ function fail(msg){
   }
 }
 let waitingSince;
-function waitForPlay(message){
+function waitForPlay(message,delay=800){
   if(state!=='waiting')waitingSince=performance.now();
   state='waiting';
   clock.reset();
@@ -287,7 +406,7 @@ function waitForPlay(message){
     if(state!=='waiting')return;
     $('#sync').textContent=message+' · 點此播放';
     $('#sync').hidden=false;
-  },800);
+  },delay);
 }
 let retryAt, retryCount, retryAnchor;
 function playVideo(){
@@ -333,6 +452,10 @@ function retryStream(){
 }
 async function startRound(practice=null,reconnecting=false){
   disconnect();
+  if(sound.checked&&window.AudioContext){
+    try{audioCtx??=new AudioContext();audioCtx.resume().catch(()=>{})}catch{}
+  }
+  completeAt=celebration=null;
   const token=generation;
   focus=practice;
   const track=charts[mode];
@@ -354,23 +477,27 @@ async function startRound(practice=null,reconnecting=false){
   previous=undefined;feedback=null;bursts=[];held.clear();clock.reset();
   state='loading';
   $('#home').hidden=true;$('aside').hidden=false;
+  $('#overlay .meta').textContent='RESCENE　 /　 LOVE ATTACK';
   $('#status').textContent=practice?'應援練習':levels[mode];
   const local=$('#source').value==='local';
-  panel('LOVE ATTACK',reconnecting?'正在重新連接 YouTube，已保留成績':local?'載入本機影片…':'正在連接 YouTube…');
+  // Draw the game before awaiting the player, including on restart and reconnect.
+  $('#overlay').hidden=$('#sync').hidden=call.hidden=true;
+  $('#overlay').classList.remove('result');
+  $('#share').onclick=null;
+  lastCue=null;
+  $('main').classList.add('active');
+  resize();
+  g.clearRect(0,0,w,h);
+  stage(seek-1.6);
   $('#again').textContent=practice?'再練這段':'重新開始';
   deadline=setTimeout(()=>{if(state==='loading')fail('影片載入逾時')},20000);
   const guard=fn=>event=>{if(token===generation)fn(event)};
   try{
     const connect=local?localPreview:createPlayer;
-    player=await connect($('#yt'),{
+    const connected=await connect($('#yt'),{
       onReady:guard(e=>{
         if(state!=='loading')return;
-        clearTimeout(deadline);
-        $('#overlay').hidden=true;
-        $('main').classList.add('active');
-        resize();
-        stage(seek-1.6);
-        waitForPlay('影片同步中');
+        waitForPlay('影片同步中',2500);
         e.target.loadVideoById({videoId,startSeconds:seek-1.6});
       }),
       onStateChange:guard(changed),
@@ -381,7 +508,48 @@ async function startRound(practice=null,reconnecting=false){
         fail(local?'無法播放本機影片':e.data===5?'YouTube 播放失敗（5）'+($('#backup').hidden?'，請重試或換瀏覽器':'，可回選單選本機同版影片'):'YouTube 播放錯誤 '+e.data+'，請確認影片可嵌入及網路連線');
       })
     });
+    if(token===generation)player=connected;
+    else connected?.destroy();
   }catch(error){if(token===generation)fail(error.message)}
+}
+function offerCard(rank,total,complete){
+  const share=$('#share');
+  share.textContent='儲存成績圖';
+  const card=document.createElement('canvas');
+  card.width=1080;card.height=1920;
+  const ctx=card.getContext('2d');
+  const bg=ctx.createLinearGradient(0,0,1080,1920);
+  bg.addColorStop(0,'#101f2b');bg.addColorStop(.55,'#305962');bg.addColorStop(1,'#122834');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
+  for(const [x,y,s] of stars)circleIn(ctx,x*1080,y*1920,s*3,'#fffbe076');
+  const text=(str,y,size,color='#f9f8ed',font='600 '+size+'px Arial')=>{
+    ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,540,y,950);
+  };
+  text('RESCENE',175,80,'#fff','italic 80px Georgia');
+  text('F A N C H A N T     /     R E P L A Y',255,26,'#9cded0');
+  text('LOVE ATTACK',555,108,'#fff','italic 108px Georgia');
+  text(levels[mode]+'   ✦   '+rank,670,44,'#ffddaa');
+  text(total.toLocaleString(),925,156);
+  text('ACCURACY   '+accuracy()+'     /     MAX COMBO   '+maxCombo,1045,35,'#b4efdf');
+  text('完整應援    '+complete+' / '+cues.length+' 句',1210,50);
+  labels.forEach((name,i)=>text(name+'     '+counts[i],1340+i*74,38));
+  text('✦',1725,55,'#ffced3');
+  text('allenka.com/game/rhythm/rescene/',1810,32,'#9cded0');
+  const download=()=>{
+    const a=document.createElement('a');
+    a.download='LOVE-ATTACK-'+levels[mode]+'-'+total+'.png';
+    a.href=card.toDataURL('image/png');a.click();
+  };
+  share.onclick=download;
+  if(navigator.canShare)card.toBlob(blob=>{
+    if(!blob||state!=='result'||share.onclick!==download)return;
+    const file=new File([blob],'LOVE-ATTACK.png',{type:'image/png'});
+    if(!navigator.canShare({files:[file]}))return;
+    share.textContent='分享成績圖';
+    share.onclick=()=>navigator.share({files:[file]}).catch(e=>{
+      if(e.name!=='AbortError')download();
+    });
+  });
 }
 function finish(){
   state='result';player.pauseVideo();held.clear();
@@ -391,16 +559,22 @@ function finish(){
   const missed=chant.filter(n=>n.grade===3);
   const mistakes=new Set(missed.map(n=>n.index));
   const rank=total===1000000?'ALL PERFECT':!counts[3]?'FULL COMBO':total>=950000?'S':total>=850000?'A':total>=700000?'B':'C';
-  panel(focus===null?rank:'接續練習',[
+  const title=focus===null?rank:'接續練習';
+  panel(title,[
     levels[mode]+'　✦　'+total.toLocaleString(),
     'MAX COMBO '+maxCombo+'　'+accuracy(),
     '應援命中 '+(chant.length-missed.length)+' / '+chant.length+'　完整 '+(cues.length-mistakes.size)+' / '+cues.length+' 句',
     labels.map((s,i)=>s+' '+counts[i]).join('　')
   ].join('\n'));
+  offerCard(title,total,cues.length-mistakes.size);
 }
 $('#sync').onclick=playVideo;
 $('#again').onclick=()=>startRound(focus);
-$('#exit').onclick=$('#menu').onclick=()=>{
+$('#exit').onclick=$('#menu').onclick=returnHome;
+function returnHome(){
+  lock?.release();lock=null;
+  $('#overlay').classList.remove('result');
+  $('#share').onclick=null;
   state='home';disconnect();
   held.clear();
   $('main').classList.remove('active');
@@ -408,7 +582,7 @@ $('#exit').onclick=$('#menu').onclick=()=>{
   $('aside').hidden=$('#overlay').hidden=true;
   $('#home').hidden=false;$('#status').textContent='REPLAY　/　DUO';
   showTracks();
-};
+}
 // Suspend scoring when the browser backgrounds the video.
 document.onvisibilitychange=()=>{
   if(document.hidden&&(state==='play'||state==='waiting')){
@@ -445,7 +619,7 @@ function frame(now){
     previous=raw;
     if(state!=='play'){
       clearTimeout(deadline);
-      state='play';$('#sync').hidden=$('#overlay').hidden=true;
+      state='play';keepAwake();$('#sync').hidden=$('#overlay').hidden=true;
       resize();
     }
   }
@@ -455,12 +629,33 @@ function frame(now){
   if(t>=to&&raw>=to-.1)return finish();
   g.clearRect(0,0,w,h);
   for(const [x,y,s] of stars){
-    g.globalAlpha=.52+.4*Math.sin(now*.002+s*55);
+    g.globalAlpha=.52+.4*Math.sin((reduce.matches?0:now*.002)+s*55);
     box(x*w,y*h,s*2,s*2,1,'white');
   }
   g.globalAlpha=1;stage(t);
 }
 requestAnimationFrame(frame);
+// Check the published build only at the menu. Never interrupt a round.
+const buildVersion=new URL(import.meta.url).searchParams.get('v');
+async function checkVersion(){
+  if(!buildVersion||state!=='home'||document.hidden)return;
+  const token=generation;
+  try{
+    const url=new URL('version.json',import.meta.url);
+    url.searchParams.set('check',Date.now());
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)return;
+    const {version}=await response.json();
+    const entry=new URL(location.href);
+    if(!/^[a-f0-9]{16}$/.test(version)||version===buildVersion||
+       entry.searchParams.get('v')===version||token!==generation||
+       state!=='home'||document.hidden||$('#options').open)return;
+    entry.searchParams.set('v',version);
+    location.replace(entry);
+  }catch{/* The current game remains usable offline. */}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)checkVersion()});
+checkVersion();
 if(location.host==='127.0.0.1:4179'){
   try{
     const response=await fetch('preview.webm',{method:'HEAD'});
@@ -474,5 +669,7 @@ try{
   const songs=await (await fetch('../../../rescene/songs.json')).json();
   const song=songs.find(s=>s.chant?.videoId===videoId);
   charts=levels.map((_,i)=>build(song,i));
+  catalog=songs.filter(s=>s.hasChant&&s.chant?.cues?.length);
+  selectSong(catalog.indexOf(song));
   showTracks();
 }catch(err){$('.choices').textContent='無法載入應援譜面 · '+err.message}

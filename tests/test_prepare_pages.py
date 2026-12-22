@@ -122,6 +122,39 @@ class CompareTests(unittest.TestCase):
         (game / "shared/app.js").write_text("updated")
         self.assertNotEqual(before, prepare.fingerprint(site))
 
+    def test_rhythm_version_includes_nested_modules_and_shared_assets(self):
+        def build(name, change=None):
+            site = self.root / name
+            game = site / "game/rhythm/rescene"
+            game.mkdir(parents=True)
+            (site / "rescene").mkdir()
+            references = {
+                "index.html": ["style.css", "game.mjs", "pulse-banner.webp"],
+                "game.mjs": ["chart.mjs", "youtube.mjs", "songs.json"],
+                "youtube.mjs": ["chart.mjs"],
+            }
+            for file in (*references, "chart.mjs", "style.css"):
+                shutil.copy2(prepare.ROOT / "game/rhythm/rescene" / file, game / file)
+            for file in ("songs.json", "pulse-banner.webp"):
+                shutil.copy2(prepare.ROOT / "rescene" / file, site / "rescene" / file)
+            if change:
+                with (site / change).open("ab") as output:
+                    output.write(b"\n")
+            prepare.version_rhythm_assets(site)
+            key = "?v=" + json.loads((game / "version.json").read_bytes())["version"]
+            for file, assets in references.items():
+                text = (game / file).read_text(encoding="utf-8")
+                for asset in assets:
+                    self.assertIn(asset + key, text)
+                self.assertNotIn("version.json?v=", text)
+            return key
+
+        initial = build("initial")
+        self.assertEqual(initial, build("unchanged"))
+        self.assertNotEqual(initial, build("chart", "game/rhythm/rescene/chart.mjs"))
+        self.assertNotEqual(initial, build("songs", "rescene/songs.json"))
+        self.assertNotEqual(initial, build("banner", "rescene/pulse-banner.webp"))
+
     def test_remine_versions_follow_assets_without_changing_entry_links(self):
         def build(name, change=None):
             site = self.root / name

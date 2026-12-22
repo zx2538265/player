@@ -9,6 +9,10 @@ try{
    const res=await route.fetch();
    await route.fulfill({response:res,body:await res.text()+`
     window.lanes=()=>[...held.values()];
+    window.finishTest=()=>{
+      for(const n of notes)if(!n.done)judge(n,0,n.t);
+      finish();
+    };
     window.playing=()=>state==="play";
     window.inspectCue=()=>{
       if(!window.playing())throw Error("Expected active game");
@@ -40,8 +44,24 @@ try{
    `});
  });
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/'+(process.argv.includes('--youtube')?'':'#local'));
+ await p.tap('#next');
+ assert.ok(await p.isVisible('#available'));
+ await p.tap('#available');
+ await p.tap('#settings');
+ await p.check('#reading');
+ await p.tap('#options button');
+ await p.evaluate(()=>{
+   window.flashFrames=0;
+   function watch(){
+     if(document.querySelector('#home').hidden&&
+        (!document.querySelector('#overlay').hidden||!document.querySelector('main.active')))window.flashFrames++;
+     if(!window.playing())requestAnimationFrame(watch);
+   }
+   watch();
+ });
  await p.click('.choices button:last-child',{timeout:5000});
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
+ assert.equal(await p.evaluate(()=>window.flashFrames),0);
  assert.equal(await p.locator('#pause,#countdown,#resume').count(),0);
  const errors=[];
  const cdp=await p.context().newCDPSession(p);
@@ -72,10 +92,17 @@ try{
  assert.equal(errors.reduce((a,b)=>a+b),0);
  await p.setViewportSize({width:390,height:844});
  await p.tap('#exit');
+ await p.waitForSelector('#home:not([hidden])',{timeout:2000});
  assert.equal(await p.locator('.choices button:visible').count(),3);
  assert.equal(await p.locator('iframe,video,main.active,#exit:visible,#call:visible').count(),0);
  await p.tap('.choices button:first-child');
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
  assert.equal(await p.locator('#hud b').nth(1).innerText(),'0');
+ await p.evaluate(()=>finishTest());
+ assert.equal(await p.innerText('#overlay h2'),'ALL PERFECT');
+ assert.ok(await p.isVisible('#share'));
+ await p.tap('#menu');
+ await p.tap('#settings');
+ assert.equal(await p.innerText('#options h2'),'遊戲設定');
 }finally{await browser.close()}
 })();

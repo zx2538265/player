@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LOVE ATTACK ✦ RESCENE REPLAY</title>
-<link rel=stylesheet href=style.css>
+<link rel=stylesheet href="style.css">
 <main>
 <button id="sync" hidden></button>
 <canvas></canvas><div id="call" hidden><small></small><b></b><span></span><div></div></div>
@@ -12,21 +12,32 @@
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
 </button></header>
 <section id="home">
-<img class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照">
-<div class="title"><div class="meta">FANCHANT　 /　42 句應援</div>
+<div id="album"><img draggable="false" class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照"></div>
+<nav><button id="prev" aria-label="上一首">‹</button><span id="number"></span><button id="next" aria-label="下一首">›</button></nav>
+<div class="title" aria-live="polite"><div class="meta">FANCHANT　 /　42 句應援</div>
 <h1>LOVE ATTACK</h1>
 <div class="timing">112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS</div></div>
 <div class="controls">
 <div class="choices"><p>載入應援譜面中…</p></div>
-<label id="backup" hidden>應援教學<select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
-<label>顯示中文空耳<input type="checkbox" id="reading" checked></label><label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
-<p id="hint">音符落入圓環時，按鍵盤 ← → 或點螢幕左右半邊<br>金圈跟著喊，愛心雙押，綠色長條按到底</p><div class="legend" aria-label="音符圖例"></div>
+<button id="available" hidden>回到 LOVE ATTACK</button>
+<button id="settings">⚙　遊戲設定</button>
+<dialog id="options">
+<form method="dialog">
+<div class="meta">RESCENE　/　REPLAY</div><h2>遊戲設定</h2>
+<label><span>判定圈位置<small>拇指伸得太遠就選偏低</small></span><select id="position"><option value="0.76">偏高</option><option selected value="0.83">標準</option><option value="0.89">偏低</option></select></label>
+<label><span>落下速度<small>越快越晚出現，歌曲速度不變</small></span><select id="speed"><option value="0.8">0.8×</option><option selected value="1">1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+<label><span>打擊音效<small>按中音符時播放提示音</small></span><input type="checkbox" id="sound"></label>
+<label><span>輕觸震動<small>按中音符時短暫震動</small></span><input type="checkbox" id="vibrate"></label>
+<label id="backup" hidden><span>應援教學<small>選擇影片來源</small></span><select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
+<label><span>中文空耳<small>應援詞下方顯示近似讀音</small></span><input type="checkbox" id="reading" checked></label><label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
+<p>先用 0 ms 跟著喊聲按。總是按晚就往右調，按早就往左調，每次試 10 ms。</p><button class="primary">完成</button></form></dialog>
+<p id="hint">選難度直接開始 · 點右上角房子回首頁<br>音符落入圓環時，按 ← → 或點螢幕左右兩側</p><div class="legend" aria-label="音符圖例"></div>
 </div>
 </section>
 <section id="overlay" hidden>
 <div class="meta">RESCENE　 /　 REPLAY</div>
 <h2></h2><div id="details"></div>
-<button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>
+<button id="share" hidden>儲存成績圖</button><button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>
 </section>
 </main>
 <aside hidden><div class="player"><div id="yt"></div></div></aside>

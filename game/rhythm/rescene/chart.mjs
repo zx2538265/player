@@ -83,7 +83,7 @@ export function build(song,level){
       add(t,side,index,Math.round((t-at(0))*2/beat)%2!==0,release);
       taps.push(t);
     }
-    cues.push({...cue,taps,until:Math.max(cue.end,taps.at(-1)+.18,release??0)});
+    cues.push({...cue,attacks:ms.map(t=>t/1000),taps,until:Math.max(cue.end,taps.at(-1)+.18,release??0)});
   }
   // Reserve the complete vocal phrase at all levels, including the cheer tail.
   if(level){

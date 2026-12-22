@@ -6,11 +6,14 @@ const assert=require('node:assert/strict');
  const p=await b.newPage({viewport:{width:480,height:900},isMobile:true,hasTouch:true});
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
  await p.tap('.choices button:nth-child(2)',{timeout:5000});
- await p.waitForSelector('#countdown',{timeout:12000});
+ await p.waitForSelector('main.active',{timeout:12000});
  const failures=[];
  async function check(name){
    await p.waitForTimeout(500);
    const box=await p.locator('.player').boundingBox(),frame=await p.locator('iframe').boundingBox();
+   const main=await p.locator('main').boundingBox();
+   assert.ok(box.height<=132.1&&Math.abs(box.width/box.height-1.78)<.01);
+   assert.ok(box.width<=236&&box.y>=main.y+main.height-1);
    const video=await p.frameLocator('iframe').locator('video').first().boundingBox({timeout:3000}).catch(()=>null);
    const sizes=[box,frame,video].map(v=>v&&[v.width,v.height,v.x,v.y].map(Math.round));
    console.log(name,JSON.stringify(sizes));
@@ -20,8 +23,7 @@ const assert=require('node:assert/strict');
  await check('start');
  await p.waitForTimeout(3700);
  await check('playing');
- await p.tap('#pause',{timeout:4000});
- await check('pause');
+
  // Simulate inline dimensions and width limits left over from a smaller embed.
  const frame=p.locator('iframe');
  await frame.evaluate(el=>{el.style.width='200px';el.style.height='112.5px';el.style.minHeight='0'});

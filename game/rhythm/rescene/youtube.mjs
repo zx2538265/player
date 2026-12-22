@@ -50,8 +50,9 @@ export function localPreview(target,events){
   const adapter={
     getPlayerState:()=>status,
     getCurrentTime:()=>video.currentTime,
-    cueVideoById({startSeconds}){
+    loadVideoById({startSeconds}){
       video.currentTime=startSeconds;
+      adapter.playVideo();
     },
     playVideo:()=>video.play().catch(()=>events.onAutoplayBlocked()),
     pauseVideo:()=>video.pause(),

@@ -3,11 +3,12 @@ const assert=require('node:assert/strict');
 (async()=>{
 const browser=await chromium.launch({channel:'msedge'});
 try{
- const p=await browser.newPage({viewport:{width:320,height:568}});
+ const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
  p.on('pageerror',err=>console.error(err));
  await p.route('**/game.mjs', async route=>{
    const res=await route.fetch();
    await route.fulfill({response:res,body:await res.text()+`
+    window.lanes=()=>[...held.values()];
     window.playing=()=>state==="play";
     window.inspectCue=()=>{
       if(!window.playing())throw Error("Expected active game");
@@ -40,27 +41,41 @@ try{
  });
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/'+(process.argv.includes('--youtube')?'':'#local'));
  await p.click('.choices button:last-child',{timeout:5000});
- await p.waitForSelector('#countdown',{timeout:5000});
+ await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
+ assert.equal(await p.locator('#pause,#countdown,#resume').count(),0);
  const errors=[];
- for(let cycle=0;cycle<2;cycle++){
-  if(cycle){await p.click('#pause');await p.click('#resume')}
-  const flash=await p.evaluate(async()=>{
-    const q=s=>document.querySelector(s);
-    let white=0,started=false;
-    for(let i=0;i<400;i++){
-      await new Promise(requestAnimationFrame);
-      if(!q('#overlay').hidden||getComputedStyle(q('main>canvas')).visibility==='hidden')white++;
-      if(window.playing()){started=true;break}
-    }
-    if(!started)throw Error('Playback did not start');return white;
-  });
-  console.log('flash frames',flash);errors.push(flash);
- }
- for(const [width,height] of [[320,540],[320,671],[320,741],[320,568],[375,667],[390,844],[1366,768],[1920,1080]]){
+ const cdp=await p.context().newCDPSession(p);
+ const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+ for(const [width,height] of [[320,540],[320,671],[320,741],[320,568],[375,667],[390,844],[430,740],[412,915],[1366,768],[1920,1080]]){
   await p.setViewportSize({width,height});await p.waitForTimeout(100);
+  if(width<=430){
+    const area=await p.locator('main>canvas').boundingBox();
+    assert.equal(area.width,width);
+    const player=await p.locator('.player').boundingBox();
+    assert.ok(Math.abs(area.height+player.height-height)<1);
+    assert.ok(player.height<=112.5&&player.width<=200);
+    const ringY=area.height*.83;
+    assert.ok(ringY/height>.67&&ringY/height<.75);
+    const points=(x,y)=>[{x,y,id:1},{x:width-x,y,id:2}];
+    await touch('touchStart',points(width*.17,ringY));
+    assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
+    await touch('touchMove',points(24,area.height*.32));
+    await touch('touchMove',points(120,area.height*.95));
+    assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
+    assert.deepEqual(await p.evaluate(()=>[scrollX,scrollY,visualViewport.scale]),[0,0,1]);
+    await touch('touchEnd',[]);
+    assert.deepEqual(await p.evaluate(()=>lanes()),[]);
+  }
   const result=await p.evaluate(()=>inspectCue());
   console.log(width,height,JSON.stringify(result));errors.push(result.count);
  }
  assert.equal(errors.reduce((a,b)=>a+b),0);
+ await p.setViewportSize({width:390,height:844});
+ await p.tap('#exit');
+ assert.equal(await p.locator('.choices button:visible').count(),3);
+ assert.equal(await p.locator('iframe,video,main.active,#exit:visible,#call:visible').count(),0);
+ await p.tap('.choices button:first-child');
+ await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
+ assert.equal(await p.locator('#hud b').nth(1).innerText(),'0');
 }finally{await browser.close()}
 })();

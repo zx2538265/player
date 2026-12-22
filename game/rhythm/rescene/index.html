@@ -4,15 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LOVE ATTACK ✦ RESCENE REPLAY</title>
 <link rel=stylesheet href=style.css>
-<aside hidden>
-<div class="player"><div id="yt"></div></div>
-
-</aside>
 <main>
 <button id="sync" hidden></button>
-<div id="countdown" hidden role="status"><span>準備開始</span><b>3</b></div>
 <canvas></canvas><div id="call" hidden><small></small><b></b><span></span><div></div></div>
-<header><strong>RESCENE</strong><span id="status">REPLAY　/　DUO</span><div id="hud"><span>SCORE<b>0</b></span><span>COMBO<b>0</b></span><span>ACCURACY<b>100%</b></span></div><button id="pause" hidden aria-label="暫停">Ⅱ</button></header>
+<header><strong>RESCENE</strong><span id="status">REPLAY　/　DUO</span><div id="hud"><span>SCORE<b>0</b></span><span>COMBO<b>0</b></span><span>ACCURACY<b>100%</b></span></div>
+<button id="exit" aria-label="回到遊戲首頁" title="回到遊戲首頁">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+</button></header>
 <section id="home">
 <img class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照">
 <div class="title"><div class="meta">FANCHANT　 /　42 句應援</div>
@@ -28,9 +26,9 @@
 <section id="overlay" hidden>
 <div class="meta">RESCENE　 /　 REPLAY</div>
 <h2></h2><div id="details"></div>
-<button class="primary" id="resume">繼續遊戲</button>
 <button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>
 </section>
 </main>
+<aside hidden><div class="player"><div id="yt"></div></div></aside>
 <script type="module" src="game.mjs"></script>
 </html>

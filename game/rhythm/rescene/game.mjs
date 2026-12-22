@@ -63,15 +63,22 @@ window.onkeydown=e=>{
   const lane=keyLanes.get(e.code);
   if(lane!==undefined)e.preventDefault();
   if(e.repeat)return;
-  if(e.key==='Escape'){pause();return}
   if(lane!==undefined)press(e.code,lane);
 };
 window.onkeyup=e=>release(e.code);
+// Keep two independent pointers even when fingers slide across the lane boundary.
+for(const name of ['touchmove','gesturestart','gesturechange','gestureend']){
+  document.addEventListener(name,e=>{
+    if($('main').classList.contains('active')&&e.cancelable)e.preventDefault();
+  },{passive:false});
+}
+canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
+  e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   press(e.pointerId,Number(e.offsetX>=w/2));
 };
-canvas.onpointerup=canvas.onpointercancel=e=>release(e.pointerId);
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>release(e.pointerId);
 function update(t){
   for(const n of notes){
     if(n.done)continue;
@@ -133,25 +140,22 @@ function drawLegend(){
   });
 }
 drawLegend();
-function bottle(x,y,r,active,key){
-  g.save();g.translate(x,y);g.scale(r/40,r/40);
-  const glass=g.createLinearGradient(-44,0,44,0);
-  for(const [pos,c] of [[0,'#f5ffffba'],[.1,'#96e2dc44'],[.55,'#35777f55'],[.85,'#ffffff77'],[1,'#dcffffdd']])glass.addColorStop(pos,c);
-  box(-18,34,36,23,4,glass);
-  box(-23,42,46,6,2,'#f8dda9');
-  box(-44,53,88,65,15,glass);
-  box(-39,68,78,44,10,active?'#a4f3dc':'#89d5ce87');
-  box(-27,66,54,36,2,'#f9faf0');
-  label(key,0,91,21,'#244a53');
-  box(-36,61,3,39,2,'#ffffffad');
-  circle(0,0,40,active?'#bbf6ed':'#0c2835ed','#f3fff9',3);
-  circle(0,0,33,'transparent','#abdfd4aa');
-  label('✦',0,8,23,active?'#264457':'#cefff1');
+function target(x,y,r,active){
+  g.save();
+  g.shadowColor=active?'#85ebce':'#061d26';
+  g.shadowBlur=active?18:5;
+  circle(x,y,r,active?'#a9f4df':'#0a2029','#f5fffc',Math.max(3,r*.075));
+  g.shadowBlur=0;
+  circle(x,y,r-6,'transparent',active?'#387969':'#78b8b999',1.5);
   g.restore();
 }
 function stage(t){
-  const r=Math.min(w*.102,h*.049),line=h*.745;
-  const x=i=>w*(i?.78:.22);
+  // Leave room below the rings for thumbs to land without touching the video.
+  const line=h*.83;
+  const radius=Math.min(w*.12,h*.092);
+  // Keep closely spaced notes distinct on short screens.
+  const r=Math.min(radius*.84,(line-75)*.095);
+  const x=i=>w*(i?.83:.17);
   const y=at=>line-(at-t)*(line-75)/[1.8,1.5,1.28][mode];
   [score().toLocaleString(),combo,accuracy()].forEach((value,i)=>{
     if(hud[i].textContent!==String(value))hud[i].textContent=value;
@@ -161,11 +165,14 @@ function stage(t){
   const pressed=[...held.values()];
   for(let i=0;i<2;i++){
     const cx=x(i);
-    const grad=g.createLinearGradient(0,70,0,line);
-    grad.addColorStop(0,'#ffffff02');grad.addColorStop(1,pressed.includes(i)?'#b8ffec55':'#9ae9da1f');
-    box(cx-r*1.34,68,r*2.68,line-68,r,grad);
+    const active=pressed.includes(i);
+    const laneWidth=w*.27;
+    const grad=g.createLinearGradient(0,68,0,line);
+    grad.addColorStop(0,'#a1d9dd10');
+    grad.addColorStop(1,active?'#85ebce55':'#9ae9da24');
+    box(cx-laneWidth/2,68,laneWidth,line-68+radius,radius,grad);
     box(cx,80,1,line-80,0,'#defcff25');
-    bottle(cx,line,r,pressed.includes(i),i===0?'←':'→');
+    target(cx,line,radius,active);
   }
   g.save();
   g.beginPath();g.rect(0,68,w,h-68);g.clip();
@@ -190,7 +197,6 @@ function stage(t){
     g.restore();
   }
   g.restore();
-  if(state==='countdown')return;
   drawCue(t);
   // Keep the HUD counter on compact screens instead of repeating it over the chant.
   if(combo>1&&(h>=500||call.hidden)){
@@ -236,18 +242,19 @@ function showTracks(){
     choices.append(button);
   });
 }
-function panel(title,msg,resume=false){
+function panel(title,msg){
   $('#sync').hidden=true;
-  $('#countdown').hidden=true;
-  $('#pause').hidden=call.hidden=true;
+  $('main').classList.remove('active');
+  call.hidden=true;
   $('#overlay').hidden=false;
   $('h2').textContent=title;
   $('#details').textContent=msg;
-  $('#resume').hidden=!resume;
   $('#practice').hidden=true;
   lastCue=null;
 }
+let resumeOnReturn=false;
 function disconnect(){
+  resumeOnReturn=false;
   generation++;clearTimeout(deadline);
   player?.destroy();player=null;
   $('.player').replaceChildren(Object.assign(document.createElement('div'),{id:'yt'}));
@@ -275,7 +282,6 @@ function waitForPlay(message){
   clock.reset();
   clearTimeout(deadline);
   // Keep the frozen lanes visible until the first advancing playback sample.
-  $('#countdown').hidden=true;
   $('#sync').hidden=true;
   deadline=setTimeout(()=>{
     if(state!=='waiting')return;
@@ -283,22 +289,7 @@ function waitForPlay(message){
     $('#sync').hidden=false;
   },800);
 }
-let countdownEnd, retryAt, retryCount, retryAnchor;
-function countdown(){
-  clearTimeout(deadline);
-  state='countdown';
-  $('#overlay').hidden=true;
-  $('#pause').hidden=false;
-  $('#countdown').hidden=false;
-  $('#countdown span').textContent=retryAt!==undefined?'重新連線成功':previous===undefined?'準備開始':'準備繼續';
-  $('#countdown b').textContent='3';
-  resize();
-  // Show the frozen lanes so the player can see which side comes next.
-  g.clearRect(0,0,w,h);
-  stage(previous===undefined?(retryAt??from)-1.6:previous-Number(slider.value)/1000);
-  countdownEnd=performance.now()+3000;
-  if(document.hidden)pause();
-}
+let retryAt, retryCount, retryAnchor;
 function playVideo(){
   waitForPlay('影片同步中');
   player.playVideo();
@@ -310,26 +301,22 @@ function freeze(){
     n.hold.regrabBy=previous-Number(slider.value)/1000+.45;
   }
 }
-function pause(){
-  if(!['play','waiting','countdown'].includes(state))return;
-  state='paused';freeze();player.pauseVideo();
-  panel('PAUSED',notes.some(n=>n.hold&&!n.done)?'繼續後請再按住長條':'已暫停，準備好就繼續',true);
-  $('#resume').textContent='繼續遊戲';
-}
 function changed(event){
-  if(!['play','waiting','paused'].includes(state)){
+  if(!['play','waiting'].includes(state)){
     if(event.data===1)event.target.pauseVideo();
+    return;
+  }
+  if(event.data===1&&document.hidden){
+    resumeOnReturn=true;
+    event.target.pauseVideo();
     return;
   }
   if(event.data===0){
     if(previous>=to-.45&&notes.every(n=>n.done))finish();
     else fail('影片提前結束');
-  }else if(event.data===2&&state==='play')pause();
-  else if(event.data===3&&state==='play'){
-    freeze();waitForPlay('影片緩衝中，判定已暫停');
-  }else if(event.data===1&&state==='paused'){
-    event.target.pauseVideo();
-    countdown();
+  }else if((event.data===2||event.data===3)&&state==='play'){
+    freeze();
+    waitForPlay(event.data===2?'影片已停止':'影片緩衝中，判定已暫停');
   }
 }
 function retryStream(){
@@ -379,8 +366,12 @@ async function startRound(practice=null,reconnecting=false){
       onReady:guard(e=>{
         if(state!=='loading')return;
         clearTimeout(deadline);
-        e.target.cueVideoById({videoId,startSeconds:seek-1.6});
-        countdown();
+        $('#overlay').hidden=true;
+        $('main').classList.add('active');
+        resize();
+        stage(seek-1.6);
+        waitForPlay('影片同步中');
+        e.target.loadVideoById({videoId,startSeconds:seek-1.6});
       }),
       onStateChange:guard(changed),
       onPlaybackRateChange:guard(e=>{if(e.data!==1)fail('請以正常速度播放')}),
@@ -407,27 +398,32 @@ function finish(){
     labels.map((s,i)=>s+' '+counts[i]).join('　')
   ].join('\n'));
 }
-$('#pause').onclick=pause;
 $('#sync').onclick=playVideo;
-$('#resume').onclick=()=>state==='paused'?countdown():playVideo();
 $('#again').onclick=()=>startRound(focus);
-$('#menu').onclick=()=>{
+$('#exit').onclick=$('#menu').onclick=()=>{
   state='home';disconnect();
+  held.clear();
+  $('main').classList.remove('active');
+  $('#sync').hidden=call.hidden=true;
   $('aside').hidden=$('#overlay').hidden=true;
   $('#home').hidden=false;$('#status').textContent='REPLAY　/　DUO';
   showTracks();
 };
-document.onvisibilitychange=()=>{if(document.hidden)pause()};
+// Suspend scoring when the browser backgrounds the video.
+document.onvisibilitychange=()=>{
+  if(document.hidden&&(state==='play'||state==='waiting')){
+    resumeOnReturn=true;
+    if(state==='play')freeze();
+    waitForPlay('影片同步中');player.pauseVideo();
+  }else if(!document.hidden&&resumeOnReturn&&state==='waiting'){
+    resumeOnReturn=false;waitingSince=performance.now();playVideo();
+  }
+};
 new ResizeObserver(resize).observe(canvas);
 
 function frame(now){
   requestAnimationFrame(frame);
-  if(state==='countdown'){
-    const left=Math.ceil((countdownEnd-now)/1000);
-    if(left<=0)playVideo();
-    else if($('#countdown b').textContent!==String(left))$('#countdown b').textContent=left;
-    return;
-  }
+  if(document.hidden)return;
   if(state==='waiting'&&now-waitingSince>12000&&$('#source').value!=='local'){
     if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
     return;
@@ -449,8 +445,7 @@ function frame(now){
     previous=raw;
     if(state!=='play'){
       clearTimeout(deadline);
-      state='play';$('#sync').hidden=$('#overlay').hidden=true;$('#pause').hidden=false;
-      $('#pause').focus({preventScroll:true});
+      state='play';$('#sync').hidden=$('#overlay').hidden=true;
       resize();
     }
   }

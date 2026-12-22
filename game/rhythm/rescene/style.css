@@ -4,11 +4,11 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:15px Arial,"Microsoft JhengHei",sans-serif;user-select:none}
 main{margin:auto;position:relative;width:min(100%,510px);height:100vh;height:100dvh;min-height:510px;isolation:isolate;background:var(--surface);box-shadow:0 12px 42px #2945510c}
 main>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1;visibility:hidden}
-main:has(#pause:not([hidden])){background:linear-gradient(#11272e,#254956 54%,#11272e);color:white}
-main:has(#pause:not([hidden]))>canvas{visibility:visible}
+main.active{background:linear-gradient(#11272e,#254956 54%,#11272e);color:white}
+main.active>canvas{visibility:visible}
 header{position:absolute;top:max(10px,env(safe-area-inset-top));left:6%;right:6%;height:48px;display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1.5px;border-bottom:1px solid var(--line)}
 strong{font:italic 23px Georgia,serif;letter-spacing:-1px}
-header:has(#pause:not([hidden])){border:none;letter-spacing:1px}
+main.active header{border:none;letter-spacing:1px}
 section,.controls{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2dvh,22px)}
 section{height:100%;padding:64px 6% max(12px,env(safe-area-inset-bottom));text-align:center}
 .banner{width:100%;max-height:24dvh;object-fit:cover;object-position:center 42%;aspect-ratio:2.5;border-radius:12px}
@@ -29,7 +29,6 @@ label{display:flex;align-items:center;gap:10px}
 input{accent-color:var(--accent);width:45%;margin:0}
 output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 output{width:55px}
-#pause{width:42px;min-height:40px;color:white;background:#ffffff15;border-color:#ffffff54}
 #details{font:500 15px/1.75 Arial;letter-spacing:1px;white-space:pre-line}
 #details::first-line{font:bold 20px/2 Georgia,serif}
 @media(max-width:370px){strong{font-size:19px}label{gap:6px}p,label{font-size:12px}}
@@ -63,8 +62,8 @@ output{width:55px}
  .legend canvas{height:32px;width:37px}.legend{font-size:11px}
 }
 #hud{display:none}
-header:has(#pause:not([hidden])) :is(strong,#status){display:none}
-header:has(#pause:not([hidden])) #hud{display:flex;justify-content:space-between;width:calc(100% - 58px);text-align:center;color:#bcdcd9;font-size:9px}
+main.active header :is(strong,#status){display:none}
+main.active header #hud{display:flex;justify-content:space-between;width:100%;text-align:center;color:#bcdcd9;font-size:9px}
 #hud b{display:block;font:600 18px/1.6 Arial;letter-spacing:0;color:white;font-variant-numeric:tabular-nums}
 @media(max-height:750px){
  .choices button{min-height:42px}
@@ -80,12 +79,33 @@ header:has(#pause:not([hidden])) #hud{display:flex;justify-content:space-between
  #hud b{font-size:15px}
 }
 
-body{width:min(100%,clamp(360px,54dvh,480px));margin:auto;--video:clamp(200px,56.25vw,30.375dvh)}
-aside,.player{width:100%;height:min(270px,var(--video));background:#11272e}
-aside:not([hidden])+main{height:calc(100dvh - min(270px,var(--video)));min-height:340px}
-.player{position:relative}
+body{width:min(100%,clamp(360px,54dvh,480px));margin:auto;--scale:.66;--video:calc(200px * var(--scale))}
+@media(max-width:600px),(pointer:coarse) and (orientation:portrait){
+ body,main{width:100%}
+ body{--scale:.56}
+ @media(max-height:740px){body{--scale:.5}}
+ @media(max-height:580px){body{--scale:.46}}
+ body:has(aside:not([hidden])){min-height:100dvh}
+ #home{padding-top:max(64px,calc(env(safe-area-inset-top) + 50px))}
+}
+body:has(aside:not([hidden])) main{height:calc(100dvh - var(--video) - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0}
+body:has(aside:not([hidden])){padding-top:env(safe-area-inset-top);background:#11272e}
+aside{height:var(--video);background:#11272e;display:flex;justify-content:center;overflow:hidden}
+/* Keep a stable 16:9 iframe viewport while fitting the entire player in the footer. */
+.player{position:relative;flex:none;width:356px;height:200px;transform-origin:top center;transform:scale(var(--scale))}
+html:has(main.active),body:has(main.active){overflow:hidden;overscroll-behavior:none;touch-action:none}
+main.active{overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+main.active header{pointer-events:none;top:6px;gap:5%;right:3%}
+#exit{display:none}
+main.active #exit{display:grid;place-items:center;pointer-events:auto;flex:0 0 44px;height:44px;color:#e1f8f5;background:#ffffff0d;border-color:#c8e5e533;border-radius:50%}
+#exit:active{background:#ffffff30}
+@media(orientation:landscape) and (max-height:540px){
+ body:has(aside:not([hidden])){display:flex;width:100%;align-items:center;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ body:has(aside:not([hidden])) main{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));flex:1;width:auto}
+ aside{width:calc(356px * var(--scale))}
+}
 .player>#yt,.player>iframe{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0}
-/* Keep the embed at the track width even if the iframe gets fixed inline dimensions. */
+/* Keep the embed at the player width even if the iframe gets fixed inline dimensions. */
 .player>iframe{
   width:100% !important;height:100% !important;
   max-width:none !important;max-height:none !important;
@@ -125,11 +145,7 @@ a{color:var(--accent);display:inline-block;margin-top:16px;font-size:13px}
  #overlay h2{font-size:22px}
 }
 #source{background:var(--surface);border:1px solid var(--line);padding:5px;color:var(--ink);border-radius:6px}
-#countdown{position:absolute;inset:65px 0 0;z-index:2;display:grid;place-content:center;text-align:center;background:#11272e59;color:white}
-#countdown span{font-size:15px;letter-spacing:3px;color:#cefff1}
-#countdown b{font:italic 86px/1.2 Georgia,serif;text-shadow:0 0 24px #85ebce88}
 #sync{position:absolute;bottom:2px;left:5%;width:90%;background:#15333e;color:white;border-color:#85ebce;font-size:12px}
-main:has(#pause:not([hidden])) header{top:6px}
 #call{line-height:1.15}
 #call div{line-height:10px}
 @media(max-height:680px){#home .controls{gap:4px}}

@@ -88,9 +88,9 @@ body{width:min(100%,clamp(360px,54dvh,480px));margin:auto;--scale:.66;--video:ca
  body:has(aside:not([hidden])){min-height:100dvh}
  #home{padding-top:max(64px,calc(env(safe-area-inset-top) + 50px))}
 }
-body:has(aside:not([hidden])) main{height:calc(100dvh - var(--video) - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0}
+body:has(aside:not([hidden])) main{height:calc(100dvh - var(--video) - env(safe-area-inset-top));min-height:0}
 body:has(aside:not([hidden])){padding-top:env(safe-area-inset-top);background:#11272e}
-aside{height:var(--video);background:#11272e;display:flex;justify-content:center;overflow:hidden}
+aside{height:var(--video);background:#11272e;display:flex;justify-content:center;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
 /* Keep a stable 16:9 iframe viewport while fitting the entire player in the footer. */
 .player{position:relative;flex:none;width:356px;height:200px;transform-origin:top center;transform:scale(var(--scale))}
 html:has(main.active),body:has(main.active){overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -145,7 +145,8 @@ a{color:var(--accent);display:inline-block;margin-top:16px;font-size:13px}
  #overlay h2{font-size:22px}
 }
 #source{background:var(--surface);border:1px solid var(--line);padding:5px;color:var(--ink);border-radius:6px}
-#sync{position:absolute;bottom:2px;left:5%;width:90%;background:#15333e;color:white;border-color:#85ebce;font-size:12px}
+#sync{position:absolute;z-index:2;left:12%;width:76%;top:45%;min-height:56px;border-radius:28px;background:#adf4de;color:#12323a;border:2px solid #edfffa;font-size:17px;box-shadow:0 4px 28px #08242d99}
+#sync small{display:block;font-size:12px;font-weight:400;margin-top:3px}
 #call{line-height:1.15}
 #call div{line-height:10px}
 @media(max-height:680px){#home .controls{gap:4px}}

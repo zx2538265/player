@@ -24,12 +24,10 @@
 <dialog id="options">
 <form method="dialog">
 <div class="meta">RESCENE　/　REPLAY</div><h2>遊戲設定</h2>
-<label><span>判定圈位置<small>拇指伸得太遠就選偏低</small></span><select id="position"><option value="0.76">偏高</option><option selected value="0.83">標準</option><option value="0.89">偏低</option></select></label>
 <label><span>落下速度<small>越快越晚出現，歌曲速度不變</small></span><select id="speed"><option value="0.8">0.8×</option><option selected value="1">1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
-<label><span>打擊音效<small>按中音符時播放提示音</small></span><input type="checkbox" id="sound"></label>
 <label><span>輕觸震動<small>按中音符時短暫震動</small></span><input type="checkbox" id="vibrate"></label>
 <label id="backup" hidden><span>應援教學<small>選擇影片來源</small></span><select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
-<label><span>中文空耳<small>應援詞下方顯示近似讀音</small></span><input type="checkbox" id="reading" checked></label><label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
+<label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
 <p>先用 0 ms 跟著喊聲按。總是按晚就往右調，按早就往左調，每次試 10 ms。</p><button class="primary">完成</button></form></dialog>
 <p id="hint">選難度直接開始 · 點右上角房子回首頁<br>音符落入圓環時，按 ← → 或點螢幕左右兩側</p><div class="legend" aria-label="音符圖例"></div>
 </div>

@@ -5,6 +5,9 @@ const browser=await chromium.launch({channel:'msedge'});
 try{
  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
  p.on('pageerror',err=>console.error(err));
+ await p.addInitScript(()=>{
+   for(const key of ['sound','reading'])localStorage.setItem('replay.chant.v3.xn12KH78Dx4.'+key,'0');
+ });
  await p.route('**/game.mjs', async route=>{
    const res=await route.fetch();
    await route.fulfill({response:res,body:await res.text()+`
@@ -14,6 +17,15 @@ try{
       finish();
     };
     window.playing=()=>state==="play";
+    window.checkDefaults=()=>{
+      const cue=cues.find(c=>c.phoneticZh);
+      drawCue(cue.taps[0]+.05);
+      let sounded=false;
+      const create=audioCtx.createOscillator;
+      audioCtx.createOscillator=function(){sounded=true;return create.call(this)};
+      try{hitSound()}finally{delete audioCtx.createOscillator}
+      return [sounded,$('#call span').textContent===cue.phoneticZh];
+    };
     window.inspectCue=()=>{
       if(!window.playing())throw Error("Expected active game");
       combo=123;
@@ -44,11 +56,12 @@ try{
    `});
  });
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/'+(process.argv.includes('--youtube')?'':'#local'));
+ const warmed=process.argv.includes('--youtube')?await p.waitForSelector('iframe#yt',{state:'attached'}):null;
  await p.tap('#next');
  assert.ok(await p.isVisible('#available'));
  await p.tap('#available');
  await p.tap('#settings');
- await p.check('#reading');
+ assert.equal(await p.locator('#position,#sound,#reading').count(),0);
  await p.tap('#options button');
  await p.evaluate(()=>{
    window.flashFrames=0;
@@ -61,6 +74,7 @@ try{
  });
  await p.click('.choices button:last-child',{timeout:5000});
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
+ assert.deepEqual(await p.evaluate(()=>checkDefaults()),[true,true]);
  assert.equal(await p.evaluate(()=>window.flashFrames),0);
  assert.equal(await p.locator('#pause,#countdown,#resume').count(),0);
  const errors=[];
@@ -74,8 +88,8 @@ try{
     const player=await p.locator('.player').boundingBox();
     assert.ok(Math.abs(area.height+player.height-height)<1);
     assert.ok(player.height<=112.5&&player.width<=200);
-    const ringY=area.height*.83;
-    assert.ok(ringY/height>.67&&ringY/height<.75);
+    assert.ok(Math.abs(player.y+player.height-height)<1);
+    const ringY=area.height*.89;
     const points=(x,y)=>[{x,y,id:1},{x:width-x,y,id:2}];
     await touch('touchStart',points(width*.17,ringY));
     assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
@@ -84,6 +98,13 @@ try{
     assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
     assert.deepEqual(await p.evaluate(()=>[scrollX,scrollY,visualViewport.scale]),[0,0,1]);
     await touch('touchEnd',[]);
+    assert.deepEqual(await p.evaluate(()=>lanes()),[]);
+    const footerY=player.y+player.height/2;
+    await touch('touchStart',points(player.x/2,footerY));
+    assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
+    await touch('touchMove',points(width*.17,ringY));
+    assert.deepEqual(await p.evaluate(()=>lanes().sort()),[0,1]);
+    await touch('touchCancel',[]);
     assert.deepEqual(await p.evaluate(()=>lanes()),[]);
   }
   const result=await p.evaluate(()=>inspectCue());
@@ -94,13 +115,19 @@ try{
  await p.tap('#exit');
  await p.waitForSelector('#home:not([hidden])',{timeout:2000});
  assert.equal(await p.locator('.choices button:visible').count(),3);
- assert.equal(await p.locator('iframe,video,main.active,#exit:visible,#call:visible').count(),0);
+ assert.equal(await p.locator('iframe:visible,video:visible,main.active,#exit:visible,#call:visible').count(),0);
  await p.tap('.choices button:first-child');
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
  assert.equal(await p.locator('#hud b').nth(1).innerText(),'0');
  await p.evaluate(()=>finishTest());
  assert.equal(await p.innerText('#overlay h2'),'ALL PERFECT');
  assert.ok(await p.isVisible('#share'));
+ if(warmed){
+   await p.tap('#again');
+   await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
+   assert.ok(await warmed.evaluate(el=>el===document.querySelector('iframe#yt')));
+   await p.evaluate(()=>finishTest());
+ }
  await p.tap('#menu');
  await p.tap('#settings');
  assert.equal(await p.innerText('#options h2'),'遊戲設定');

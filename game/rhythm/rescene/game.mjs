@@ -19,9 +19,9 @@ slider.oninput=()=>{
   mem.save('delay',slider.value);
 };
 slider.oninput();
-const speed=$('#speed'),position=$('#position'),sound=$('#sound'),vibrate=$('#vibrate');
+const speed=$('#speed'),vibrate=$('#vibrate');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-for(const control of [speed,position,sound,vibrate,$('#reading')]){
+for(const control of [speed,vibrate]){
   const toggle=control.type==='checkbox';
   const saved=mem.read(control.id);
   if(toggle)control.checked=saved===1;
@@ -42,7 +42,7 @@ async function keepAwake(){
 }
 function hitSound(){
   if(vibrate.checked)navigator.vibrate?.(12);
-  if(!sound.checked||audioCtx?.state!=='running')return;
+  if(audioCtx?.state!=='running')return;
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;
   osc.frequency.setValueAtTime(1160,t);
   osc.frequency.exponentialRampToValueAtTime(570,t+.055);
@@ -111,13 +111,17 @@ for(const name of ['touchmove','gesturestart','gesturechange','gestureend']){
     if($('main').classList.contains('active')&&e.cancelable)e.preventDefault();
   },{passive:false});
 }
-canvas.oncontextmenu=e=>e.preventDefault();
-canvas.onpointerdown=e=>{
-  e.preventDefault();
-  canvas.setPointerCapture(e.pointerId);
-  press(e.pointerId,Number(e.offsetX>=w/2));
-};
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>release(e.pointerId);
+for(const zone of [canvas,$('aside')]){
+  zone.oncontextmenu=e=>{if(e.target===zone)e.preventDefault()};
+  zone.onpointerdown=e=>{
+    // Leave the embedded video itself available for native playback.
+    if(e.target!==zone)return;
+    e.preventDefault();
+    zone.setPointerCapture(e.pointerId);
+    press(e.pointerId,Number(e.offsetX>=zone.clientWidth/2));
+  };
+  zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>release(e.pointerId);
+}
 function update(t){
   for(const n of notes){
     if(n.done)continue;
@@ -193,8 +197,7 @@ function target(x,y,r,active){
   g.restore();
 }
 function stage(t){
-  // Leave room below the rings for thumbs to land without touching the video.
-  const line=h*Number(position.value);
+  const line=h*.89;
   const radius=Math.min(w*.12,h*.09);
   // Keep closely spaced notes distinct on short screens.
   const r=Math.min(radius*.84,(line-75)*.095*Number(speed.value));
@@ -318,7 +321,7 @@ function drawCue(t){
   $('#call small').textContent=done?'♥ 完整應援':step?'一起喊':'準備';
   highlight($('#call b'),cue.text,cue.attacks.length,step);
   const reading=cue.phoneticZh||(cue.text==='RESCENE!'?'李 森 呢':'');
-  highlight($('#call span'),$('#reading').checked?reading:'',cue.attacks.length,step);
+  highlight($('#call span'),reading,cue.attacks.length,step);
   $('#call div').replaceChildren(...cue.taps.map(at=>{
     const dot=document.createElement('i');
     if(at<=t)dot.className='lit';
@@ -374,7 +377,7 @@ function panel(title,msg){
 let resumeOnReturn=false;
 function disconnect(){
   resumeOnReturn=false;
-  generation++;clearTimeout(deadline);
+  connection=null;clearTimeout(deadline);
   player?.destroy();player=null;
   $('.player').replaceChildren(Object.assign(document.createElement('div'),{id:'yt'}));
 }
@@ -396,6 +399,7 @@ function fail(msg){
 }
 let waitingSince;
 function waitForPlay(message,delay=800){
+  needsGesture=false;
   if(state!=='waiting')waitingSince=performance.now();
   state='waiting';
   clock.reset();
@@ -410,6 +414,7 @@ function waitForPlay(message,delay=800){
 }
 let retryAt, retryCount, retryAnchor;
 function playVideo(){
+  waitingSince=performance.now();
   waitForPlay('影片同步中');
   player.playVideo();
 }
@@ -450,13 +455,16 @@ function retryStream(){
   startRound(focus,true);
   return true;
 }
-async function startRound(practice=null,reconnecting=false){
-  disconnect();
-  if(sound.checked&&window.AudioContext){
+function startRound(practice=null,reconnecting=false){
+  const local=$('#source').value==='local';
+  generation++;
+  clearTimeout(deadline);
+  resumeOnReturn=false;
+  if(reconnecting||state==='error'||local||connection?.local)disconnect();
+  if(window.AudioContext){
     try{audioCtx??=new AudioContext();audioCtx.resume().catch(()=>{})}catch{}
   }
   completeAt=celebration=null;
-  const token=generation;
   focus=practice;
   const track=charts[mode];
   from=start;
@@ -479,7 +487,6 @@ async function startRound(practice=null,reconnecting=false){
   $('#home').hidden=true;$('aside').hidden=false;
   $('#overlay .meta').textContent='RESCENE　 /　 LOVE ATTACK';
   $('#status').textContent=practice?'應援練習':levels[mode];
-  const local=$('#source').value==='local';
   // Draw the game before awaiting the player, including on restart and reconnect.
   $('#overlay').hidden=$('#sync').hidden=call.hidden=true;
   $('#overlay').classList.remove('result');
@@ -491,26 +498,71 @@ async function startRound(practice=null,reconnecting=false){
   stage(seek-1.6);
   $('#again').textContent=practice?'再練這段':'重新開始';
   deadline=setTimeout(()=>{if(state==='loading')fail('影片載入逾時')},20000);
-  const guard=fn=>event=>{if(token===generation)fn(event)};
+  startSeconds=seek-1.6;
+  // Keep this call synchronous when the player is ready: the tap is still active.
+  if(connection?.ready)launchVideo();
+  else if(!connection)connectPlayer(local);
+}
+let connection, startSeconds, needsGesture=false;
+function launchVideo(){
+  waitForPlay('影片同步中',2500);
+  if(connection.cued&&player.getPlayerState()===5&&startSeconds===start-1.6){
+    player.playVideo();
+  }else{
+    player.loadVideoById({videoId,startSeconds});
+  }
+  connection.cued=false;
+}
+function prepareHome(){
+  if($('#source').value==='local'){
+    if(connection)disconnect();
+    return;
+  }
+  if(!connection)connectPlayer(false);
+  else if(connection.ready)player.pauseVideo();
+}
+async function connectPlayer(local){
+  const current=connection={local,ready:false,cued:false};
+  const guard=fn=>event=>{if(current===connection)fn(event)};
   try{
     const connect=local?localPreview:createPlayer;
     const connected=await connect($('#yt'),{
       onReady:guard(e=>{
-        if(state!=='loading')return;
-        waitForPlay('影片同步中',2500);
-        e.target.loadVideoById({videoId,startSeconds:seek-1.6});
+        player=e.target;
+        current.ready=true;
+        if(state==='loading')launchVideo();
+        else if(state==='home'&&!local){
+          player.cueVideoById({videoId,startSeconds:start-1.6});
+          current.cued=true;
+        }
       }),
       onStateChange:guard(changed),
       onPlaybackRateChange:guard(e=>{if(e.data!==1)fail('請以正常速度播放')}),
-      onAutoplayBlocked:guard(()=>{if(state==='waiting')waitForPlay('自動播放受阻')}),
+      onAutoplayBlocked:guard(()=>{
+        if(state!=='waiting')return;
+        clearTimeout(deadline);
+        needsGesture=true;
+        $('#sync').textContent=previous===undefined?'▶　點擊開始':'▶　點擊繼續';
+        if(!local){
+          const hint=document.createElement('small');
+          hint.textContent='若仍無法播放，請點下方影片中央的 ▶';
+          $('#sync').append(hint);
+        }
+        $('#sync').hidden=false;
+      }),
       onError:guard(e=>{
+        if(state==='home'){disconnect();return}
         if(!local&&e.data===5&&retryStream())return;
         fail(local?'無法播放本機影片':e.data===5?'YouTube 播放失敗（5）'+($('#backup').hidden?'，請重試或換瀏覽器':'，可回選單選本機同版影片'):'YouTube 播放錯誤 '+e.data+'，請確認影片可嵌入及網路連線');
       })
     });
-    if(token===generation)player=connected;
+    if(current===connection)player=connected;
     else connected?.destroy();
-  }catch(error){if(token===generation)fail(error.message)}
+  }catch(error){
+    if(current!==connection)return;
+    if(state==='home')disconnect();
+    else fail(error.message);
+  }
 }
 function offerCard(rank,total,complete){
   const share=$('#share');
@@ -575,17 +627,23 @@ function returnHome(){
   lock?.release();lock=null;
   $('#overlay').classList.remove('result');
   $('#share').onclick=null;
-  state='home';disconnect();
+  const reset=state==='error'||connection?.local;
+  state='home';generation++;clearTimeout(deadline);
+  resumeOnReturn=needsGesture=false;
+  if(reset)disconnect();
+  prepareHome();
   held.clear();
   $('main').classList.remove('active');
   $('#sync').hidden=call.hidden=true;
   $('aside').hidden=$('#overlay').hidden=true;
   $('#home').hidden=false;$('#status').textContent='REPLAY　/　DUO';
   showTracks();
+  checkVersion();
 }
 // Suspend scoring when the browser backgrounds the video.
 document.onvisibilitychange=()=>{
-  if(document.hidden&&(state==='play'||state==='waiting')){
+  if(!document.hidden&&state==='home')return checkVersion();
+  if(document.hidden&&!needsGesture&&(state==='play'||state==='waiting')){
     resumeOnReturn=true;
     if(state==='play')freeze();
     waitForPlay('影片同步中');player.pauseVideo();
@@ -598,7 +656,7 @@ new ResizeObserver(resize).observe(canvas);
 function frame(now){
   requestAnimationFrame(frame);
   if(document.hidden)return;
-  if(state==='waiting'&&now-waitingSince>12000&&$('#source').value!=='local'){
+  if(state==='waiting'&&!needsGesture&&now-waitingSince>12000&&$('#source').value!=='local'){
     if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
     return;
   }
@@ -619,7 +677,7 @@ function frame(now){
     previous=raw;
     if(state!=='play'){
       clearTimeout(deadline);
-      state='play';keepAwake();$('#sync').hidden=$('#overlay').hidden=true;
+      state='play';needsGesture=false;keepAwake();$('#sync').hidden=$('#overlay').hidden=true;
       resize();
     }
   }
@@ -666,6 +724,8 @@ if(location.host==='127.0.0.1:4179'){
   }catch{/* The optional local video is absent. */}
 }
 try{
+  $('#source').onchange=prepareHome;
+  prepareHome();
   const songs=await (await fetch('../../../rescene/songs.json')).json();
   const song=songs.find(s=>s.chant?.videoId===videoId);
   charts=levels.map((_,i)=>build(song,i));

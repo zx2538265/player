@@ -172,6 +172,9 @@ class SharePagesTests(unittest.TestCase):
         first, second = self.site / "first", self.site / "second"
         self.assertEqual(prepare.prepare(root, root / "data/library.json", first),
                          prepare.prepare(root, root / "data/library.json", second))
+        game = first / "game/rhythm/rescene"
+        self.assertEqual({path.name for path in game.iterdir()},
+                         {"index.html", "style.css", "game.mjs", "chart.mjs", "youtube.mjs"})
         manifest = json.loads((first / "data/share.json").read_text())
         self.assertGreater(len(manifest["videos"]), 0)
         self.assertTrue((first / "share.js").is_file())

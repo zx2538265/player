@@ -280,6 +280,11 @@ def prepare(root, catalog, site):
         (site / "rescene").mkdir()
         for name in ("index.html", "practice.css", "pulse.css", "remine.css", "remine.js", "practice.js", "chant.js", "subtitles.js", "songs.json", "banner.png", "pulse-banner.webp"):
             shutil.copy2(root / "rescene" / name, site / "rescene" / name)
+    game = Path("game/rhythm/rescene")
+    if (root / game).is_dir():
+        (site / game).mkdir(parents=True)
+        for name in ("index.html", "style.css", "game.mjs", "chart.mjs", "youtube.mjs"):
+            shutil.copy2(root / game / name, site / game / name)
     if (root / "ateez").is_dir():
         (site / "ateez").mkdir()
         for name in ("index.html", "practice.css", "practice.js", "chant.js", "songs.json", "share-cover.png"):

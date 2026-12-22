@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LOVE ATTACK ✦ RESCENE REPLAY</title>
+<link rel=stylesheet href=style.css>
+<aside hidden>
+<div class="player"><div id="yt"></div></div>
+
+</aside>
+<main>
+<button id="sync" hidden></button>
+<div id="countdown" hidden role="status"><span>準備開始</span><b>3</b></div>
+<canvas></canvas><div id="call" hidden><small></small><b></b><span></span><div></div></div>
+<header><strong>RESCENE</strong><span id="status">REPLAY　/　DUO</span><div id="hud"><span>SCORE<b>0</b></span><span>COMBO<b>0</b></span><span>ACCURACY<b>100%</b></span></div><button id="pause" hidden aria-label="暫停">Ⅱ</button></header>
+<section id="home">
+<img class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照">
+<div class="title"><div class="meta">FANCHANT　 /　42 句應援</div>
+<h1>LOVE ATTACK</h1>
+<div class="timing">112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS</div></div>
+<div class="controls">
+<div class="choices"><p>載入應援譜面中…</p></div>
+<label id="backup" hidden>應援教學<select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
+<label>顯示中文空耳<input type="checkbox" id="reading" checked></label><label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
+<p id="hint">音符落入圓環時，按鍵盤 ← → 或點螢幕左右半邊<br>金圈跟著喊，愛心雙押，綠色長條按到底</p><div class="legend" aria-label="音符圖例"></div>
+</div>
+</section>
+<section id="overlay" hidden>
+<div class="meta">RESCENE　 /　 REPLAY</div>
+<h2></h2><div id="details"></div>
+<button class="primary" id="resume">繼續遊戲</button>
+<button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>
+</section>
+</main>
+<script type="module" src="game.mjs"></script>
+</html>

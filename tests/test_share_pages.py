@@ -112,6 +112,19 @@ class SharePagesTests(unittest.TestCase):
         page = (self.site / "p/liner/index.html").read_text(encoding="utf-8")
         self.assertIn("&v=Lkby3ZUBmQ8", next(line for line in page.splitlines() if "const target =" in line))
 
+    def test_rescene_live_opens_debut_showcase_and_puts_undated_videos_last(self):
+        ids = ["8T0J9NrvxYs", "wKoIL4KobIs", "00000000000"]
+        works = []
+        for vid, date in zip(ids, ["2024-03-26", "2024-04-05", None]):
+            (self.site / "srt" / f"{vid}.srt").write_text("subtitle")
+            works.append(dict(self.work, url=f"https://allenka.com/?v={vid}",
+                              playlists=["RESCENE 直播"], uploadedAt=date))
+        self.build(works[::-1])
+        manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["playlists"]["RESCENE 直播"], {"slug": "rescene-live", "videos": ids})
+        page = (self.site / "p/rescene-live/index.html").read_text(encoding="utf-8")
+        self.assertIn("&v=8T0J9NrvxYs", next(line for line in page.splitlines() if "const target =" in line))
+
     def test_playlists_use_latest_available_cover_without_reordering(self):
         works = []
         playlists = {**prepare.PLAYLIST_SLUGS, "新增清單": "new-list"}
@@ -134,7 +147,8 @@ class SharePagesTests(unittest.TestCase):
             meta = Metadata((self.site / f"p/{slug}/index.html").read_text(encoding="utf-8")).meta
             for tag in ("og:image", "twitter:image"):
                 self.assertEqual(meta[tag], prepare.SITE + works[2]["shareImage"])
-            self.assertEqual(manifest["playlists"][name]["videos"], [f"{i:011d}" for i in range(4)])
+            order = [1, 2, 3, 0] if slug == "rescene-live" else range(4)
+            self.assertEqual(manifest["playlists"][name]["videos"], [f"{i:011d}" for i in order])
 
     def test_legacy_player_links_supported(self):
         self.assertEqual(prepare.share_video_id({"url": f"https://zx2538265.github.io/player/?v={self.vid}"}), self.vid)

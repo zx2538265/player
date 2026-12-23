@@ -7,6 +7,8 @@ import {Clock} from './youtube.mjs';
 const songs=JSON.parse(readFileSync(new URL('../../../rescene/songs.json',import.meta.url)));
 const song=songs.find(s=>s.chant?.videoId===videoId);
 const reviewed={
+  with:[27,82,4],'inside-out':[34,87,1],runaway:[31,122,4],
+  'deja-vu':[46,133,1],'pretty-girl':[52,199,2],yoyo:[29,130,3],
   pinball:[35,86,4],uhuh:[49,181,0],'glow-up':[34,114,1],
   'heart-drop':[28,116,2],bloom:[30,77,2],'busy-boy':[48,100,4]
 };
@@ -28,7 +30,10 @@ for(const [slug,[calls,attacks,holds]] of Object.entries(reviewed)){
         assert.ok(c.until>c.attacks.at(-1));
         if(i+1<cues.length)assert.ok(c.attacks.at(-1)<cues[i+1].attacks[0]);
         if(c.text==='busy')assert.equal(notes.filter(n=>n.index===i).length,1);
-        if(c.text==='（歡呼）')assert.ok(notes.some(n=>n.index===i&&n.end===c.until));
+        if(c.text==='（歡呼）'){
+          const release=Math.min(c.until,c.taps[0]+4);
+          assert.ok(notes.some(n=>n.index===i&&n.end===release));
+        }
       }
     }
     const changed=structuredClone(entry);
@@ -38,6 +43,13 @@ for(const [slug,[calls,attacks,holds]] of Object.entries(reviewed)){
 }
 test('repeated voices are distinct from caption spacing',()=>{
   const calls=slug=>build(songs.find(s=>s.slug===slug),1).cues;
+  assert.deepEqual(calls('with')[20].attacks,[170.795,171.155,171.515]);
+  assert.deepEqual(calls('inside-out')[26].attacks,[195,195.32]);
+  assert.equal(calls('runaway').at(-1).attacks.at(-1),213.97);
+  assert.equal(calls('deja-vu')[2].attacks.length,2);
+  assert.equal(calls('pretty-girl')[11].attacks.length,4);
+  assert.equal(calls('yoyo')[0].taps[0],4.07);
+  assert.deepEqual(calls('yoyo').filter(c=>c.text==='（歡呼）').map(c=>c.taps[0]),[85.185,160.725,208.68]);
   assert.deepEqual(calls('pinball')[2].attacks,[35.61,35.975]);
   assert.deepEqual(calls('uhuh').slice(5,7).map(c=>c.taps[0]),[57.255,59.455]);
   assert.equal(calls('glow-up').filter(c=>c.text==='Glow Up'&&c.taps.length===6).length,4);

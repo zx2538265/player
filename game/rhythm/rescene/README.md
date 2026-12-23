@@ -1,12 +1,12 @@
-# RESCENE 應援音遊 · 全曲試玩版
+# RESCENE 應援音遊
 
 在團照上左右滑動或點箭頭瀏覽曲庫。選擇難度後直接開始，最高分依歌曲和難度分別儲存。點一下右上角首頁圖示可以離開遊戲。結算支援分享或下載 1080 × 1920 的 PNG 成績圖。
 
 ### 曲庫與校正進度
 
-- LOVE ATTACK 沿用原本逐句校正的譜面。Pinball、UhUh、Glow Up、Heart Drop、Bloom、Busy Boy 已依同一支 YouTube 應援影片的本機原音逐句聽校，配合頻譜標記起音和歡呼尾端。三個難度共用喊聲時間軸，按鍵密度不同。
-- Runaway、Deja Vu、Pretty Girl、YoYo、With、백화요란 (Inside Out) 均開放三種難度。13 首都預設嘗試 YouTube 播放，只有實際播放失敗才提示錯誤與原片連結，回到選單仍可重試。若本機預覽服務找到指定的同版檔案，可在遊戲設定切換影片來源。
-- 上述 6 首尚未逐句聽校的歌曲仍是試玩譜，使用錄音頻帶能量變化及節拍位置估計起音。EASY 只打應援，NORMAL 和 HARD 在應援之間加伴奏。歡呼設長按，單次最長 4 秒，結尾保留至少 0.55 秒供放開。
+- 曲序與應援練習室一致，先列 With、백화요란 (Inside Out)，再依 `rescene/songs.json` 排列其他應援曲。歌曲直連使用 `?song=love-attack` 等網址。
+- 13 首均已逐句校正。LOVE ATTACK 保留原譜，其餘曲目依同一支 YouTube 應援影片的本機錄音聽校，配合頻譜標記起音和歡呼尾端。三個難度共用喊聲時間軸，按鍵密度不同。EASY 只打應援，NORMAL 和 HARD 在應援之間加伴奏。歡呼長按最多 4 秒，較長的歡呼會在放開後繼續顯示。
+- 預設嘗試 YouTube 播放，實際播放失敗才提示錯誤與原片連結，回到選單仍可重試。若本機預覽服務找到指定的同版檔案，可在遊戲設定切換影片來源。
 - `analyze_guides.py` 使用 NumPy、FFmpeg 和本機來源產生 `video/replay/guides.draft.mjs`，不覆寫遊戲使用的 `guides.mjs`。已校正的列依序記錄來源編號尾碼、原字幕起始毫秒及各次實際喊聲起始毫秒。`releases` 記錄歡呼尾端，時間皆為原片絕對時間。
 - `node game/rhythm/rescene/catalog-test.cjs` 在本機預覽服務測試選曲、起播與小螢幕應援卡，需要 Playwright 和 Edge。執行 `node --test game/rhythm/rescene/test.mjs` 可驗證所有難度的應援覆蓋和間距。
 

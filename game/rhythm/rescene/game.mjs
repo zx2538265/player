@@ -31,6 +31,7 @@ for(const control of [speed,vibrate]){
 }
 if(!navigator.vibrate)vibrate.parentElement.hidden=true;
 $('#settings').onclick=()=>$('#options').showModal();
+$('#how').onclick=()=>$('#rules').showModal();
 let audioCtx,lock;
 async function keepAwake(){
   if(lock||!navigator.wakeLock||document.hidden||state!=='play')return;
@@ -365,7 +366,7 @@ function selectSong(index){
   const song=catalog[trackIndex];
   $('#songs').value=song.slug;
   const url=new URL(location.href);
-  if(song.chant.videoId===loveId)url.searchParams.delete('song');
+  if(trackIndex===0)url.searchParams.delete('song');
   else url.searchParams.set('song',song.slug);
   if(url.href!==location.href)history.replaceState(null,'',url);
   $('#number').textContent=String(trackIndex+1).padStart(2,'0')+'　/　'+catalog.length;
@@ -416,6 +417,8 @@ function showTracks(){
   });
 }
 function panel(title,msg){
+  $('#resultCover').hidden=true;
+  $('#resultCover').replaceChildren();
   lock?.release();lock=null;
   $('#share').hidden=state!=='result';
   $('#overlay').classList.toggle('result',state==='result');
@@ -622,7 +625,7 @@ async function connectPlayer(local){
     else fail(error.message);
   }
 }
-function offerCard(rank,total,complete){
+function offerCard(rank,total,complete,cover=null){
   const filename=catalog[trackIndex].slug+'-'+levels[mode]+'-'+total+'.png';
   const share=$('#share');
   share.textContent='儲存成績圖';
@@ -638,9 +641,16 @@ function offerCard(rank,total,complete){
   };
   text('RESCENE',175,80,'#fff','italic 80px Georgia');
   text('F A N C H A N T     /     R E P L A Y',255,26,'#9cded0');
-  text(title,555,108,'#fff','italic '+Math.min(108,Math.floor(1450/title.length))+'px Georgia');
-  text(levels[mode]+'   ✦   '+rank,670,44,'#ffddaa');
-  text(total.toLocaleString(),925,156);
+  if(cover){
+    ctx.save();
+    ctx.beginPath();ctx.roundRect(220,295,640,360,24);ctx.clip();
+    ctx.drawImage(cover,220,295,640,360);
+    ctx.restore();
+  }
+  const size=cover?76:108;
+  text(title,cover?750:555,size,'#fff','italic '+Math.min(size,Math.floor(1450/title.length))+'px Georgia');
+  text(levels[mode]+'   ✦   '+rank,cover?820:670,44,'#ffddaa');
+  text(total.toLocaleString(),cover?970:925,cover?130:156);
   text('ACCURACY   '+accuracy()+'     /     MAX COMBO   '+maxCombo,1045,35,'#b4efdf');
   text('完整應援    '+complete+' / '+cues.length+' 句',1210,50);
   labels.forEach((name,i)=>text(name+'     '+counts[i],1340+i*74,38));
@@ -677,7 +687,24 @@ function finish(){
     '應援命中 '+(chant.length-missed.length)+' / '+chant.length+'　完整 '+(cues.length-mistakes.size)+' / '+cues.length+' 句',
     labels.map((s,i)=>s+' '+counts[i]).join('　')
   ].join('\n'));
-  offerCard(title,total,cues.length-mistakes.size);
+  const complete=cues.length-mistakes.size;
+  offerCard(title,total,complete);
+  const slot=$('#resultCover'),cover=new Image();
+  cover.alt=catalog[trackIndex].title+' 應援影片縮圖';
+  cover.crossOrigin='anonymous';
+  cover.onload=()=>{
+    if(state!=='result'||cover.parentNode!==slot||cover.naturalWidth<200)return;
+    slot.hidden=false;
+    if(cover.crossOrigin)offerCard(title,total,complete,cover);
+  };
+  cover.onerror=()=>{
+    if(state!=='result'||cover.parentNode!==slot||!cover.crossOrigin)return;
+    // Display-only fallback if the CDN does not allow canvas export.
+    cover.removeAttribute('crossorigin');
+    cover.src=cover.src;
+  };
+  slot.replaceChildren(cover);
+  cover.src='https://i.ytimg.com/vi/'+videoId+'/mqdefault.jpg';
 }
 $('#again').onclick=()=>startRound(focus);
 $('#exit').onclick=$('#menu').onclick=returnHome;
@@ -788,7 +815,7 @@ async function checkVersion(){
     const entry=new URL(location.href);
     if(!/^[a-f0-9]{16}$/.test(version)||version===buildVersion||
        entry.searchParams.get('v')===version||token!==generation||
-       state!=='home'||document.hidden||$('#options').open)return;
+       state!=='home'||document.hidden||$('dialog[open]'))return;
     entry.searchParams.set('v',version);
     location.replace(entry);
   }catch{/* The current game remains usable offline. */}
@@ -800,18 +827,24 @@ if(location.host==='127.0.0.1:4179'){
   try{
     const response=await fetch('previews',{cache:'no-store'});
     if(response.ok)for(const id of await response.json())localFiles.add(id);
-    if(localFiles.has(loveId)&&location.hash==='#local')$('#source').value='local';
   }catch{/* The optional local video is absent. */}
 }
 try{
   $('#source').onchange=prepareHome;
   prepareHome();
   const songs=await (await fetch('../../../rescene/songs.json')).json();
-  catalog=songs.filter(s=>s.hasChant&&s.chant?.cues?.length)
-    .sort((a,b)=>Number(isCalibrated(b.chant.videoId))-Number(isCalibrated(a.chant.videoId)));
+  // Match the pinned songs in rescene/practice.js and preserve catalog order after them.
+  const firstSlugs=['with','inside-out'];
+  const playable=songs.filter(s=>s.hasChant&&s.chant?.cues?.length);
+  catalog=[...firstSlugs.flatMap(slug=>playable.filter(s=>s.slug===slug)),
+    ...playable.filter(s=>!firstSlugs.includes(s.slug))];
   const slug=new URL(location.href).searchParams.get('song');
   for(const song of catalog){
     $('#songs').add(new Option(song.title,song.slug));
   }
   selectSong(Math.max(0,catalog.findIndex(s=>s.slug===slug)));
+  if(location.hash==='#local'&&localFiles.has(videoId)){
+    $('#source').value='local';
+    prepareHome();
+  }
 }catch(err){$('.choices').textContent='無法載入應援譜面 · '+err.message}

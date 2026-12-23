@@ -55,11 +55,11 @@ try{
     };
    `});
  });
- await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/'+(process.argv.includes('--youtube')?'':'#local'));
+ await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/?song=love-attack'+(process.argv.includes('--youtube')?'':'#local'));
  const warmed=process.argv.includes('--youtube')?await p.waitForSelector('iframe#yt',{state:'attached'}):null;
  if(warmed){
    await p.tap('#next');
-   assert.equal(await p.innerText('#home h1'),'Pinball');
+   assert.equal(await p.innerText('#home h1'),'Runaway');
    assert.equal(await p.locator('.choices button').count(),3);
    await p.tap('#prev');
  }

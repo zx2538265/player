@@ -35,6 +35,12 @@ const assert=require('node:assert/strict');
   });
   await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
   await p.waitForFunction(()=>window.mock!==undefined);
+  await p.waitForSelector('.choices button');
+  assert.deepEqual(await p.locator('#songs option').evaluateAll(options=>options.map(o=>o.value)),
+    ['with','inside-out','love-attack','runaway','deja-vu','pinball','pretty-girl','uhuh','glow-up','heart-drop','bloom','yoyo','busy-boy']);
+  assert.equal(await p.inputValue('#songs'),'with');
+  await p.selectOption('#songs','love-attack');
+  assert.equal(new URL(p.url()).searchParams.get('song'),'love-attack');
   assert.deepEqual(await p.evaluate(()=>mock.loads),[]);
   for(const status of [1,3,2]){
     await p.evaluate(s=>{window.scenario=s;mock.seeks=[]},status);

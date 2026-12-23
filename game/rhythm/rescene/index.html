@@ -21,7 +21,7 @@
 <div class="timing">112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS</div></div>
 <div class="controls">
 <div class="choices"><p>載入應援譜面中…</p></div>
-<button id="settings">⚙　遊戲設定</button>
+<div class="tools"><button id="how">玩法說明</button><button id="settings">⚙　遊戲設定</button></div>
 <dialog id="options">
 <form method="dialog">
 <div class="meta">RESCENE　/　REPLAY</div><h2>遊戲設定</h2>
@@ -30,11 +30,19 @@
 <label id="backup" hidden><span>應援教學<small>選擇影片來源</small></span><select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
 <label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
 <p>先用 0 ms 跟著喊聲按。總是按晚就往右調，按早就往左調，每次試 10 ms。</p><button class="primary">完成</button></form></dialog>
-<p id="hint">選難度直接開始 · 點右上角房子回首頁<br>音符落入圓環時，按 ← → 或點螢幕左右兩側</p><div class="legend" aria-label="音符圖例"></div>
+<p id="hint">選難度直接開始 · 點右上角房子回首頁</p>
+<dialog id="rules" aria-labelledby="rulesTitle"><form method="dialog">
+<h2 id="rulesTitle">玩法說明</h2>
+<p>音符落入圓環時，點螢幕對應的一側，或按鍵盤 ← →。</p>
+<div class="legend" aria-label="音符圖例"></div>
+<p>正拍跟著節奏點一下，半拍在兩拍之間點。雙押要左右同時按，長按要按住直到尾端進圈。</p>
+<p>看到 ★ 就跟著應援聲一起按。</p>
+<button class="primary">知道了</button></form></dialog>
 </div>
 </section>
 <section id="overlay" hidden>
 <div class="meta">RESCENE　 /　 REPLAY</div>
+<div id="resultCover" hidden></div>
 <h2></h2><div id="details"></div>
 <a id="guideLink" target="_blank" rel="noopener" hidden>在 YouTube 看應援教學 ↗</a>
 <button id="share" hidden>儲存成績圖</button><button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>

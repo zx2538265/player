@@ -40,13 +40,8 @@ const songs=require('../../../rescene/songs.json').filter(s=>s.hasChant);
       const current=songs.find(s=>s.title===title);
       seen.add(title);
       assert.equal(await p.inputValue('#songs'),current.slug);
-      const local=await p.isVisible('#restricted');
-      if(local){
-        assert.equal(await p.getAttribute('#restricted a','href'),'https://www.youtube.com/watch?v='+current.chant.videoId);
-        if(!await p.isVisible('#tryLocal')){console.log(title,'restricted');continue}
-        await p.tap('#tryLocal');
-      }
-      assert.equal(await p.locator('.choices button').count(),3);
+      assert.equal(await p.locator('.choices button:visible:enabled').count(),3);
+      assert.equal(await p.inputValue('#source'),'yt');
       await p.tap('.choices button:nth-child(2)');
       try{
         await p.waitForFunction(()=>inspect().state==='play'||inspect().state==='error'||inspect().needsGesture,null,{timeout:16000});
@@ -54,12 +49,11 @@ const songs=require('../../../rescene/songs.json').filter(s=>s.hasChant);
         await p.waitForFunction(()=>inspect().state==='error'||(inspect().state==='play'&&inspect().previous>inspect().start+.4),null,{timeout:9000});
         const info=await p.evaluate(()=>inspect());
         assert.equal(info.state,'play',await p.innerText('#details'));
-        if(local)assert.ok((await p.getAttribute('video','src')).endsWith(current.chant.videoId));
-        else assert.equal(info.id,current.chant.videoId);
+        assert.equal(info.id,current.chant.videoId);
         await p.setViewportSize({width:320,height:540});
         await p.waitForTimeout(150);
         const bad=await p.evaluate(()=>cueLayout());
-        console.log(title,info.id??"local",info.previous.toFixed(2),'layout',bad.length,bad[0]??'');
+        console.log(title,info.id,info.previous.toFixed(2),'layout',bad.length,bad[0]??'');
         if(bad.length)errors.push(title+' layout');
       }catch(e){console.log(title,e.message,await p.evaluate(()=>inspect()));errors.push(title)}
       await p.setViewportSize({width:390,height:844});

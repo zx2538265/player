@@ -25,6 +25,7 @@ const assert=require('node:assert/strict');
         if(startSeconds!==17.5)this.raw=startSeconds;
       }
       pauseVideo(){this.status=2}
+      destroy(){}
       seekTo(t){this.seeks.push(t);this.raw=t}
     }};
   });
@@ -72,6 +73,18 @@ const assert=require('node:assert/strict');
     }
     await p.tap('#exit');
     console.log('Recovered from player state',status);
+  }
+  for(const song of require('../../../rescene/songs.json').filter(s=>s.hasChant)){
+    await p.selectOption('#songs',song.slug);
+    assert.equal(await p.locator('.choices button:visible:enabled').count(),3);
+    assert.equal(await p.inputValue('#source'),'yt');
+    await p.tap('.choices button:first-child');
+    await p.waitForFunction(()=>mock.loads.length>0);
+    await p.evaluate(()=>mock.events.onError({data:150}));
+    await p.waitForSelector('#guideLink:visible');
+    assert.equal(await p.getAttribute('#guideLink','href'),'https://www.youtube.com/watch?v='+song.chant.videoId);
+    await p.tap('#menu');
+    assert.equal(await p.locator('.choices button:visible:enabled').count(),3);
   }
  }finally{await browser.close()}
 })();

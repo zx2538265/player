@@ -1,4 +1,4 @@
-import {videoId as loveId,levels,build,trackInfo} from './chart.mjs';
+import {videoId as loveId,levels,build,trackInfo,isCalibrated} from './chart.mjs';
 import {loadSong,createPlayer,localPreview,Clock} from './youtube.mjs';
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), g = canvas.getContext('2d');
@@ -354,8 +354,6 @@ function drawCue(t){
     return dot;
   }));
 }
-// Guide IDs that returned YouTube 150 in both standard and privacy-enhanced embeds.
-const restricted=new Set(['7DZlkZ4bMpU','9FlQOv6-Mjc','RX592yMx7P0','ykVJo0wFlQ4','cLtl2aFq_6M','cL_B5W4gBRU']);
 let catalog=[],trackIndex=0,swipe;
 function selectSong(index){
   if(!catalog.length)return;
@@ -364,8 +362,6 @@ function selectSong(index){
     prepareHome();
   }
   trackIndex=(index+catalog.length)%catalog.length;
-  $('#restricted').hidden=true;
-  $('.choices').hidden=false;
   const song=catalog[trackIndex];
   $('#songs').value=song.slug;
   const url=new URL(location.href);
@@ -387,30 +383,18 @@ function selectSong(index){
     beat=60/info.bpm;
     const seconds=Math.round(end-start);
     const length=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-    $('.timing').textContent=info.bpm+' BPM　 ·　 全曲 '+length+'　 ·　 '+(videoId===loveId||info.calibrated?'2 KEYS':'試玩');
-    const blocked=restricted.has(videoId)&&$('#source').value!=='local';
-    $('#backup').hidden=!localFiles.has(videoId)||restricted.has(videoId);
-    $('#restricted').hidden=!blocked;
-    $('.choices').hidden=blocked;
-    $('#tryLocal').hidden=!localFiles.has(videoId);
-    $('#restricted a').href='https://www.youtube.com/watch?v='+videoId;
-    if(blocked){
-      $('.choices').replaceChildren();
-      return;
+    $('.timing').textContent=info.bpm+' BPM　 ·　 全曲 '+length+'　 ·　 '+(isCalibrated(videoId)?'2 KEYS':'試玩');
+    $('#backup').hidden=!localFiles.has(videoId);
+    if(connection?.loadedId&&connection.loadedId!==videoId){
+      disconnect();
+      prepareHome();
     }
-    if(restricted.has(videoId))$('.timing').textContent='本機試玩　 ·　 全曲 '+length;
     showTracks();
   }catch(err){
     $('.timing').textContent='此曲暫時無法遊玩';
     $('.choices').textContent=err.message;
   }
 }
-$('#tryLocal').onclick=()=>{
-  if(!localFiles.has(videoId))return;
-  $('#source').value='local';
-  prepareHome();
-  selectSong(trackIndex);
-};
 $('#next').onclick=()=>selectSong(trackIndex+1);
 $('#prev').onclick=()=>selectSong(trackIndex-1);
 $('#songs').onchange=e=>selectSong(e.target.selectedIndex);
@@ -441,6 +425,8 @@ function panel(title,msg){
   $('#overlay').hidden=false;
   $('#overlay h2').textContent=title;
   $('#details').textContent=msg;
+  $('#guideLink').hidden=state!=='error';
+  $('#guideLink').href='https://www.youtube.com/watch?v='+videoId;
   $('#practice').hidden=true;
   lastCue=null;
 }
@@ -590,6 +576,7 @@ function startRound(practice=null,reconnecting=false){
 let connection, startSeconds, needsGesture=false;
 function launchVideo(){
   waitForPlay();
+  connection.loadedId=videoId;
   loadSong(player,videoId,startSeconds);
 }
 function prepareHome(){
@@ -620,7 +607,7 @@ async function connectPlayer(local){
       onError:guard(e=>{
         if(state==='home'){disconnect();return}
         if(!local&&[101,150].includes(e.data)){
-          fail('YouTube 不允許嵌入這支影片，請回到選單換歌');
+          fail('YouTube 目前無法嵌入播放（'+e.data+'），請重試或查看原片');
           return;
         }
         if(!local&&e.data===5&&retryStream())return;
@@ -821,12 +808,10 @@ try{
   prepareHome();
   const songs=await (await fetch('../../../rescene/songs.json')).json();
   catalog=songs.filter(s=>s.hasChant&&s.chant?.cues?.length)
-    .sort((a,b)=>Number(restricted.has(a.chant.videoId))-Number(restricted.has(b.chant.videoId)));
+    .sort((a,b)=>Number(isCalibrated(b.chant.videoId))-Number(isCalibrated(a.chant.videoId)));
   const slug=new URL(location.href).searchParams.get('song');
   for(const song of catalog){
-    const id=song.chant.videoId;
-    const suffix=restricted.has(id)?(localFiles.has(id)?' · 本機試玩':' · 僅教學'):'';
-    $('#songs').add(new Option(song.title+suffix,song.slug));
+    $('#songs').add(new Option(song.title,song.slug));
   }
   selectSong(Math.max(0,catalog.findIndex(s=>s.slug===slug)));
 }catch(err){$('.choices').textContent='無法載入應援譜面 · '+err.message}

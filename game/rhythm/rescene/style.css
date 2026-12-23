@@ -165,9 +165,7 @@ nav button{font:26px Georgia;width:44px}
 .picker:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 #songs{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 #settings{font-size:13px;min-height:36px}
-#restricted{display:grid;gap:10px;justify-items:center}
-#restricted a{color:var(--accent);font-size:14px}
-#tryLocal{padding:8px 18px}
+#guideLink{color:var(--accent);font-size:14px}
 #options{width:min(90%,365px);border:none;border-radius:20px;background:var(--surface);color:var(--ink);padding:24px}
 #options::backdrop{background:#091e29a8}
 #options form{display:grid;gap:12px}

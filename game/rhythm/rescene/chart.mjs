@@ -2,6 +2,7 @@ import {guides} from './guides.mjs';
 export const videoId='xn12KH78Dx4', beat=60/112;
 export const start=19.1, end=201;
 export const levels=['EASY','NORMAL','HARD'];
+export const isCalibrated=id=>id===videoId||guides[id]?.calibrated===true;
 
 export function trackInfo(song){
   const id=song.chant.videoId;

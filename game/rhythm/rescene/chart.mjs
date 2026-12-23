@@ -1,6 +1,87 @@
+import {guides} from './guides.mjs';
 export const videoId='xn12KH78Dx4', beat=60/112;
 export const start=19.1, end=201;
 export const levels=['EASY','NORMAL','HARD'];
+
+export function trackInfo(song){
+  const id=song.chant.videoId;
+  if(id===videoId)return {start,end,bpm:112};
+  const guide=guides[id];
+  if(!guide)return null;
+  const source=song.sources.find(s=>s.videoId===id);
+  if(!source||(source.startSeconds??0)!==guide.start||
+      (source.endSeconds??guide.end)!==guide.end||song.chant.cues.length!==guide.rows.length)
+    throw Error('應援影片或曲長已變更');
+  return guide;
+}
+
+function buildGuide(song,level){
+  const {rows,bpm,origin,start,end,calibrated,releases}=trackInfo(song);
+  const period=60/bpm;
+  const notes=[],free=[start,start];
+  let hand=0;
+  function tap(t,index,double=false,release=null){
+    if(t-free[hand]<.245)hand=1-hand;
+    if(t-free[hand]<.245)return false;
+    const both=double&&t-free[1-hand]>=.28;
+    const half=Math.round((t-origin/1000)*2/period)%2!==0;
+    for(const lane of both?[0,1]:[hand]){
+      notes.push({lane,t,index,end:release,kind:release?3:both?2:half?1:0});
+      free[lane]=release??t;
+    }
+    hand=1-hand;
+    return true;
+  }
+  const cues=rows.map(([id,...ms],index)=>{
+    const cue=song.chant.cues[index];
+    // Caption and call can be almost a second apart. Check the caption independently.
+    const anchor=calibrated?ms.shift():ms[0];
+    const drift=calibrated?Math.round(cue.start*1000)!==anchor:Math.abs(cue.start-anchor/1000)>.45;
+    if(!cue.sourceIds.includes(song.chant.videoId+'-'+id)||drift)
+      throw Error('應援句已變更 '+id);
+    const attacks=ms.map(n=>n/1000);
+    const next=rows[index+1]?.[calibrated?2:1]/1000||end;
+    const cheer=cue.text.includes('歡呼');
+    const tail=calibrated?(cheer?releases[id]/1000:attacks.at(-1)+.42):cue.end;
+    const until=Math.min(tail,next-.34,end-.55);
+    const release=cheer&&until-attacks[0]>.5?Math.min(until,attacks[0]+4):null;
+    if(calibrated&&cheer&&!release)throw Error('請核對歡呼結束時間 '+id);
+    const taps=[];
+    const hitEnd=calibrated
+      ? cue.text!=='busy'&&(level===2||/^(RESCENE!|리센느!|Pinball!|Busy boy|Glow Up|heart drop|리! 센! 느!|비! 지! 보! 이!)$/i.test(cue.text))
+      : level===2||/[!！]$/.test(cue.text);
+    for(const [j,t] of attacks.entries()){
+      const last=taps.at(-1)??-1;
+      if(t>=next-.25||t>=end-.5)continue;
+      if(calibrated){
+        // Keep the stressed "make" when "can make" is too fast for two inputs.
+        if(j>0&&ms[j+1]-ms[j]<125)continue;
+        if(ms[j]-Math.round(last*1000)<[350,185,125][level])continue;
+      }else if(t-last<[.36,.215,.135][level])continue;
+      const accent=level>0&&!cheer&&hitEnd&&j===attacks.length-1&&
+        next-t>.42&&t-last>(calibrated ? .245 : .29);
+      if(tap(t,index,accent,release))taps.push(t);
+    }
+    if(!taps.length)throw Error('應援拍點過密 '+id);
+    const lastSound=calibrated?attacks.at(-1):taps.at(-1);
+    return {...cue,calibrated,taps,attacks,until:Math.max(until,lastSound+.15)};
+  });
+  // Fill instrumental gaps only. Leave the final chant as the last input.
+  if(level){
+    const last=cues.at(-1).taps.at(-1);
+    let side=0;
+    const stride=(level===1?4:2)*(bpm>=160?2:1);
+    for(let tick=0;tick*period<last;tick++){
+      const t=origin/1000+tick*period;
+      if(t<start+1||t>=last||tick%stride)continue;
+      if(calibrated&&level===2&&(tick/stride)%4===3)continue;
+      if(cues.some(c=>t>=c.taps[0]-.52&&t<=c.until+.38))continue;
+      notes.push({t,lane:side,index:null,kind:0,end:null});
+      side=1-side;
+    }
+  }
+  return {notes:notes.sort((a,b)=>a.t-b.t),cues};
+}
 
 // Official guide, absolute milliseconds. Source suffix, vocal attacks, EASY, NORMAL,
 // optional HARD, optional release. Each character selects one attack, not a beat:
@@ -60,6 +141,7 @@ const phrases=[
 // Only accompaniment notes use the fixed beat grid.
 const at=tick=>19.84+tick*beat/2;
 export function build(song,level){
+  if(guides[song.chant.videoId])return buildGuide(song,level);
   const src=song.sources.find(s=>s.videoId===videoId);
   if(song.chant.videoId!==videoId||src?.startSeconds!==start||src.endSeconds!==end||
      song.chant.cues.length!==phrases.length)throw Error('教學影片或應援資料版本不符');

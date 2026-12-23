@@ -300,7 +300,7 @@ def prepare(root, catalog, site):
     game = Path("game/rhythm/rescene")
     if (root / game).is_dir():
         (site / game).mkdir(parents=True)
-        for name in ("index.html", "style.css", "game.mjs", "chart.mjs", "youtube.mjs"):
+        for name in ("index.html", "style.css", "game.mjs", "chart.mjs", "guides.mjs", "youtube.mjs"):
             shutil.copy2(root / game / name, site / game / name)
     if (root / "ateez").is_dir():
         (site / "ateez").mkdir()

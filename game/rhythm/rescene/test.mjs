@@ -2,10 +2,76 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {build,levels,videoId,start,end} from './chart.mjs';
+import {build,levels,videoId,start,end,trackInfo} from './chart.mjs';
 import {Clock} from './youtube.mjs';
 const songs=JSON.parse(readFileSync(new URL('../../../rescene/songs.json',import.meta.url)));
 const song=songs.find(s=>s.chant?.videoId===videoId);
+const reviewed={
+  pinball:[35,86,4],uhuh:[49,181,0],'glow-up':[34,114,1],
+  'heart-drop':[28,116,2],bloom:[30,77,2],'busy-boy':[48,100,4]
+};
+for(const [slug,[calls,attacks,holds]] of Object.entries(reviewed)){
+  test(slug+' keeps the reviewed calls and releases on all levels',()=>{
+    const entry=songs.find(s=>s.slug===slug);
+    const range=trackInfo(entry);
+    assert.ok(range.calibrated);
+    const timeline=build(entry,2).cues.map(c=>c.attacks);
+    assert.equal(timeline.length,calls);
+    assert.equal(timeline.flat().length,attacks);
+    for(const level of [0,1,2]){
+      const {cues,notes}=build(entry,level);
+      assert.deepEqual(cues.map(c=>c.attacks),timeline);
+      assert.equal(notes.filter(n=>n.end).length,holds);
+      for(const [i,c] of cues.entries()){
+        assert.equal(c.taps[0],c.attacks[0]);
+        assert.ok(c.attacks.every((t,j)=>!j||t>c.attacks[j-1]));
+        assert.ok(c.until>c.attacks.at(-1));
+        if(i+1<cues.length)assert.ok(c.attacks.at(-1)<cues[i+1].attacks[0]);
+        if(c.text==='busy')assert.equal(notes.filter(n=>n.index===i).length,1);
+        if(c.text==='（歡呼）')assert.ok(notes.some(n=>n.index===i&&n.end===c.until));
+      }
+    }
+    const changed=structuredClone(entry);
+    changed.chant.cues[0].start+=.1;
+    assert.throws(()=>build(changed,1),/應援句已變更/);
+  });
+}
+test('repeated voices are distinct from caption spacing',()=>{
+  const calls=slug=>build(songs.find(s=>s.slug===slug),1).cues;
+  assert.deepEqual(calls('pinball')[2].attacks,[35.61,35.975]);
+  assert.deepEqual(calls('uhuh').slice(5,7).map(c=>c.taps[0]),[57.255,59.455]);
+  assert.equal(calls('glow-up').filter(c=>c.text==='Glow Up'&&c.taps.length===6).length,4);
+  assert.ok(calls('bloom').filter(c=>c.text==='ah ah').every(c=>c.taps[1]-c.taps[0]<.33));
+  assert.equal(calls('heart-drop')[24].taps[1],191.61);
+});
+for(const entry of songs.filter(s=>s.hasChant&&s!==song))test(entry.title+' covers every call across three levels',()=>{
+  const range=trackInfo(entry);
+  const {cues:source}=entry.chant;
+  let total=0;
+  for(const level of [0,1,2]){
+    const {notes,cues}=build(entry,level);
+    assert.equal(cues.length,source.length);
+    assert.ok(notes.length>total);
+    total=notes.length;
+    assert.equal(notes.at(-1).t,cues.at(-1).taps.at(-1));
+    assert.ok(notes.filter(n=>n.index!==null).length>notes.length/2);
+    const free=[range.start,range.start];
+    for(const n of notes){
+      assert.ok(n.t-free[n.lane]>.24);
+      free[n.lane]=n.end??n.t;
+      assert.ok(free[n.lane]<range.end-.4);
+      if(n.index===null){
+        assert.ok(level>0);
+        assert.ok(!cues.some(c=>n.t>=c.taps[0]-.5&&n.t<=c.until+.35));
+      }else assert.ok(cues[n.index].attacks.includes(n.t));
+    }
+    for(const [i,c] of cues.entries()){
+      assert.ok(c.taps.length&&c.taps.every(t=>notes.some(n=>n.index===i&&n.t===t)));
+      assert.equal(c.text,source[i].text);
+      assert.equal(c.phoneticZh,source[i].phoneticZh);
+    }
+  }
+});
 for(const [level,name] of levels.entries())test(name+' covers the official track, with playable spacing',()=>{
   const {notes,cues}=build(song,level);
   assert.equal(notes.length,[99,195,304][level]);

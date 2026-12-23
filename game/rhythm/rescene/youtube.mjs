@@ -1,5 +1,3 @@
-import {videoId} from './chart.mjs';
-
 let loading;
 function api(){
   if(window.YT?.Player)return Promise.resolve();
@@ -23,7 +21,7 @@ export async function createPlayer(target,events){
   });
 }
 
-export function loadSong(player,startSeconds){
+export function loadSong(player,videoId,startSeconds){
   player.unMute?.();
   player.setVolume?.(100);
   player.loadVideoById({videoId,startSeconds});
@@ -47,7 +45,7 @@ export class Clock{
 }
 
 // Loopback preview only. Uses the existing full video, never a separate audio track.
-export function localPreview(target,events){
+export function localPreview(target,events,videoId){
   const video=document.createElement('video');
   video.id='yt';video.playsInline=true;video.controls=true;
   target.replaceWith(video);
@@ -71,6 +69,6 @@ export function localPreview(target,events){
   video.onended=()=>change(0);
   video.onratechange=()=>events.onPlaybackRateChange({data:video.playbackRate});
   video.onerror=()=>events.onError({data:video.error?.code});
-  video.src='preview.webm';
+  video.src='preview/'+videoId;
   return adapter;
 }

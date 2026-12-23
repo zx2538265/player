@@ -13,13 +13,19 @@
 </button></header>
 <section id="home">
 <div id="album"><img draggable="false" class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照"></div>
-<nav><button id="prev" aria-label="上一首">‹</button><span id="number"></span><button id="next" aria-label="下一首">›</button></nav>
+<nav><button id="prev" aria-label="上一首">‹</button>
+<label class="picker"><span id="number"></span>選歌 ▾<select id="songs" aria-label="選歌"></select></label>
+<button id="next" aria-label="下一首">›</button></nav>
 <div class="title" aria-live="polite"><div class="meta">FANCHANT　 /　42 句應援</div>
 <h1>LOVE ATTACK</h1>
 <div class="timing">112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS</div></div>
 <div class="controls">
+<div id="restricted" hidden>
+<p>YouTube 不允許嵌入這支應援影片</p>
+<a target="_blank" rel="noopener">在 YouTube 看應援教學 ↗</a>
+<button id="tryLocal" hidden>用本機同版影片試玩</button>
+</div>
 <div class="choices"><p>載入應援譜面中…</p></div>
-<button id="available" hidden>回到 LOVE ATTACK</button>
 <button id="settings">⚙　遊戲設定</button>
 <dialog id="options">
 <form method="dialog">

@@ -131,9 +131,9 @@ class CompareTests(unittest.TestCase):
             references = {
                 "index.html": ["style.css", "game.mjs", "pulse-banner.webp"],
                 "game.mjs": ["chart.mjs", "youtube.mjs", "songs.json"],
-                "youtube.mjs": ["chart.mjs"],
+                "chart.mjs": ["guides.mjs"],
             }
-            for file in (*references, "chart.mjs", "style.css"):
+            for file in (*references, "guides.mjs", "youtube.mjs", "style.css"):
                 shutil.copy2(prepare.ROOT / "game/rhythm/rescene" / file, game / file)
             for file in ("songs.json", "pulse-banner.webp"):
                 shutil.copy2(prepare.ROOT / "rescene" / file, site / "rescene" / file)
@@ -152,6 +152,7 @@ class CompareTests(unittest.TestCase):
         initial = build("initial")
         self.assertEqual(initial, build("unchanged"))
         self.assertNotEqual(initial, build("chart", "game/rhythm/rescene/chart.mjs"))
+        self.assertNotEqual(initial, build("guides", "game/rhythm/rescene/guides.mjs"))
         self.assertNotEqual(initial, build("songs", "rescene/songs.json"))
         self.assertNotEqual(initial, build("banner", "rescene/pulse-banner.webp"))
 

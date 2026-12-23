@@ -1,10 +1,11 @@
-import {videoId,start,end,beat,levels,build} from './chart.mjs';
+import {videoId as loveId,levels,build,trackInfo} from './chart.mjs';
 import {loadSong,createPlayer,localPreview,Clock} from './youtube.mjs';
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), g = canvas.getContext('2d');
 const colors = ['#fcfcf3','#ffcf83','#ffa7bf','#85ebce'];
 const keyLanes = new Map([['ArrowLeft',0],['ArrowRight',1],['KeyF',0],['KeyJ',1]]);
-const storageKey=key=>'replay.chant.'+(key==='delay'?'v2':'v3')+'.'+videoId+'.'+key;
+let videoId=loveId,start,end,beat,title;
+const storageKey=key=>'replay.chant.'+(key==='delay'?'v2':'v3')+'.'+(typeof key==='number'?videoId:loveId)+'.'+key;
 const mem = {
   read(key){ try{return Number(localStorage.getItem(storageKey(key)))||0}catch{return 0} },
   save(key,value){ try{localStorage.setItem(storageKey(key),value)}catch{} }
@@ -274,7 +275,7 @@ function stage(t){
     label('COMBO',w/2,h*.50+16,10,'#c4dedc');
   }
   if(feedback&&t-feedback.t<.42)label(labels[feedback.grade],w/2,h*.61,Math.min(21,w*.048),palette[feedback.grade]);
-  if(h>440)label('LOVE ATTACK',w/2,h-16,13);
+  if(h>440)label(title,w/2,h-16,Math.min(13,w*.62/title.length));
   label(Math.max(0,Math.ceil(to-t))+'s',w/2,line+6,15,'#bddbdc');
 }
 
@@ -297,8 +298,31 @@ const phrases={
   'I am all you need':['I ','am ','all ','you ','need'],
   'One, two, three, four':['One, ','two, ','three, ','four']
 };
-function highlight(el,text,count,step){
-  const units=phrases[text]??text.match(/\S\s*/gu)??[];
+const syllables={
+  rescene:'re|sce|ne',pinball:'pin|ball',heartbeat:'heart|beat',closer:'clo|ser',
+  attention:'at|ten|tion',tension:'ten|sion',even:'e|ven',baby:'ba|by',gonna:'gon|na',
+  wanna:'wan|na',follow:'fol|low',flower:'flow|er',bararam:'ba|ra|ram',uhuh:'uh|uh',
+  burning:'burn|ing',lately:'late|ly',curious:'cu|ri|ous',vibin:'vi|bin',
+  away:'a|way',hypersonic:'hy|per|son|ic',delight:'de|light',melody:'mel|o|dy',
+  behind:'be|hind',emoji:'e|mo|ji',dizzy:'diz|zy'
+};
+function chantParts(text){
+  const parts=[];
+  for(const token of text.match(/[a-z]+(?:'[a-z]+)?|./gis)??[]){
+    const split=syllables[token.toLowerCase()];
+    if(split){
+      let offset=0;
+      for(const part of split.split('|')){
+        parts.push(token.slice(offset,offset+part.length));
+        offset+=part.length;
+      }
+    }else if(parts.length&&/[\s!(),’]/.test(token))parts[parts.length-1]+=token;
+    else parts.push(token);
+  }
+  return parts;
+}
+function highlight(el,text,count,step,calibrated){
+  const units=calibrated?chantParts(text):phrases[text]??text.match(/\S\s*/gu)??[];
   const parts=units.length===count?units:[text];
   el.replaceChildren(...parts.map((part,i)=>{
     const unit=document.createElement('em');
@@ -319,31 +343,77 @@ function drawCue(t){
   if(!cue)return;
   call.classList.toggle('done',done);
   $('#call small').textContent=done?'♥ 完整應援':step?'一起喊':'準備';
-  highlight($('#call b'),cue.text,cue.attacks.length,step);
+  const repeat=cue.calibrated&&cue.text==='Glow Up'&&cue.attacks.length===6;
+  const current=repeat&&step?(step-1)%2+1:step;
+  highlight($('#call b'),cue.text,repeat?2:cue.attacks.length,current,cue.calibrated);
   const reading=cue.phoneticZh||(cue.text==='RESCENE!'?'李 森 呢':'');
-  highlight($('#call span'),reading,cue.attacks.length,step);
+  highlight($('#call span'),reading,cue.attacks.length,step,cue.calibrated);
   $('#call div').replaceChildren(...cue.taps.map(at=>{
     const dot=document.createElement('i');
     if(at<=t)dot.className='lit';
     return dot;
   }));
 }
+// Guide IDs that returned YouTube 150 in both standard and privacy-enhanced embeds.
+const restricted=new Set(['7DZlkZ4bMpU','9FlQOv6-Mjc','RX592yMx7P0','ykVJo0wFlQ4','cLtl2aFq_6M','cL_B5W4gBRU']);
 let catalog=[],trackIndex=0,swipe;
 function selectSong(index){
   if(!catalog.length)return;
+  if(index!==trackIndex&&$('#source').value==='local'){
+    $('#source').value='yt';
+    prepareHome();
+  }
   trackIndex=(index+catalog.length)%catalog.length;
-  const song=catalog[trackIndex],ready=song.chant.videoId===videoId;
+  $('#restricted').hidden=true;
+  $('.choices').hidden=false;
+  const song=catalog[trackIndex];
+  $('#songs').value=song.slug;
+  const url=new URL(location.href);
+  if(song.chant.videoId===loveId)url.searchParams.delete('song');
+  else url.searchParams.set('song',song.slug);
+  if(url.href!==location.href)history.replaceState(null,'',url);
   $('#number').textContent=String(trackIndex+1).padStart(2,'0')+'　/　'+catalog.length;
-  $('#album').classList.toggle('locked',!ready);
-  $('#home h1').textContent=song.title;
+  title=song.title;
+  document.title=title+' ✦ RESCENE REPLAY';
+  $('#home h1').textContent=title;
+  $('#home h1').classList.toggle('long',title.length>12);
   $('#home .meta').textContent='FANCHANT　 /　'+song.chant.cues.length+' 句應援';
-  $('.timing').textContent=ready?'112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS':'尚未製譜　 ·　 暫未開放';
-  $('.choices').hidden=!ready;
-  $('#available').hidden=ready;
+  try{
+    const info=trackInfo(song);
+    charts=levels.map((_,i)=>build(song,i));
+    videoId=song.chant.videoId;
+    start=info.start;
+    end=info.end;
+    beat=60/info.bpm;
+    const seconds=Math.round(end-start);
+    const length=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    $('.timing').textContent=info.bpm+' BPM　 ·　 全曲 '+length+'　 ·　 '+(videoId===loveId||info.calibrated?'2 KEYS':'試玩');
+    const blocked=restricted.has(videoId)&&$('#source').value!=='local';
+    $('#backup').hidden=!localFiles.has(videoId)||restricted.has(videoId);
+    $('#restricted').hidden=!blocked;
+    $('.choices').hidden=blocked;
+    $('#tryLocal').hidden=!localFiles.has(videoId);
+    $('#restricted a').href='https://www.youtube.com/watch?v='+videoId;
+    if(blocked){
+      $('.choices').replaceChildren();
+      return;
+    }
+    if(restricted.has(videoId))$('.timing').textContent='本機試玩　 ·　 全曲 '+length;
+    showTracks();
+  }catch(err){
+    $('.timing').textContent='此曲暫時無法遊玩';
+    $('.choices').textContent=err.message;
+  }
 }
+$('#tryLocal').onclick=()=>{
+  if(!localFiles.has(videoId))return;
+  $('#source').value='local';
+  prepareHome();
+  selectSong(trackIndex);
+};
 $('#next').onclick=()=>selectSong(trackIndex+1);
 $('#prev').onclick=()=>selectSong(trackIndex-1);
-$('#available').onclick=()=>selectSong(catalog.findIndex(s=>s.chant.videoId===videoId));
+$('#songs').onchange=e=>selectSong(e.target.selectedIndex);
 $('#album').onpointerdown=e=>{
   swipe=e.clientX;
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -449,7 +519,7 @@ function changed(event){
     const at=previous;
     deadline=setTimeout(()=>{
       if(round!==generation||state!=='waiting'||document.hidden||![-1,5].includes(player.getPlayerState()))return;
-      loadSong(player,at);
+      loadSong(player,videoId,at);
     },400);
   }else if((event.data===2||event.data===3)&&state==='play'){
     freeze();
@@ -498,7 +568,7 @@ function startRound(practice=null,reconnecting=false){
   previous=undefined;feedback=null;bursts=[];held.clear();clock.reset();
   state='loading';
   $('#home').hidden=true;$('aside').hidden=false;
-  $('#overlay .meta').textContent='RESCENE　 /　 LOVE ATTACK';
+  $('#overlay .meta').textContent='RESCENE　 /　 '+title;
   $('#status').textContent=practice?'應援練習':levels[mode];
   // Draw the game before awaiting the player, including on restart and reconnect.
   $('#overlay').hidden=$('#sync').hidden=call.hidden=true;
@@ -508,10 +578,10 @@ function startRound(practice=null,reconnecting=false){
   $('main').classList.add('active');
   resize();
   g.clearRect(0,0,w,h);
-  stage(seek-1.6);
+  startSeconds=Math.max(0,seek-1.6);
+  stage(startSeconds);
   $('#again').textContent=practice?'再練這段':'重新開始';
   deadline=setTimeout(()=>{if(state==='loading')fail('影片載入逾時')},20000);
-  startSeconds=seek-1.6;
   correctedStart=recovering=false;
   // Keep this call synchronous when the player is ready: the tap is still active.
   if(connection?.ready)launchVideo();
@@ -520,7 +590,7 @@ function startRound(practice=null,reconnecting=false){
 let connection, startSeconds, needsGesture=false;
 function launchVideo(){
   waitForPlay();
-  loadSong(player,startSeconds);
+  loadSong(player,videoId,startSeconds);
 }
 function prepareHome(){
   if($('#source').value==='local'){
@@ -549,10 +619,14 @@ async function connectPlayer(local){
       }),
       onError:guard(e=>{
         if(state==='home'){disconnect();return}
+        if(!local&&[101,150].includes(e.data)){
+          fail('YouTube 不允許嵌入這支影片，請回到選單換歌');
+          return;
+        }
         if(!local&&e.data===5&&retryStream())return;
         fail(local?'無法播放本機影片':e.data===5?'YouTube 播放失敗（5）'+($('#backup').hidden?'，請重試或換瀏覽器':'，可回選單選本機同版影片'):'YouTube 播放錯誤 '+e.data+'，請確認影片可嵌入及網路連線');
       })
-    });
+    },videoId);
     if(current===connection)player=connected;
     else connected?.destroy();
   }catch(error){
@@ -562,6 +636,7 @@ async function connectPlayer(local){
   }
 }
 function offerCard(rank,total,complete){
+  const filename=catalog[trackIndex].slug+'-'+levels[mode]+'-'+total+'.png';
   const share=$('#share');
   share.textContent='儲存成績圖';
   const card=document.createElement('canvas');
@@ -576,7 +651,7 @@ function offerCard(rank,total,complete){
   };
   text('RESCENE',175,80,'#fff','italic 80px Georgia');
   text('F A N C H A N T     /     R E P L A Y',255,26,'#9cded0');
-  text('LOVE ATTACK',555,108,'#fff','italic 108px Georgia');
+  text(title,555,108,'#fff','italic '+Math.min(108,Math.floor(1450/title.length))+'px Georgia');
   text(levels[mode]+'   ✦   '+rank,670,44,'#ffddaa');
   text(total.toLocaleString(),925,156);
   text('ACCURACY   '+accuracy()+'     /     MAX COMBO   '+maxCombo,1045,35,'#b4efdf');
@@ -586,13 +661,13 @@ function offerCard(rank,total,complete){
   text('allenka.com/game/rhythm/rescene/',1810,32,'#9cded0');
   const download=()=>{
     const a=document.createElement('a');
-    a.download='LOVE-ATTACK-'+levels[mode]+'-'+total+'.png';
+    a.download=filename;
     a.href=card.toDataURL('image/png');a.click();
   };
   share.onclick=download;
   if(navigator.canShare)card.toBlob(blob=>{
     if(!blob||state!=='result'||share.onclick!==download)return;
-    const file=new File([blob],'LOVE-ATTACK.png',{type:'image/png'});
+    const file=new File([blob],filename,{type:'image/png'});
     if(!navigator.canShare({files:[file]}))return;
     share.textContent='分享成績圖';
     share.onclick=()=>navigator.share({files:[file]}).catch(e=>{
@@ -733,22 +808,25 @@ async function checkVersion(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)checkVersion()});
 checkVersion();
+const localFiles=new Set();
 if(location.host==='127.0.0.1:4179'){
   try{
-    const response=await fetch('preview.webm',{method:'HEAD'});
-    if(response.ok){
-      $('#backup').hidden=false;
-      if(location.hash==='#local')$('#source').value='local';
-    }
+    const response=await fetch('previews',{cache:'no-store'});
+    if(response.ok)for(const id of await response.json())localFiles.add(id);
+    if(localFiles.has(loveId)&&location.hash==='#local')$('#source').value='local';
   }catch{/* The optional local video is absent. */}
 }
 try{
   $('#source').onchange=prepareHome;
   prepareHome();
   const songs=await (await fetch('../../../rescene/songs.json')).json();
-  const song=songs.find(s=>s.chant?.videoId===videoId);
-  charts=levels.map((_,i)=>build(song,i));
-  catalog=songs.filter(s=>s.hasChant&&s.chant?.cues?.length);
-  selectSong(catalog.indexOf(song));
-  showTracks();
+  catalog=songs.filter(s=>s.hasChant&&s.chant?.cues?.length)
+    .sort((a,b)=>Number(restricted.has(a.chant.videoId))-Number(restricted.has(b.chant.videoId)));
+  const slug=new URL(location.href).searchParams.get('song');
+  for(const song of catalog){
+    const id=song.chant.videoId;
+    const suffix=restricted.has(id)?(localFiles.has(id)?' · 本機試玩':' · 僅教學'):'';
+    $('#songs').add(new Option(song.title+suffix,song.slug));
+  }
+  selectSong(Math.max(0,catalog.findIndex(s=>s.slug===slug)));
 }catch(err){$('.choices').textContent='無法載入應援譜面 · '+err.message}

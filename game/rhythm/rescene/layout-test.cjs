@@ -57,9 +57,12 @@ try{
  });
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/'+(process.argv.includes('--youtube')?'':'#local'));
  const warmed=process.argv.includes('--youtube')?await p.waitForSelector('iframe#yt',{state:'attached'}):null;
- await p.tap('#next');
- assert.ok(await p.isVisible('#available'));
- await p.tap('#available');
+ if(warmed){
+   await p.tap('#next');
+   assert.equal(await p.innerText('#home h1'),'Pinball');
+   assert.equal(await p.locator('.choices button').count(),3);
+   await p.tap('#prev');
+ }
  await p.tap('#settings');
  assert.equal(await p.locator('#position,#sound,#reading').count(),0);
  await p.tap('#options button');

@@ -23,8 +23,7 @@ button:active{transform:scale(.98)}
 p,label{font-size:13px;line-height:1.65;margin:0;color:var(--muted)}
 label{display:flex;align-items:center;gap:10px}
 input{accent-color:var(--accent);width:45%;margin:0}
-output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
-output{width:55px}
+#options output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 #details{font:500 15px/1.75 Arial;letter-spacing:1px;white-space:pre-line}
 #details::first-line{font:bold 20px/2 Georgia,serif}
 @media(max-width:370px){strong{font-size:19px}label{gap:6px}p,label{font-size:12px}}
@@ -59,7 +58,9 @@ body{width:min(100%,clamp(360px,54dvh,480px));margin:auto;--scale:.66;--video:ca
 }
 body:has(aside:not([hidden])) main{height:calc(100dvh - var(--video) - env(safe-area-inset-top));min-height:0}
 body:has(aside:not([hidden])){padding-top:env(safe-area-inset-top);background:#11272e}
-aside{height:var(--video);background:#11272e;display:flex;justify-content:center;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+aside{position:relative;height:var(--video);background:#11272e;display:flex;justify-content:center;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+aside>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+main.active~aside>canvas{visibility:visible}
 /* Keep a stable 16:9 iframe viewport while fitting the entire player in the footer. */
 .player{position:relative;flex:none;width:356px;height:200px;transform-origin:top center;transform:scale(var(--scale))}
 html:has(main.active),body:has(main.active){overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -72,6 +73,7 @@ main.active #exit{display:grid;place-items:center;pointer-events:auto;height:44p
  body:has(aside:not([hidden])){display:flex;width:100%;align-items:center;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
  body:has(aside:not([hidden])) main{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));flex:1;width:auto}
  aside{width:calc(356px * var(--scale))}
+ aside>canvas{display:none}
 }
 .player>#yt,.player>iframe{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0}
 /* Keep the embed at the player width even if the iframe gets fixed inline dimensions. */
@@ -214,7 +216,12 @@ main:has(#home:not([hidden]))>header{display:none}
 #copyLink{width:min(90vw,400px);border:0;border-radius:14px;background:#fffef6}
 #copyLink label{display:block}
 #copyLink input{display:block;width:100%;margin:12px 0;padding:10px;font-size:16px}
-.song[data-challenge] .copy:before{content:'✦ 好友挑戰';display:block;color:#8a3c55;font:bold 11px Arial;margin-bottom:2px}
+#linkStatus{width:max-content;max-width:calc(100vw - 24px);text-align:center}
+#homeStatus{color:#a8f1dc;font-weight:bold}
+#linkStatus:empty,#homeStatus:empty,.intro:has(#homeStatus:not(:empty)) #number{display:none}
+body:has(#overlay[hidden]) #linkStatus{display:none}
+.challengeLabel{display:block;color:#8a3c55;font:bold 11px Arial;margin-bottom:2px}
+#comparison:not(:empty){color:#a8f1dc;font:bold 13px Arial;margin-top:6px}
 .intro b{color:#a8f1dc;letter-spacing:2px}
 #songs{display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#567b80 transparent;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .song{flex:none;display:grid;grid-template-columns:32px 70px minmax(0,1fr) 69px;align-items:center;text-align:left;color:#12353c;background:#f6f6ee;min-height:62px;border:0;padding:0;border-radius:5px;overflow:hidden}

@@ -39,6 +39,20 @@ const fs=require('node:fs/promises');
               if(Math.abs(fever.until-t-32*beat)>.001)throw Error('FEVER duration');
               activations=fever.count;
               stage(t);
+              if(activations===1){
+                const footerAlpha=x=>footerCtx.getImageData(x,5,1,1).data[3];
+                for(const x of [3,footer.width-4]){
+                  const edge=g.getImageData(x,canvas.height-1,1,1).data[3];
+                  if(!footerAlpha(x)||Math.abs(edge-footerAlpha(x))>6)throw Error('FEVER footer seam');
+                }
+                const area=footer.getBoundingClientRect();
+                if(getComputedStyle(footer).visibility!=='visible')throw Error('Hidden FEVER footer');
+                for(const x of [area.left+4,area.right-4]){
+                  if(document.elementFromPoint(x,area.top+12)!==$('aside'))throw Error('Blocked footer input');
+                }
+                stage(fever.until);
+                if(footerAlpha(3))throw Error('FEVER footer did not clear');
+              }
             }
             if(n.end&&!up&&n.lane===1)stage((t+n.end)/2);
           }

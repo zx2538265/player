@@ -2,6 +2,7 @@ import {videoId as loveId,levels,build,trackInfo} from './chart.mjs';
 import {loadSong,createPlayer,localPreview,Clock} from './youtube.mjs';
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), g = canvas.getContext('2d');
+const footer=$('aside>canvas'),footerCtx=footer.getContext('2d');
 const colors = ['#fcfcf3','#ffcf83','#ffa7bf','#85ebce'];
 const keyLanes = new Map([['ArrowLeft',0],['ArrowRight',1],['KeyF',0],['KeyJ',1]]);
 let videoId=loveId,start,end,beat,title;
@@ -17,7 +18,7 @@ const stars=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random(
 const slider=$('input[type=range]');
 slider.value=mem.read('delay');
 slider.oninput=()=>{
-  $('output').textContent=slider.value+' ms';
+  $('#options output').textContent=slider.value+' ms';
   mem.save('delay',slider.value);
 };
 slider.oninput();
@@ -56,6 +57,11 @@ function hitSound(){
 }
 function resize(){
   const scale=Math.min(2,devicePixelRatio);
+  if(footer.width!==Math.floor(footer.clientWidth*scale)||footer.height!==Math.floor(footer.clientHeight*scale)){
+    footer.width=footer.clientWidth*scale;
+    footer.height=footer.clientHeight*scale;
+    footerCtx.setTransform(scale,0,0,scale,0,0);
+  }
   if(w===canvas.clientWidth&&h===canvas.clientHeight&&canvas.width===Math.floor(w*scale))return;
   w=canvas.clientWidth; h=canvas.clientHeight;
   canvas.width=w*scale; canvas.height=h*scale;
@@ -211,10 +217,13 @@ function target(x,y,r,active){
   circle(x,y,r-6,'transparent',active?'#387969':'#78b8b999',1.5);
   g.restore();
 }
+let footerLit=false;
 function drawFever(t,active){
   const fraction=active?(fever.until-t)/(feverBeats*beat):fever.charge/5;
   const width=Math.min(w*.31,140),left=(w-width)/2,top=h*.735;
   const color=active?'#ffbfde':'#a2f3dd';
+  if(footerLit)footerCtx.clearRect(0,0,footer.width,footer.height);
+  footerLit=active&&footer.height>0;
   if(active){
     const wave=reduce.matches?0:Math.sin(t*Math.PI/beat)*.07;
     const aura=g.createLinearGradient(0,68,w,h);
@@ -222,6 +231,14 @@ function drawFever(t,active){
     aura.addColorStop(.5+wave,'#805fa22e');
     aura.addColorStop(1,'#fd81b877');
     box(0,68,w,h-68,0,aura);
+    // Continue the same animated gradient below the playfield, behind the video.
+    if(footerLit){
+      footerCtx.save();
+      footerCtx.translate(0,-h);
+      footerCtx.fillStyle=aura;
+      footerCtx.fillRect(0,h,w,footer.height);
+      footerCtx.restore();
+    }
   }
   label(active?'✦ FEVER ✦':'FEVER  '+fever.charge+' / 5',w/2,top-8,11,color);
   for(let i=0;i<5;i++){
@@ -423,6 +440,8 @@ function drawCue(t){
   }));
 }
 let catalog=[],trackIndex=0,scrollTopAtLaunch=0;
+let targetScore=null;
+const formatScore=value=>value.toLocaleString('en-US');
 const list=$('#songs');
 function duration(info){
   const seconds=Math.round(info.end-info.start);
@@ -483,6 +502,9 @@ function selectSong(index){
   url.searchParams.set('song',song.slug);
   if(url.searchParams.has('challenge')&&list.children[index].dataset.challenge!=='true'){
     url.searchParams.delete('challenge');
+    url.searchParams.delete('score');
+    targetScore=null;
+    list.querySelector('.challengeLabel')?.remove();
     list.querySelector('[data-challenge]')?.removeAttribute('data-challenge');
   }
   if(url.href!==location.href)history.replaceState(null,'',url);
@@ -714,14 +736,15 @@ async function connectPlayer(local){
 // Match the World Cup poster flow even when desktop browsers expose Web Share.
 const mobileShare=matchMedia('(max-width: 720px), (pointer: coarse) and (hover: none)');
 let noticeTimer;
-async function shareLink(song){
+async function shareLink(song,total){
   const url=new URL('./',location.href);
   if(song){
     url.searchParams.set('song',song.slug);
     url.searchParams.set('challenge','1');
+    url.searchParams.set('score',total);
   }
   const data={title:'RESCENE REPLAY',url:url.href,
-    text:song?'一起挑戰 RESCENE《'+song.title+'》的應援，看看誰能 FULL COMBO！':
+    text:song?'我在 RESCENE《'+song.title+'》拿到 '+formatScore(total)+' 分，換你來挑戰！':
       'REMINE，你的應援有多精準？跟著 13 首 RESCENE 應援曲，挑戰 FULL COMBO！'};
   if(matchMedia('(pointer: coarse)').matches&&navigator.share){
     try{
@@ -733,8 +756,9 @@ async function shareLink(song){
   }
   try{
     await navigator.clipboard.writeText(data.url);
-    const notice=$('#linkStatus');
-    notice.textContent=song?'已複製挑戰連結':'已複製遊戲網址';
+    const notice=$(song?'#linkStatus':'#homeStatus');
+    $('#linkStatus').textContent=$('#homeStatus').textContent='';
+    notice.textContent=song?'已複製挑戰連結 · '+formatScore(total)+' 分':'已複製遊戲網址';
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>notice.textContent='',2000);
   }catch{
@@ -745,7 +769,6 @@ async function shareLink(song){
   }
 }
 $('#shareGame').onclick=()=>shareLink();
-$('#challenge').onclick=()=>shareLink(catalog[trackIndex]);
 const share=$('#share'),shareStatus=$('#shareStatus');
 let poster=null;
 function resetCard(){
@@ -864,6 +887,11 @@ function finish(){
   state='result';player.pauseVideo();held.clear();
   $('aside').hidden=true;
   const total=score();
+  const song=catalog[trackIndex];
+  $('#challenge').onclick=()=>shareLink(song,total);
+  const difference=total-targetScore;
+  $('#comparison').textContent=targetScore===null?'':'好友 '+formatScore(targetScore)+' 分 · '+
+    (difference===0?'平手':(difference>0?'超越 ':'落後 ')+formatScore(Math.abs(difference))+' 分');
   if(focus===null)mem.save(hard,Math.max(total,mem.read(hard)));
   const chant=notes.filter(n=>n.index!==null);
   const missed=chant.filter(n=>n.grade===3);
@@ -946,6 +974,7 @@ document.onvisibilitychange=()=>{
   }
 };
 new ResizeObserver(resize).observe(canvas);
+new ResizeObserver(resize).observe(footer);
 
 function frame(now){
   requestAnimationFrame(frame);
@@ -1047,15 +1076,22 @@ try{
   const playable=songs.filter(s=>s.hasChant&&s.chant?.cues?.length);
   catalog=[...firstSlugs.flatMap(slug=>playable.filter(s=>s.slug===slug)),
     ...playable.filter(s=>!firstSlugs.includes(s.slug))];
-  const slug=new URL(location.href).searchParams.get('song');
+  const params=new URL(location.href).searchParams;
+  const slug=params.get('song');
   $('#number').textContent='FANCHANT　/　'+catalog.length;
   list.replaceChildren(...catalog.map(songRow));
   const index=catalog.findIndex(s=>s.slug===slug);
   if(index>=0||location.hash==='#local'){
     const selected=Math.max(0,index);
     const row=list.children[selected];
-    if(index>=0&&new URL(location.href).searchParams.get('challenge')==='1'){
+    if(index>=0&&params.get('challenge')==='1'){
       row.dataset.challenge='true';
+      const raw=params.get('score');
+      if(/^(?:0|[1-9]\d{0,5}|1000000)$/.test(raw))targetScore=Number(raw);
+      const label=document.createElement('span');
+      label.className='challengeLabel';
+      label.textContent='好友挑戰'+(targetScore===null?'':' '+formatScore(targetScore)+' 分');
+      row.querySelector('.copy').prepend(label);
     }
     row.scrollIntoView({block:row.dataset.challenge?'center':'nearest'});
     if(!row.disabled)selectSong(selected);

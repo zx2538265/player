@@ -23,6 +23,7 @@ const fs=require('node:fs/promises');
           if(data.url){
             if(window.failure)throw new DOMException('test',failure);
             links.push(data.url);
+            window.linkText=data.text;
             return;
           }
           calls.push(data.files[0].name);
@@ -38,11 +39,19 @@ const fs=require('node:fs/promises');
             finish();
           };`});
       });
-      await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/?song=love-attack#local');
       const root='http://127.0.0.1:4179/game/rhythm/rescene/';
+      const invite=root+'?song=love-attack&challenge=1';
+      await p.goto(invite+'&score=987342#local');
+      assert.match(await p.innerText('.challengeLabel'),/987,342/);
+      const checkNotice=async()=>{
+        const notice=p.locator('#homeStatus:visible,#linkStatus:visible');
+        await notice.waitFor();
+        assert.ok(await notice.evaluate(e=>e.scrollWidth<=e.clientWidth&&e.getBoundingClientRect().left>=0));
+      };
       await p.click('#shareGame');
       assert.deepEqual(await p.evaluate(()=>links),[root]);
       if(!mobile){
+        await checkNotice();
         await p.evaluate(()=>window.denied=true);
         await p.click('#shareGame');
         assert.equal(await p.inputValue('#copyLink input'),root);
@@ -57,7 +66,10 @@ const fs=require('node:fs/promises');
       const label=()=>p.innerText('#share');
       assert.equal(await label(),mobile?'分享成績圖':'下載成績圖');
       await p.click('#challenge');
-      const challenge=root+'?song=love-attack&challenge=1';
+      assert.match(await p.innerText('#comparison'),/987,342 分 · 超越 12,658 分/);
+      const challenge=invite+'&score=1000000';
+      if(mobile)assert.match(await p.evaluate(()=>linkText),/1,000,000 分/);
+      else await checkNotice();
       assert.deepEqual(await p.evaluate(()=>links),[root,challenge]);
       if(mobile){
         await p.evaluate(()=>window.failure='AbortError');
@@ -90,6 +102,11 @@ const fs=require('node:fs/promises');
       if(mobile)assert.match(await p.innerText('#shareStatus'),/PNG/);
       await p.goto(challenge);
       await p.waitForSelector('[data-slug=love-attack][aria-current][data-challenge]');
+      assert.match(await p.innerText('.challengeLabel'),/1,000,000/);
+      for(const suffix of ['','&score=1000001','&score=-5','&score=0']){
+        await p.goto(invite+suffix,{waitUntil:'domcontentloaded'});
+        assert.equal(await p.innerText('.challengeLabel'),suffix==='&score=0'?'好友挑戰 0 分':'好友挑戰');
+      }
       console.log(mobile?'Mobile share, cancellation and download fallback passed':'Desktop download and resize passed');
       await p.close();
     }

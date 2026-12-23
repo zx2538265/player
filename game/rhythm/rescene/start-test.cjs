@@ -6,6 +6,8 @@ const assert=require('node:assert/strict');
  try{
   const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
   await p.addInitScript(()=>{
+    const key='replay.chant.v3.xn12KH78Dx4.';
+    for(const [i,value] of [900000,800000,750000].entries())localStorage.setItem(key+i,value);
     window.YT={Player:class{
       constructor(el,{events}){
         window.mock=this;
@@ -35,16 +37,17 @@ const assert=require('node:assert/strict');
   });
   await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
   await p.waitForFunction(()=>window.mock!==undefined);
-  await p.waitForSelector('.choices button');
-  assert.deepEqual(await p.locator('#songs option').evaluateAll(options=>options.map(o=>o.value)),
+  await p.waitForSelector('.song');
+  assert.deepEqual(await p.locator('.song').evaluateAll(rows=>rows.map(r=>r.dataset.slug)),
     ['with','inside-out','love-attack','runaway','deja-vu','pinball','pretty-girl','uhuh','glow-up','heart-drop','bloom','yoyo','busy-boy']);
-  assert.equal(await p.inputValue('#songs'),'with');
-  await p.selectOption('#songs','love-attack');
-  assert.equal(new URL(p.url()).searchParams.get('song'),'love-attack');
+  assert.equal(await p.isVisible('#difficulty'),false);
+  assert.equal(await p.innerText('[data-slug=love-attack] .record b'),'750,000');
+  assert.deepEqual(await p.evaluate(()=>[0,1,2].map(i=>localStorage.getItem('replay.chant.v3.xn12KH78Dx4.'+i))),[null,null,'750000']);
   assert.deepEqual(await p.evaluate(()=>mock.loads),[]);
   for(const status of [1,3,2]){
     await p.evaluate(s=>{window.scenario=s;mock.seeks=[]},status);
-    await p.tap('.choices button:first-child');
+    await p.tap('[data-slug=love-attack]');
+    assert.equal(new URL(p.url()).searchParams.get('song'),'love-attack');
     assert.deepEqual(await p.evaluate(()=>[mock.muted,mock.volume,mock.loads.at(-1)]),[false,100,17.5]);
     if(status===1){
       await p.waitForFunction(()=>mock.seeks.length,{},{timeout:3000});
@@ -81,16 +84,20 @@ const assert=require('node:assert/strict');
     console.log('Recovered from player state',status);
   }
   for(const song of require('../../../rescene/songs.json').filter(s=>s.hasChant)){
-    await p.selectOption('#songs',song.slug);
-    assert.equal(await p.locator('.choices button:visible:enabled').count(),3);
+    const row=p.locator('[data-slug="'+song.slug+'"]');
+    await row.scrollIntoViewIfNeeded();
+    const scroll=await p.locator('#songs').evaluate(el=>el.scrollTop);
+    await row.tap();
+    assert.equal(await p.innerText('#status'),'HARD');
     assert.equal(await p.inputValue('#source'),'yt');
-    await p.tap('.choices button:first-child');
     await p.waitForFunction(()=>mock.loads.length>0);
     await p.evaluate(()=>mock.events.onError({data:150}));
     await p.waitForSelector('#guideLink:visible');
     assert.equal(await p.getAttribute('#guideLink','href'),'https://www.youtube.com/watch?v='+song.chant.videoId);
     await p.tap('#menu');
-    assert.equal(await p.locator('.choices button:visible:enabled').count(),3);
+    assert.equal(await p.isVisible('#difficulty'),false);
+    assert.equal(await p.locator('#songs').evaluate(el=>el.scrollTop),scroll);
+    assert.equal(await p.getAttribute('.song[aria-current]','data-slug'),song.slug);
   }
  }finally{await browser.close()}
 })();

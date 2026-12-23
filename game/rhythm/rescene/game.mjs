@@ -1,16 +1,17 @@
-import {videoId as loveId,levels,build,trackInfo,isCalibrated} from './chart.mjs';
+import {videoId as loveId,levels,build,trackInfo} from './chart.mjs';
 import {loadSong,createPlayer,localPreview,Clock} from './youtube.mjs';
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), g = canvas.getContext('2d');
 const colors = ['#fcfcf3','#ffcf83','#ffa7bf','#85ebce'];
 const keyLanes = new Map([['ArrowLeft',0],['ArrowRight',1],['KeyF',0],['KeyJ',1]]);
 let videoId=loveId,start,end,beat,title;
-const storageKey=key=>'replay.chant.'+(key==='delay'?'v2':'v3')+'.'+(typeof key==='number'?videoId:loveId)+'.'+key;
+const storageKey=(key,id=videoId)=>'replay.chant.'+(key==='delay'?'v2':'v3')+'.'+(typeof key==='number'?id:loveId)+'.'+key;
 const mem = {
-  read(key){ try{return Number(localStorage.getItem(storageKey(key)))||0}catch{return 0} },
+  read(key,id){ try{return Number(localStorage.getItem(storageKey(key,id)))||0}catch{return 0} },
   save(key,value){ try{localStorage.setItem(storageKey(key),value)}catch{} }
 };
-let mode=1, state='home', player, notes, points, combo, maxCombo, counts;
+const hard=levels.indexOf('HARD');
+let state='home', player, notes, points, combo, maxCombo, counts;
 let w,h, feedback, bursts=[], held=new Map();
 const stars=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()]);
 const slider=$('input[type=range]');
@@ -204,7 +205,7 @@ function stage(t){
   // Keep closely spaced notes distinct on short screens.
   const r=Math.min(radius*.84,(line-75)*.095*Number(speed.value));
   const x=i=>w*(i?.83:.17);
-  const y=at=>line-(at-t)*Number(speed.value)*(line-75)/[1.8,1.5,1.28][mode];
+  const y=at=>line-(at-t)*Number(speed.value)*(line-75)/1.28;
   [score().toLocaleString(),combo,accuracy()].forEach((value,i)=>{
     if(hud[i].textContent!==String(value))hud[i].textContent=value;
   });
@@ -283,7 +284,7 @@ function stage(t){
 
 const labels=['PERFECT','GREAT','GOOD','MISS'];
 const clock=new Clock();
-let charts, cues, from, to, focus=null, generation=0, deadline, previous, lastCue, lastStep;
+let track, cues, from, to, focus=null, generation=0, deadline, previous, lastCue, lastStep;
 const time=()=>clock.read(performance.now())-Number(slider.value)/1000;
 const score=()=>Math.round(points*100000/notes.length);
 const call=$('#call');
@@ -355,66 +356,81 @@ function drawCue(t){
     return dot;
   }));
 }
-let catalog=[],trackIndex=0,swipe;
+let catalog=[],trackIndex=0,scrollTopAtLaunch=0;
+const list=$('#songs');
+function duration(info){
+  const seconds=Math.round(info.end-info.start);
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function updateBest(row,id){
+  const best=mem.read(hard,id);
+  const record=row.querySelector('.record');
+  record.textContent=best?'最佳':'未挑戰';
+  if(best){
+    const value=document.createElement('b');
+    value.textContent=best.toLocaleString();
+    record.append(value);
+  }
+}
+function songRow(song,index){
+  const row=$('#songRow').content.firstElementChild.cloneNode(true);
+  row.dataset.slug=song.slug;
+  row.querySelector('.num').textContent=String(index+1).padStart(2,'0');
+  row.querySelector('.copy b').textContent=song.slug==='inside-out'?'Inside Out':song.title;
+  const img=row.querySelector('img');
+  const id=song.chant.videoId;
+  img.onload=()=>{if(img.naturalWidth<200)img.onerror()};
+  img.onerror=()=>{
+    img.onload=img.onerror=null;
+    img.src=img.dataset.src;
+  };
+  img.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
+  // Retire only the two discontinued score keys for this guide.
+  try{
+    for(const key of [0,1])localStorage.removeItem(storageKey(key,id));
+  }catch{/* Storage may be unavailable in private browsing. */}
+  updateBest(row,id);
+  const subtitle=row.querySelector('small');
+  try{
+    subtitle.textContent=song.chant.cues.length+' 句應援　·　'+duration(trackInfo(song));
+  }catch{
+    subtitle.textContent='譜面暫時無法使用';
+    row.disabled=true;
+  }
+  row.onclick=()=>{
+    if(state!=='home')return;
+    scrollTopAtLaunch=list.scrollTop;
+    if(selectSong(index))startRound();
+  };
+  return row;
+}
 function selectSong(index){
-  if(!catalog.length)return;
   if(index!==trackIndex&&$('#source').value==='local'){
     $('#source').value='yt';
     prepareHome();
   }
-  trackIndex=(index+catalog.length)%catalog.length;
-  const song=catalog[trackIndex];
-  $('#songs').value=song.slug;
+  trackIndex=index;
+  const song=catalog[index];
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  list.children[index].setAttribute('aria-current','true');
   const url=new URL(location.href);
-  if(trackIndex===0)url.searchParams.delete('song');
-  else url.searchParams.set('song',song.slug);
+  url.searchParams.set('song',song.slug);
   if(url.href!==location.href)history.replaceState(null,'',url);
-  $('#number').textContent=String(trackIndex+1).padStart(2,'0')+'　/　'+catalog.length;
   title=song.title;
   document.title=title+' ✦ RESCENE REPLAY';
-  $('#home h1').textContent=title;
-  $('#home h1').classList.toggle('long',title.length>12);
-  $('#home .meta').textContent='FANCHANT　 /　'+song.chant.cues.length+' 句應援';
   try{
     const info=trackInfo(song);
-    charts=levels.map((_,i)=>build(song,i));
+    track=build(song,hard);
     videoId=song.chant.videoId;
     start=info.start;
     end=info.end;
     beat=60/info.bpm;
-    const seconds=Math.round(end-start);
-    const length=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-    $('.timing').textContent=info.bpm+' BPM　 ·　 全曲 '+length+'　 ·　 '+(isCalibrated(videoId)?'2 KEYS':'試玩');
     $('#backup').hidden=!localFiles.has(videoId);
-    if(connection?.loadedId&&connection.loadedId!==videoId){
-      disconnect();
-      prepareHome();
-    }
-    showTracks();
+    return true;
   }catch(err){
-    $('.timing').textContent='此曲暫時無法遊玩';
-    $('.choices').textContent=err.message;
+    list.children[index].querySelector('small').textContent='譜面暫時無法使用';
+    return false;
   }
-}
-$('#next').onclick=()=>selectSong(trackIndex+1);
-$('#prev').onclick=()=>selectSong(trackIndex-1);
-$('#songs').onchange=e=>selectSong(e.target.selectedIndex);
-$('#album').onpointerdown=e=>{
-  swipe=e.clientX;
-  e.currentTarget.setPointerCapture(e.pointerId);
-};
-$('#album').onpointerup=e=>{
-  if(Math.abs(e.clientX-swipe)>45)selectSong(trackIndex+Math.sign(swipe-e.clientX));
-};
-function showTracks(){
-  const choices=$('.choices');
-  choices.replaceChildren();
-  charts.forEach(({notes},i)=>{
-    const button=document.createElement('button'),best=mem.read(i);
-    button.innerHTML='<em>0'+(i+1)+'</em><b>'+levels[i]+'</b><small>'+notes.length+' 音符</small><span>'+(best?'最佳 '+best.toLocaleString():'尚未挑戰')+'</span> ▶';
-    button.onclick=()=>{mode=i;startRound()};
-    choices.append(button);
-  });
 }
 function panel(title,msg){
   $('#resultCover').hidden=true;
@@ -538,7 +554,6 @@ function startRound(practice=null,reconnecting=false){
   }
   completeAt=celebration=null;
   focus=practice;
-  const track=charts[mode];
   from=start;
   to=end;
   if(!reconnecting){
@@ -558,11 +573,11 @@ function startRound(practice=null,reconnecting=false){
   state='loading';
   $('#home').hidden=true;$('aside').hidden=false;
   $('#overlay .meta').textContent='RESCENE　 /　 '+title;
-  $('#status').textContent=practice?'應援練習':levels[mode];
+  $('#status').textContent=practice?'應援練習':levels[hard];
   // Draw the game before awaiting the player, including on restart and reconnect.
   $('#overlay').hidden=$('#sync').hidden=call.hidden=true;
   $('#overlay').classList.remove('result');
-  $('#share').onclick=null;
+  resetCard();
   lastCue=null;
   $('main').classList.add('active');
   resize();
@@ -579,7 +594,6 @@ function startRound(practice=null,reconnecting=false){
 let connection, startSeconds, needsGesture=false;
 function launchVideo(){
   waitForPlay();
-  connection.loadedId=videoId;
   loadSong(player,videoId,startSeconds);
 }
 function prepareHome(){
@@ -625,10 +639,62 @@ async function connectPlayer(local){
     else fail(error.message);
   }
 }
+// Match the World Cup poster flow even when desktop browsers expose Web Share.
+const mobileShare=matchMedia('(max-width: 720px), (pointer: coarse) and (hover: none)');
+const share=$('#share'),shareStatus=$('#shareStatus');
+let poster=null;
+function resetCard(){
+  poster=null;
+  shareStatus.textContent='';
+  share.disabled=true;
+}
+function updateShare(){
+  if(!poster)return;
+  let native=false;
+  try{
+    native=!!(mobileShare.matches&&poster.data&&navigator.share&&navigator.canShare?.(poster.data));
+  }catch{/* Some embedded browsers block file sharing. */}
+  poster.native=native;
+  share.classList.toggle('canShare',native);
+  share.querySelector('span').textContent=native?'分享成績圖':'下載成績圖';
+}
+mobileShare.addEventListener('change',updateShare);
+share.onclick=async()=>{
+  const current=poster,round=generation;
+  if(!current||share.disabled)return;
+  const native=current.native;
+  share.disabled=true;
+  shareStatus.textContent='';
+  try{
+    if(native){
+      try{
+        await navigator.share(current.data);
+        return;
+      }catch(error){
+        if(error.name==='AbortError'||generation!==round||state!=='result')return;
+      }
+    }
+    const link=document.createElement('a');
+    const url=URL.createObjectURL(current.blob);
+    link.href=url;
+    link.download=current.filename;
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    link.click();
+    if(native)shareStatus.textContent='無法開啟分享選單，已改用 PNG 下載。';
+  }catch{
+    if(generation===round&&state==='result')shareStatus.textContent='無法儲存圖片，請再試一次。';
+  }finally{
+    if(generation===round&&state==='result')share.disabled=false;
+  }
+};
 function offerCard(rank,total,complete,cover=null){
-  const filename=catalog[trackIndex].slug+'-'+levels[mode]+'-'+total+'.png';
-  const share=$('#share');
-  share.textContent='儲存成績圖';
+  const filename=catalog[trackIndex].slug+'-'+levels[hard]+'-'+total+'.png';
+  const round=generation;
+  if(!cover){
+    resetCard();
+    share.classList.remove('canShare');
+    share.querySelector('span').textContent='產生成績圖中…';
+  }
   const card=document.createElement('canvas');
   card.width=1080;card.height=1920;
   const ctx=card.getContext('2d');
@@ -649,45 +715,53 @@ function offerCard(rank,total,complete,cover=null){
   }
   const size=cover?76:108;
   text(title,cover?750:555,size,'#fff','italic '+Math.min(size,Math.floor(1450/title.length))+'px Georgia');
-  text(levels[mode]+'   ✦   '+rank,cover?820:670,44,'#ffddaa');
+  text(levels[hard]+'   ✦   '+rank,cover?820:670,44,'#ffddaa');
   text(total.toLocaleString(),cover?970:925,cover?130:156);
   text('ACCURACY   '+accuracy()+'     /     MAX COMBO   '+maxCombo,1045,35,'#b4efdf');
   text('完整應援    '+complete+' / '+cues.length+' 句',1210,50);
   labels.forEach((name,i)=>text(name+'     '+counts[i],1340+i*74,38));
   text('✦',1725,55,'#ffced3');
   text('allenka.com/game/rhythm/rescene/',1810,32,'#9cded0');
-  const download=()=>{
-    const a=document.createElement('a');
-    a.download=filename;
-    a.href=card.toDataURL('image/png');a.click();
-  };
-  share.onclick=download;
-  if(navigator.canShare)card.toBlob(blob=>{
-    if(!blob||state!=='result'||share.onclick!==download)return;
-    const file=new File([blob],filename,{type:'image/png'});
-    if(!navigator.canShare({files:[file]}))return;
-    share.textContent='分享成績圖';
-    share.onclick=()=>navigator.share({files:[file]}).catch(e=>{
-      if(e.name!=='AbortError')download();
-    });
-  });
+  card.toBlob(blob=>{
+    if(state!=='result'||round!==generation||(!cover&&poster))return;
+    if(!blob){
+      if(!poster)share.querySelector('span').textContent='無法產生成績圖';
+      return;
+    }
+    const data=typeof File==='undefined'?null:{files:[new File([blob],filename,{type:'image/png'})]};
+    // A late thumbnail can replace the image while the system share sheet is open.
+    if(!poster)share.disabled=false;
+    poster={filename,blob,data};
+    updateShare();
+  },'image/png');
 }
 function finish(){
   state='result';player.pauseVideo();held.clear();
+  $('aside').hidden=true;
   const total=score();
-  if(focus===null)mem.save(mode,Math.max(total,mem.read(mode)));
+  if(focus===null)mem.save(hard,Math.max(total,mem.read(hard)));
   const chant=notes.filter(n=>n.index!==null);
   const missed=chant.filter(n=>n.grade===3);
   const mistakes=new Set(missed.map(n=>n.index));
   const rank=total===1000000?'ALL PERFECT':!counts[3]?'FULL COMBO':total>=950000?'S':total>=850000?'A':total>=700000?'B':'C';
   const title=focus===null?rank:'接續練習';
-  panel(title,[
-    levels[mode]+'　✦　'+total.toLocaleString(),
-    'MAX COMBO '+maxCombo+'　'+accuracy(),
-    '應援命中 '+(chant.length-missed.length)+' / '+chant.length+'　完整 '+(cues.length-mistakes.size)+' / '+cues.length+' 句',
-    labels.map((s,i)=>s+' '+counts[i]).join('　')
-  ].join('\n'));
   const complete=cues.length-mistakes.size;
+  panel(title,'');
+  $('#resultSong').textContent=catalog[trackIndex].title;
+  $('#totalScore').textContent=total.toLocaleString();
+  $('#rate').textContent=accuracy();
+  $('#streak').textContent=maxCombo;
+  $('#phrases').textContent=complete+' / '+cues.length;
+  const hits=chant.length-missed.length;
+  $('#hits b').textContent=hits+' / '+chant.length;
+  $('#hits progress').max=chant.length;
+  $('#hits progress').value=hits;
+  $('#grades').replaceChildren(...labels.map((label,i)=>{
+    const item=document.createElement('span'),value=document.createElement('b');
+    value.textContent=counts[i];
+    item.append(label,value);
+    return item;
+  }));
   offerCard(title,total,complete);
   const slot=$('#resultCover'),cover=new Image();
   cover.alt=catalog[trackIndex].title+' 應援影片縮圖';
@@ -711,7 +785,7 @@ $('#exit').onclick=$('#menu').onclick=returnHome;
 function returnHome(){
   lock?.release();lock=null;
   $('#overlay').classList.remove('result');
-  $('#share').onclick=null;
+  resetCard();
   const reset=state==='error'||connection?.local;
   state='home';generation++;clearTimeout(deadline);
   resumeOnReturn=needsGesture=false;
@@ -722,7 +796,10 @@ function returnHome(){
   $('#sync').hidden=call.hidden=true;
   $('aside').hidden=$('#overlay').hidden=true;
   $('#home').hidden=false;$('#status').textContent='REPLAY　/　DUO';
-  showTracks();
+  const row=list.children[trackIndex];
+  updateBest(row,videoId);
+  list.scrollTop=scrollTopAtLaunch;
+  row.focus({preventScroll:true});
   checkVersion();
 }
 // Suspend scoring when the browser backgrounds the video.
@@ -839,12 +916,17 @@ try{
   catalog=[...firstSlugs.flatMap(slug=>playable.filter(s=>s.slug===slug)),
     ...playable.filter(s=>!firstSlugs.includes(s.slug))];
   const slug=new URL(location.href).searchParams.get('song');
-  for(const song of catalog){
-    $('#songs').add(new Option(song.title,song.slug));
+  $('#number').textContent='FANCHANT　/　'+catalog.length;
+  list.replaceChildren(...catalog.map(songRow));
+  const index=catalog.findIndex(s=>s.slug===slug);
+  if(index>=0||location.hash==='#local'){
+    const selected=Math.max(0,index);
+    const row=list.children[selected];
+    row.scrollIntoView({block:'nearest'});
+    if(!row.disabled)selectSong(selected);
   }
-  selectSong(Math.max(0,catalog.findIndex(s=>s.slug===slug)));
   if(location.hash==='#local'&&localFiles.has(videoId)){
     $('#source').value='local';
     prepareHome();
   }
-}catch(err){$('.choices').textContent='無法載入應援譜面 · '+err.message}
+}catch(err){list.textContent='無法載入應援譜面 · '+err.message}

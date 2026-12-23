@@ -57,12 +57,11 @@ try{
  });
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/?song=love-attack'+(process.argv.includes('--youtube')?'':'#local'));
  const warmed=process.argv.includes('--youtube')?await p.waitForSelector('iframe#yt',{state:'attached'}):null;
- if(warmed){
-   await p.tap('#next');
-   assert.equal(await p.innerText('#home h1'),'Runaway');
-   assert.equal(await p.locator('.choices button').count(),3);
-   await p.tap('#prev');
- }
+ await p.waitForSelector('.song');
+ assert.equal(await p.locator('.song').count(),13);
+ await p.tap('#how');
+ assert.equal(await p.locator('#rules canvas:visible').count(),5);
+ await p.tap('#rules button');
  await p.tap('#settings');
  assert.equal(await p.locator('#position,#sound,#reading').count(),0);
  await p.tap('#options button');
@@ -75,7 +74,8 @@ try{
    }
    watch();
  });
- await p.click('.choices button:last-child',{timeout:5000});
+ await p.tap('[data-slug=love-attack]');
+
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
  assert.deepEqual(await p.evaluate(()=>checkDefaults()),[true,true]);
  assert.equal(await p.evaluate(()=>window.flashFrames),0);
@@ -117,14 +117,17 @@ try{
  await p.setViewportSize({width:390,height:844});
  await p.tap('#exit');
  await p.waitForSelector('#home:not([hidden])',{timeout:2000});
- assert.equal(await p.locator('.choices button:visible').count(),3);
+ assert.equal(await p.locator('.song:visible').count(),13);
  assert.equal(await p.locator('iframe:visible,video:visible,main.active,#exit:visible,#call:visible').count(),0);
- await p.tap('.choices button:first-child');
+ await p.tap('[data-slug=love-attack]');
  await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
  assert.equal(await p.locator('#hud b').nth(1).innerText(),'0');
  await p.evaluate(()=>finishTest());
  assert.equal(await p.innerText('#overlay h2'),'ALL PERFECT');
  assert.ok(await p.isVisible('#share'));
+ assert.equal(await p.isVisible('aside'),false);
+ assert.equal(await p.innerText('#totalScore'),'1,000,000');
+ assert.equal(await p.locator('#grades b').count(),4);
  if(warmed){
    await p.tap('#again');
    await p.waitForFunction(()=>window.playing(),null,{timeout:15000});
@@ -132,6 +135,7 @@ try{
    await p.evaluate(()=>finishTest());
  }
  await p.tap('#menu');
+ assert.match(await p.innerText('[data-slug=love-attack] .record'),/1,000,000/);
  await p.tap('#settings');
  assert.equal(await p.innerText('#options h2'),'遊戲設定');
 }finally{await browser.close()}

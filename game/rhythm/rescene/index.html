@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>LOVE ATTACK ✦ RESCENE REPLAY</title>
+<title>RESCENE REPLAY</title>
 <link rel=stylesheet href="style.css">
 <main>
 <div id="sync" role="status" hidden></div>
@@ -12,16 +12,17 @@
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
 </button></header>
 <section id="home">
-<div id="album"><img draggable="false" class="banner" src="../../../rescene/pulse-banner.webp" alt="RESCENE 五人團照"></div>
-<nav><button id="prev" aria-label="上一首">‹</button>
-<label class="picker"><span id="number"></span>選歌 ▾<select id="songs" aria-label="選歌"></select></label>
-<button id="next" aria-label="下一首">›</button></nav>
-<div class="title" aria-live="polite"><div class="meta">FANCHANT　 /　42 句應援</div>
-<h1>LOVE ATTACK</h1>
-<div class="timing">112 BPM　 ·　 全曲 3:02　 ·　 2 KEYS</div></div>
-<div class="controls">
-<div class="choices"><p>載入應援譜面中…</p></div>
-<div class="tools"><button id="how">玩法說明</button><button id="settings">⚙　遊戲設定</button></div>
+<div class="homeBar">
+<h1>RESCENE <b>REPLAY</b></h1>
+<button id="how">玩法</button>
+<button id="settings" aria-label="遊戲設定" title="遊戲設定"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+</div>
+<div class="intro"><b id="number">FANCHANT</b>點選歌曲直接開始</div>
+<div id="songs" aria-label="應援曲目">載入應援譜面中…</div>
+<template id="songRow"><button class="song">
+<span class="num"></span><img alt="" draggable="false" referrerpolicy="no-referrer" data-src="../../../rescene/pulse-banner.webp">
+<span class="copy"><b></b><small></small></span><span class="record"></span>
+</button></template>
 <dialog id="options">
 <form method="dialog">
 <div class="meta">RESCENE　/　REPLAY</div><h2>遊戲設定</h2>
@@ -30,7 +31,6 @@
 <label id="backup" hidden><span>應援教學<small>選擇影片來源</small></span><select id="source"><option value="yt">YouTube</option><option value="local">本機同版影片</option></select></label>
 <label>判定延遲 <input type="range" min="-150" max="350" step="5" value="0"><output>0 ms</output></label>
 <p>先用 0 ms 跟著喊聲按。總是按晚就往右調，按早就往左調，每次試 10 ms。</p><button class="primary">完成</button></form></dialog>
-<p id="hint">選難度直接開始 · 點右上角房子回首頁</p>
 <dialog id="rules" aria-labelledby="rulesTitle"><form method="dialog">
 <h2 id="rulesTitle">玩法說明</h2>
 <p>音符落入圓環時，點螢幕對應的一側，或按鍵盤 ← →。</p>
@@ -38,14 +38,25 @@
 <p>正拍跟著節奏點一下，半拍在兩拍之間點。雙押要左右同時按，長按要按住直到尾端進圈。</p>
 <p>看到 ★ 就跟著應援聲一起按。</p>
 <button class="primary">知道了</button></form></dialog>
-</div>
 </section>
 <section id="overlay" hidden>
 <div class="meta">RESCENE　 /　 REPLAY</div>
-<div id="resultCover" hidden></div>
+<div class="resultArt"><div id="resultCover" hidden></div><div id="resultSong"></div></div>
 <h2></h2><div id="details"></div>
+<div id="summary">
+<div id="totalScore"></div>
+<div class="metrics"><span>準確率<b id="rate"></b></span><span>最高連擊<b id="streak"></b></span><span>完整應援<b id="phrases"></b></span></div>
+<div id="hits">應援命中 <b></b><progress aria-label="應援命中"></progress></div>
+<div id="grades"></div>
+</div>
 <a id="guideLink" target="_blank" rel="noopener" hidden>在 YouTube 看應援教學 ↗</a>
-<button id="share" hidden>儲存成績圖</button><button id="practice" hidden></button><button id="again">重新開始</button><button id="menu">回到選單</button>
+<button id="share" hidden disabled>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
+<path class="arrow" d="M12 2v13m-5-5 5 5 5-5"/>
+</svg><span>下載成績圖</span></button>
+<output id="shareStatus" role="status"></output>
+<button id="practice" hidden></button><div class="actions"><button id="menu">回到歌單</button><button id="again">重新開始</button></div>
 </section>
 </main>
 <aside hidden><div class="player"><div id="yt"></div></div></aside>

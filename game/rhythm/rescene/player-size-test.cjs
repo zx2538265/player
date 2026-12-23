@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  try{
  const p=await b.newPage({viewport:{width:480,height:900},isMobile:true,hasTouch:true});
  await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
- await p.tap('.choices button:nth-child(2)',{timeout:5000});
+ await p.tap('[data-slug=love-attack]');
  await p.waitForSelector('main.active',{timeout:12000});
  const failures=[];
  async function check(name){

@@ -13,8 +13,18 @@ const fs=require('node:fs/promises');
       p.on('download',file=>downloads.push(file));
       await p.addInitScript(()=>{
         window.calls=[];
+        window.links=[];
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{
+          if(window.denied)throw Error('denied');
+          links.push(url);
+        }}});
         Object.defineProperty(navigator,'canShare',{value:data=>data.files[0].type==='image/png'});
         Object.defineProperty(navigator,'share',{value:async data=>{
+          if(data.url){
+            if(window.failure)throw new DOMException('test',failure);
+            links.push(data.url);
+            return;
+          }
           calls.push(data.files[0].name);
           if(window.failure)throw new DOMException('test',failure);
         }});
@@ -29,6 +39,16 @@ const fs=require('node:fs/promises');
           };`});
       });
       await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/?song=love-attack#local');
+      const root='http://127.0.0.1:4179/game/rhythm/rescene/';
+      await p.click('#shareGame');
+      assert.deepEqual(await p.evaluate(()=>links),[root]);
+      if(!mobile){
+        await p.evaluate(()=>window.denied=true);
+        await p.click('#shareGame');
+        assert.equal(await p.inputValue('#copyLink input'),root);
+        await p.click('#copyLink button');
+        await p.evaluate(()=>window.denied=false);
+      }
       await p.click('[data-slug=love-attack]');
       await p.waitForFunction(()=>playing());
       await p.evaluate(()=>finishTest());
@@ -36,6 +56,15 @@ const fs=require('node:fs/promises');
       await p.waitForTimeout(400);
       const label=()=>p.innerText('#share');
       assert.equal(await label(),mobile?'分享成績圖':'下載成績圖');
+      await p.click('#challenge');
+      const challenge=root+'?song=love-attack&challenge=1';
+      assert.deepEqual(await p.evaluate(()=>links),[root,challenge]);
+      if(mobile){
+        await p.evaluate(()=>window.failure='AbortError');
+        await p.tap('#challenge');
+        assert.equal(await p.evaluate(()=>links.length),2);
+        await p.evaluate(()=>window.failure=null);
+      }
       if(process.env.REPLAY_PREVIEW)await p.locator('#overlay').screenshot({path:process.env.REPLAY_PREVIEW+'/'+(mobile?'phone':'desktop')+'-share.png'});
       if(mobile){
         await p.tap('#share');
@@ -59,6 +88,8 @@ const fs=require('node:fs/promises');
       assert.equal(downloads.length,1);
       assert.equal(await p.evaluate(()=>calls.length),mobile?3:0);
       if(mobile)assert.match(await p.innerText('#shareStatus'),/PNG/);
+      await p.goto(challenge);
+      await p.waitForSelector('[data-slug=love-attack][aria-current][data-challenge]');
       console.log(mobile?'Mobile share, cancellation and download fallback passed':'Desktop download and resize passed');
       await p.close();
     }

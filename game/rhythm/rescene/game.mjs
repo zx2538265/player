@@ -481,6 +481,10 @@ function selectSong(index){
   list.children[index].setAttribute('aria-current','true');
   const url=new URL(location.href);
   url.searchParams.set('song',song.slug);
+  if(url.searchParams.has('challenge')&&list.children[index].dataset.challenge!=='true'){
+    url.searchParams.delete('challenge');
+    list.querySelector('[data-challenge]')?.removeAttribute('data-challenge');
+  }
   if(url.href!==location.href)history.replaceState(null,'',url);
   title=song.title;
   document.title=title+' ✦ RESCENE REPLAY';
@@ -503,6 +507,7 @@ function panel(title,msg){
   $('#resultCover').replaceChildren();
   lock?.release();lock=null;
   $('#share').hidden=state!=='result';
+  $('#challenge').hidden=state!=='result';
   $('#overlay').classList.toggle('result',state==='result');
   $('#sync').hidden=true;
   $('main').classList.remove('active');
@@ -708,6 +713,39 @@ async function connectPlayer(local){
 }
 // Match the World Cup poster flow even when desktop browsers expose Web Share.
 const mobileShare=matchMedia('(max-width: 720px), (pointer: coarse) and (hover: none)');
+let noticeTimer;
+async function shareLink(song){
+  const url=new URL('./',location.href);
+  if(song){
+    url.searchParams.set('song',song.slug);
+    url.searchParams.set('challenge','1');
+  }
+  const data={title:'RESCENE REPLAY',url:url.href,
+    text:song?'一起挑戰 RESCENE《'+song.title+'》的應援，看看誰能 FULL COMBO！':
+      'REMINE，你的應援有多精準？跟著 13 首 RESCENE 應援曲，挑戰 FULL COMBO！'};
+  if(matchMedia('(pointer: coarse)').matches&&navigator.share){
+    try{
+      await navigator.share(data);
+      return;
+    }catch(error){
+      if(error.name==='AbortError')return;
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(data.url);
+    const notice=$('#linkStatus');
+    notice.textContent=song?'已複製挑戰連結':'已複製遊戲網址';
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>notice.textContent='',2000);
+  }catch{
+    const input=$('#copyLink input');
+    input.value=data.url;
+    $('#copyLink').showModal();
+    input.select();
+  }
+}
+$('#shareGame').onclick=()=>shareLink();
+$('#challenge').onclick=()=>shareLink(catalog[trackIndex]);
 const share=$('#share'),shareStatus=$('#shareStatus');
 let poster=null;
 function resetCard(){
@@ -1016,7 +1054,10 @@ try{
   if(index>=0||location.hash==='#local'){
     const selected=Math.max(0,index);
     const row=list.children[selected];
-    row.scrollIntoView({block:'nearest'});
+    if(index>=0&&new URL(location.href).searchParams.get('challenge')==='1'){
+      row.dataset.challenge='true';
+    }
+    row.scrollIntoView({block:row.dataset.challenge?'center':'nearest'});
     if(!row.disabled)selectSong(selected);
   }
   if(location.hash==='#local'&&localFiles.has(videoId)){

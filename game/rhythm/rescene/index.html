@@ -3,6 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RESCENE REPLAY</title>
+<meta name="description" content="REMINE，你的應援有多精準？跟著 13 首 RESCENE 應援曲，挑戰 FULL COMBO！">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="RESCENE REPLAY｜應援節奏遊戲">
+<meta property="og:description" content="REMINE，你的應援有多精準？跟著 13 首 RESCENE 應援曲，挑戰 FULL COMBO！">
+<meta property="og:image" content="https://allenka.com/game/rhythm/rescene/share-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RESCENE 五位成員與 REPLAY 應援節奏遊戲標題">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RESCENE REPLAY｜應援節奏遊戲">
+<meta name="twitter:description" content="REMINE，你的應援有多精準？跟著 13 首 RESCENE 應援曲，挑戰 FULL COMBO！">
+<meta name="twitter:image" content="https://allenka.com/game/rhythm/rescene/share-cover.jpg">
 <link rel=stylesheet href="style.css">
 <main>
 <div id="sync" role="status" hidden></div>
@@ -17,7 +30,8 @@
 <button id="how">玩法</button>
 <button id="settings" aria-label="遊戲設定" title="遊戲設定"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
 </div>
-<div class="intro"><b id="number">FANCHANT</b>點選歌曲直接開始</div>
+<div class="intro"><b id="number">FANCHANT</b>
+<button id="shareGame"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 10.5 15 6.5M8 13.5l7 4"/></svg>分享遊戲</button></div>
 <div id="songs" aria-label="應援曲目">載入應援譜面中…</div>
 <template id="songRow"><button class="song">
 <span class="num"></span><img alt="" draggable="false" referrerpolicy="no-referrer" data-src="../../../rescene/pulse-banner.webp">
@@ -53,15 +67,18 @@
 <div id="grades"></div>
 </div>
 <a id="guideLink" target="_blank" rel="noopener" hidden>在 YouTube 看應援教學 ↗</a>
-<button id="share" hidden disabled>
+<div class="shareActions"><button id="share" hidden disabled>
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
 <path class="arrow" d="M12 2v13m-5-5 5 5 5-5"/>
 </svg><span>下載成績圖</span></button>
+<button id="challenge" hidden>挑戰好友</button></div>
 <output id="shareStatus" role="status"></output>
 <button id="practice" hidden></button><div class="actions"><button id="menu">回到歌單</button><button id="again">重新開始</button></div>
 </section>
 </main>
+<output id="linkStatus" role="status"></output>
+<dialog id="copyLink"><form method="dialog"><label>請複製下方連結<input readonly aria-label="分享網址"></label><button>關閉</button></form></dialog>
 <aside hidden><div class="player"><div id="yt"></div></div></aside>
 <script type="module" src="game.mjs"></script>
 </html>

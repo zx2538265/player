@@ -204,7 +204,17 @@ main:has(#home:not([hidden]))>header{display:none}
 #how{padding:0 14px}
 #settings{width:38px}
 .homeBar button:hover{background:#25474c}
-.intro{margin:16px 2px 11px;color:#c6ddda;font-size:12px;letter-spacing:1px}
+.intro{margin:6px 2px;color:#c6ddda;font-size:12px;letter-spacing:1px}
+#shareGame{display:flex;align-items:center;gap:6px;width:auto;min-height:38px;background:transparent;border:0;color:#a8f1dc;font-size:13px}
+#shareGame:hover{text-decoration:underline}
+.shareActions{display:none}
+.result .shareActions{display:grid;grid-template-columns:3fr 2fr;gap:10px;width:100%}
+#overlay.result #challenge{color:#ffe0a9;border-color:#ffe0a980}
+#linkStatus:not(:empty){position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#a8f1dc;color:#103339;padding:12px 18px;border-radius:24px;white-space:nowrap;pointer-events:none}
+#copyLink{width:min(90vw,400px);border:0;border-radius:14px;background:#fffef6}
+#copyLink label{display:block}
+#copyLink input{display:block;width:100%;margin:12px 0;padding:10px;font-size:16px}
+.song[data-challenge] .copy:before{content:'✦ 好友挑戰';display:block;color:#8a3c55;font:bold 11px Arial;margin-bottom:2px}
 .intro b{color:#a8f1dc;letter-spacing:2px}
 #songs{display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#567b80 transparent;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .song{flex:none;display:grid;grid-template-columns:32px 70px minmax(0,1fr) 69px;align-items:center;text-align:left;color:#12353c;background:#f6f6ee;min-height:62px;border:0;padding:0;border-radius:5px;overflow:hidden}

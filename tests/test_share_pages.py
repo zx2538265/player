@@ -174,7 +174,12 @@ class SharePagesTests(unittest.TestCase):
                          prepare.prepare(root, root / "data/library.json", second))
         game = first / "game/rhythm/rescene"
         self.assertEqual({path.name for path in game.iterdir()},
-                         {"index.html", "style.css", "game.mjs", "chart.mjs", "guides.mjs", "youtube.mjs", "version.json"})
+                         {"index.html", "style.css", "game.mjs", "chart.mjs", "guides.mjs", "youtube.mjs",
+                          "share-cover.jpg", "version.json"})
+        game_html = (game / "index.html").read_text(encoding="utf-8")
+        cover_url = "https://allenka.com/game/rhythm/rescene/share-cover.jpg"
+        self.assertIn(f'property="og:image" content="{cover_url}"', game_html)
+        self.assertIn(f'name="twitter:image" content="{cover_url}"', game_html)
         manifest = json.loads((first / "data/share.json").read_text())
         self.assertGreater(len(manifest["videos"]), 0)
         self.assertTrue((first / "share.js").is_file())

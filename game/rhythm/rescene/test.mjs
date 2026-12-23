@@ -23,7 +23,7 @@ for(const [slug,[calls,attacks,holds]] of Object.entries(reviewed)){
     for(const level of [0,1,2]){
       const {cues,notes}=build(entry,level);
       assert.deepEqual(cues.map(c=>c.attacks),timeline);
-      assert.equal(notes.filter(n=>n.end).length,holds);
+      assert.equal(notes.filter(n=>n.end).length,level===2?2*(slug==='uhuh'?1:holds):holds);
       for(const [i,c] of cues.entries()){
         assert.equal(c.taps[0],c.attacks[0]);
         assert.ok(c.attacks.every((t,j)=>!j||t>c.attacks[j-1]));
@@ -86,15 +86,15 @@ for(const entry of songs.filter(s=>s.hasChant&&s!==song))test(entry.title+' cove
 });
 for(const [level,name] of levels.entries())test(name+' covers the official track, with playable spacing',()=>{
   const {notes,cues}=build(song,level);
-  assert.equal(notes.length,[99,195,304][level]);
+  assert.equal(notes.length,[99,195,300][level]);
   assert.equal(notes.at(-1).t,cues.at(-1).taps.at(-1));
   assert.equal(cues.length,42);
   assert.equal(new Set(notes.map(n=>n.index).filter(i=>i!==null)).size,42);
   assert.equal(cues.filter(c=>c.text==='I am all you need').length,4);
-  assert.equal(notes.filter(n=>n.end).length,1);
+  assert.equal(notes.filter(n=>n.end).length,level===2?2:1);
   if(!level)assert.ok(notes.every(n=>n.index!==null));
   const chant=notes.filter(n=>n.index!==null);
-  assert.equal(chant.length,[99,151,170][level]);
+  assert.equal(chant.length,[99,151,171][level]);
   assert.ok(chant.length>notes.length/2);
   assert.equal(cues.reduce((sum,c)=>sum+c.taps.length,0),[99,135,141][level]);
   const release=[start,start];
@@ -157,4 +157,35 @@ test('iframe clock detects stalled playback and seeks',()=>{
   c.reset();
   assert.equal(c.sample(12,600),'wait');
   assert.equal(c.sample(10,630),'jump');
+});
+
+test('LOVE ATTACK pairs both holds, highlights alternating runs and finishes on the chant',()=>{
+  const {notes,cues}=build(song,2);
+  assert.deepEqual(notes.filter(n=>n.end).map(n=>[n.lane,n.t,n.end]),[[0,160.76,163.705],[1,160.76,163.705]]);
+  assert.equal(notes.filter(n=>n.gem).length,24);
+  assert.equal(notes.filter(n=>n.rush).length,43);
+  for(const [i,c] of cues.entries()){
+    const run=notes.filter(n=>n.index===i&&n.rush);
+    if(c.rush)assert.ok(run.length>=4);
+    assert.ok(run.every((n,j)=>!j||n.lane!==run[j-1].lane));
+    if(c.gem)assert.equal(notes.filter(n=>n.index===i&&n.gem&&n.t===c.taps.at(-1)).length,2);
+  }
+});
+
+for(const entry of songs.filter(s=>s.hasChant))test(entry.slug+' supports rushes, gold chords and synchronized holds',()=>{
+  const {notes,cues}=build(entry,2);
+  const pairs=notes.filter(n=>n.gem||n.end);
+  assert.ok(pairs.some(n=>n.gem)&&pairs.some(n=>n.end));
+  for(const n of pairs){
+    assert.ok(notes.some(m=>m.lane!==n.lane&&m.t===n.t&&m.end===n.end&&m.gem===n.gem));
+    if(n.end)assert.ok(n.end>n.t+.5&&n.end<=n.t+4);
+  }
+  assert.ok(cues.some(c=>c.rush));
+  for(const [index,cue] of cues.entries()){
+    const phrase=notes.filter(n=>n.index===index);
+    assert.equal(!!cue.dual,phrase.some(n=>!!n.end));
+    assert.equal(!!cue.gem,phrase.some(n=>!!n.gem));
+    const run=phrase.filter(n=>n.rush);
+    if(cue.rush)assert.ok(run.length>=4&&run.every((n,i)=>!i||n.lane!==run[i-1].lane));
+  }
 });

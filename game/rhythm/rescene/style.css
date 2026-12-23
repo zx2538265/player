@@ -224,3 +224,9 @@ main:has(#home:not([hidden]))>header{display:none}
   .copy b{font-size:14px}.copy small{font-size:10px}
   .record b{font-size:11px}
 }
+
+#award{font-size:11px;letter-spacing:1px;margin-top:10px;color:#ffcada;font-weight:bold}
+#feverGuide{padding:12px;border-radius:12px;background:#e9e4f4;text-align:left;color:#5c4772;font-size:12px}
+#feverGuide p{margin-top:6px;color:#53485c;font-size:13px}
+#call.rush small{color:#e0c2ff}
+@media(max-height:600px){#award{margin-top:4px;font-size:10px}#summary:has(#award:not([hidden])) .metrics{margin:6px 0}}

@@ -64,6 +64,9 @@ function resize(){
 window.onresize=resize;
 resize();
 
+// Drive the meter from song time so buffering freezes it too.
+const fever={charge:0,until:0,count:0,link:-10};
+const feverBeats=8*4;
 function judge(n,grade,t){
   n.done=true; n.grade=grade;
   counts[grade]++;
@@ -72,10 +75,19 @@ function judge(n,grade,t){
   points+=[10,8,5,0][grade];
   feedback={grade,t};
   if(state!=='play')return;
+  const duo=n.kind===2||n.end;
+  if(duo&&grade!==3&&notes.some(m=>m!==n&&m.t===n.t&&m.done&&m.grade!==3))fever.link=t;
+  if(n.index!==null&&grade===3)fever.charge=0;
   bursts.push({lane:n.lane,t,grade});
   if([10,30,50,100].includes(combo))celebration={t,combo};
   if(n.index!==null&&grade!==3&&notes.every(other=>other.index!==n.index||(other.done&&other.grade!==3))){
     completeAt=cues[n.index];
+    bursts.at(-1).heart=true;
+    if(t>=fever.until&&++fever.charge===5){
+      fever.charge=0;
+      fever.until=t+feverBeats*beat;
+      fever.count++;
+    }
     if(n.index===cues.length-1)celebration={t,final:true};
   }
 }
@@ -158,7 +170,7 @@ function circleIn(g,x,y,r,fill,stroke,width=1){
   if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
 }
 function drawNote(ctx,n,cx,cy,r,length){
-    const color=colors[n.kind];
+    const color=n.rush?'#cfacff':n.gem?'#ffde88':colors[n.kind];
     ctx.shadowColor=color;ctx.shadowBlur=Math.min(12,r*.35);
     if(n.end){
       const tail=cy-length;
@@ -171,7 +183,7 @@ function drawNote(ctx,n,cx,cy,r,length){
     pearl.addColorStop(0,'#ffffff');pearl.addColorStop(.48,color);pearl.addColorStop(1,color+'ca');
     circleIn(ctx,cx,cy,r*.76,pearl,'white',1.5);
     ctx.shadowBlur=0;
-    labelIn(ctx,n.index!==null&&n.kind<2?'★':['✦','♪','♥','Ⅱ'][n.kind],cx,cy+r*.23,r*.68,'#274e57');
+    labelIn(ctx,n.rush?'»':n.gem?'◆':n.index!==null&&n.kind<2?'★':['✦','♪','♥','Ⅱ'][n.kind],cx,cy+r*.23,r*.68,'#274e57');
 }
 function drawLegend(){
   ['正拍','半拍','雙押','長按','應援'].forEach((title,i)=>{
@@ -199,6 +211,26 @@ function target(x,y,r,active){
   circle(x,y,r-6,'transparent',active?'#387969':'#78b8b999',1.5);
   g.restore();
 }
+function drawFever(t,active){
+  const fraction=active?(fever.until-t)/(feverBeats*beat):fever.charge/5;
+  const width=Math.min(w*.31,140),left=(w-width)/2,top=h*.735;
+  const color=active?'#ffbfde':'#a2f3dd';
+  if(active){
+    const wave=reduce.matches?0:Math.sin(t*Math.PI/beat)*.07;
+    const aura=g.createLinearGradient(0,68,w,h);
+    aura.addColorStop(0,'#8f68f985');
+    aura.addColorStop(.5+wave,'#805fa22e');
+    aura.addColorStop(1,'#fd81b877');
+    box(0,68,w,h-68,0,aura);
+  }
+  label(active?'✦ FEVER ✦':'FEVER  '+fever.charge+' / 5',w/2,top-8,11,color);
+  for(let i=0;i<5;i++){
+    const widthOfBar=width/5-3,x=left+width*i/5;
+    box(x,top,widthOfBar,5,2,'#ffffff2d');
+    const fill=Math.min(1,fraction*5-i);
+    if(fill>0)box(x,top,widthOfBar*fill,5,2,color);
+  }
+}
 function stage(t){
   const line=h*.89;
   const radius=Math.min(w*.12,h*.09);
@@ -219,6 +251,8 @@ function stage(t){
     glow.addColorStop(0,notes.some(n=>n.hold&&!n.done)?'#77efc761':'#a3c8e71c');
     glow.addColorStop(1,'#abcfff00');box(0,68,w,h-68,0,glow);
   }
+  const activeFever=t<fever.until;
+  drawFever(t,activeFever);
   const pressed=[...held.values()];
   for(let i=0;i<2;i++){
     const cx=x(i);
@@ -230,26 +264,53 @@ function stage(t){
     box(cx-laneWidth/2,68,laneWidth,line-68+radius,radius,grad);
     box(cx,80,1,line-80,0,'#defcff25');
     target(cx,line,radius,active);
+    if(activeFever)circle(cx,line,radius+5,'transparent',i?'#ffb7db':'#c2a3ff',2);
+    const hold=notes.find(n=>n.lane===i&&n.hold&&!n.done);
+    if(hold){
+      const ratio=Math.max(0,Math.min(1,(t-hold.t)/(hold.end-hold.t)));
+      g.beginPath();g.arc(cx,line,radius+5,-Math.PI/2,Math.PI*(2*ratio-.5));
+      g.strokeStyle='#83ffe1';g.lineWidth=5;g.stroke();
+    }
   }
   g.save();
   g.beginPath();g.rect(0,68,w,h-68);g.clip();
   for(const n of notes){
     const cy=n.hold?line:y(n.t),cx=x(n.lane);
     if(n.done||cy<68-r)continue;
-    if(n.kind===2&&n.lane===0){
+    if(activeFever&&!reduce.matches&&!n.end&&cy>=68){
+      const tail=g.createLinearGradient(cx,cy-r*1.9,cx,cy);
+      tail.addColorStop(0,'#ffc4ec00');tail.addColorStop(1,'#ffc4ec85');
+      box(cx-r*.35,cy-r*1.9,r*.7,r*1.9,r*.35,tail);
+    }
+    if((n.kind===2||n.end)&&n.lane===0){
       const link=g.createLinearGradient(cx,0,x(1),0);
-      link.addColorStop(0,'#ffa7bfa8');link.addColorStop(.5,'#ffa7bf0a');link.addColorStop(1,'#ffa7bfa8');
+      const tint=n.gem?'#ffe8a1':n.end?'#90fadd':'#ffa7bf';
+      link.addColorStop(0,tint+'b0');link.addColorStop(.27,tint+'00');
+      link.addColorStop(.73,tint+'00');link.addColorStop(1,tint+'b0');
       box(cx,cy-1,x(1)-cx,2,1,link);
     }
     drawNote(g,n,cx,cy,r,n.end?Math.max(0,cy-y(n.end)):0);
   }
-  const palette=['#ffeba7','#8ff6db','#a7d9ff','#ff91ab'];
+  if(!reduce.matches&&t>=fever.link&&t-fever.link<.32){
+    const f=(t-fever.link)/.32;
+    g.save();g.globalAlpha=1-f;
+    g.shadowColor='#ff88cb';g.shadowBlur=12;
+    for(const y of [-1,1]){
+      g.beginPath();g.moveTo(x(0)+radius,line);
+      g.quadraticCurveTo(w/2,line+y*radius*1.25,x(1)-radius,line);
+      g.lineWidth=2;g.strokeStyle='#ffd2ec';g.stroke();
+    }
+    g.restore();
+  }
+  const palette=['#9affdf','#96daff','#ffdfa6','#ff91ab'];
   bursts=bursts.filter(b=>t-b.t<.42);
   for(const b of bursts){
     const f=Math.max(0,(t-b.t)/.42),color=palette[b.grade];
     g.save();
     g.beginPath();g.rect(b.lane?w*.68:0,68,w*.32,h-68);g.clip();
     g.globalAlpha=(1-f)*.9;
+    if(b.grade===3)circle(x(b.lane),line,radius*.9,'#061619a6');
+    if(b.heart&&!reduce.matches)label('♥',x(b.lane),line-radius*(1.35+f),20,'#ffabd6');
     circle(x(b.lane),line,radius*(reduce.matches?1:.91+f*.55),'transparent',color,3);
     if(!reduce.matches&&b.grade!==3){
       for(let i=0;i<8;i++){
@@ -261,6 +322,10 @@ function stage(t){
   }
   g.restore();
   drawCue(t);
+  // UhUh has an instrumental hold rather than a vocal cue.
+  if(call.hidden&&notes.some(n=>n.index===null&&n.end&&!n.done&&t>=n.t-beat*2)){
+    label('雙手長按',w/2,h*.33,14,'#a2f3dd');
+  }
   const age=t-celebration?.t;
   if(age>=0&&age<(celebration.final?2.5:.85)&&!reduce.matches){
     g.save();
@@ -344,7 +409,8 @@ function drawCue(t){
   call.hidden=!cue;
   if(!cue)return;
   call.classList.toggle('done',done);
-  $('#call small').textContent=done?'♥ 完整應援':step?'一起喊':'準備';
+  call.classList.toggle('rush',!!cue.rush&&!done);
+  $('#call small').textContent=done?'♥ 完整應援':cue.dual?'雙手長按':cue.gem&&step>=cue.attacks.length-1?'◆ 金色雙押':cue.rush?'» 交替連打':cue.gem?'◆ 金色雙押':step?'一起喊':'準備';
   const repeat=cue.calibrated&&cue.text==='Glow Up'&&cue.attacks.length===6;
   const current=repeat&&step?(step-1)%2+1:step;
   highlight($('#call b'),cue.text,repeat?2:cue.attacks.length,current,cue.calibrated);
@@ -562,6 +628,7 @@ function startRound(practice=null,reconnecting=false){
   const seek=retryAt??(practice?practice.at-beat*4:from);
   cues=track.cues;
   if(!reconnecting){
+    Object.assign(fever,{charge:0,until:0,count:0,link:-10});
     notes=track.notes.map(n=>({...n}));
     counts=[0,0,0,0];points=combo=maxCombo=0;
     // Rebuild the score up to the replay boundary. Never count the lead-in twice.
@@ -687,6 +754,45 @@ share.onclick=async()=>{
     if(generation===round&&state==='result')share.disabled=false;
   }
 };
+function drawFeverCard(ctx,cover,rank,total,complete){
+  function write(str,x,y,size,color='#fffaf2',width=940,font='bold'){
+    ctx.fillStyle=color;
+    ctx.font=font+' '+size+'px '+(font.includes('italic')?'Georgia':'Arial');
+    ctx.textAlign='center';
+    ctx.fillText(str,x,y,width);
+  }
+  write('RESCENE',540,112,70,'#fff',940,'italic');
+  write('REMINE     /     F A N C H A N T',540,169,25,'#a9ebdc');
+  ctx.save();
+  ctx.beginPath();ctx.roundRect(76,225,928,522,46);ctx.clip();
+  if(cover)ctx.drawImage(cover,76,225,928,522);
+  const tint=ctx.createLinearGradient(0,410,0,747);
+  tint.addColorStop(0,cover?'#0e252c00':'#766291');tint.addColorStop(1,'#0e252cf8');
+  ctx.fillStyle=tint;ctx.fillRect(76,225,928,522);
+  if(!cover)write('✦',540,500,105,'#ffe2b7');
+  write(title,540,694,89,'white',850,'italic bold');
+  ctx.restore();
+  write('✦   '+rank+'   ✦',540,842,42,'#ffe3aa');
+  write(total.toLocaleString(),540,1020,166);
+  if(!$('#award').hidden)write($('#award').textContent,540,1100,33,'#ffcada');
+  const stats=[['準確率',accuracy()],['最高連擊',maxCombo],['完整應援',complete+' / '+cues.length]];
+  stats.forEach(([label,value],i)=>{
+    write(label,230+310*i,1210,32,'#bde2dd');
+    write(value,230+310*i,1280,54);
+  });
+  boxIn(ctx,76,1345,928,145,32,'#ffffff12');
+  write('應援命中   '+$('#hits b').textContent,540,1412,38,'#ccf5e7');
+  const fill=ctx.createLinearGradient(128,0,952,0);
+  fill.addColorStop(0,'#92ebd1');fill.addColorStop(1,'#faadb9');
+  boxIn(ctx,128,1443,824,14,7,'#ffffff24');
+  boxIn(ctx,128,1443,824*$('#hits progress').position,14,7,fill);
+  labels.forEach((name,i)=>{
+    write(name,192+i*232,1597,29,['#ffe3a6','#9ff4db','#aedcfa','#ffb7c5'][i]);
+    write(counts[i],192+i*232,1664,54);
+  });
+  write('✦',540,1770,38,'#ffcada');
+  write('allenka.com/game/rhythm/rescene/',540,1835,34,'#9cded0');
+}
 function offerCard(rank,total,complete,cover=null){
   const filename=catalog[trackIndex].slug+'-'+levels[hard]+'-'+total+'.png';
   const round=generation;
@@ -702,26 +808,7 @@ function offerCard(rank,total,complete,cover=null){
   bg.addColorStop(0,'#101f2b');bg.addColorStop(.55,'#305962');bg.addColorStop(1,'#122834');
   ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
   for(const [x,y,s] of stars)circleIn(ctx,x*1080,y*1920,s*3,'#fffbe076');
-  const text=(str,y,size,color='#f9f8ed',font='600 '+size+'px Arial')=>{
-    ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,540,y,950);
-  };
-  text('RESCENE',175,80,'#fff','italic 80px Georgia');
-  text('F A N C H A N T     /     R E P L A Y',255,26,'#9cded0');
-  if(cover){
-    ctx.save();
-    ctx.beginPath();ctx.roundRect(220,295,640,360,24);ctx.clip();
-    ctx.drawImage(cover,220,295,640,360);
-    ctx.restore();
-  }
-  const size=cover?76:108;
-  text(title,cover?750:555,size,'#fff','italic '+Math.min(size,Math.floor(1450/title.length))+'px Georgia');
-  text(levels[hard]+'   ✦   '+rank,cover?820:670,44,'#ffddaa');
-  text(total.toLocaleString(),cover?970:925,cover?130:156);
-  text('ACCURACY   '+accuracy()+'     /     MAX COMBO   '+maxCombo,1045,35,'#b4efdf');
-  text('完整應援    '+complete+' / '+cues.length+' 句',1210,50);
-  labels.forEach((name,i)=>text(name+'     '+counts[i],1340+i*74,38));
-  text('✦',1725,55,'#ffced3');
-  text('allenka.com/game/rhythm/rescene/',1810,32,'#9cded0');
+  drawFeverCard(ctx,cover,rank,total,complete);
   card.toBlob(blob=>{
     if(state!=='result'||round!==generation||(!cover&&poster))return;
     if(!blob){
@@ -748,6 +835,13 @@ function finish(){
   const complete=cues.length-mistakes.size;
   panel(title,'');
   $('#resultSong').textContent=catalog[trackIndex].title;
+  const award=$('#award');
+  award.hidden=focus!==null;
+  if(!award.hidden){
+    const badge=total===1000000?'RESCENE MASTER':chant.every(n=>n.grade===0)?'PERFECT CHANT':
+      complete===cues.length?'FULL CHANT':'REMINE';
+    award.textContent='✦ '+badge+'　·　FEVER × '+fever.count;
+  }
   $('#totalScore').textContent=total.toLocaleString();
   $('#rate').textContent=accuracy();
   $('#streak').textContent=maxCombo;

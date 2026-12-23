@@ -16,6 +16,21 @@ export function trackInfo(song){
   return guide;
 }
 
+// Use the existing two-hand accents on names and hook words. Do not move the attacks.
+const hooks={
+  runaway:/run ?away|런어웨이/i,
+  'deja-vu':/deja vu|기억해줘/i,
+  pinball:/pinball/i,
+  'pretty-girl':/pretty girl|^girl$/i,
+  uhuh:/uh ?uh|scent of scene/i,
+  'glow-up':/glow up|가득해/i,
+  'heart-drop':/heart drop/i,
+  bloom:/날 깨워내|피어나지/,
+  yoyo:/let.s play go|up down, up down$/i,
+  'busy-boy':/busy boy|비 지 보 이/i,
+  with:/맘을 던져|it.s all/i,
+  'inside-out':/inside out/i
+};
 function buildGuide(song,level){
   const {rows,bpm,origin,start,end,calibrated,releases}=trackInfo(song);
   const period=60/bpm;
@@ -48,6 +63,7 @@ function buildGuide(song,level){
     const release=cheer&&until-attacks[0]>.5?Math.min(until,attacks[0]+4):null;
     if(calibrated&&cheer&&!release)throw Error('請核對歡呼結束時間 '+id);
     const taps=[];
+    const firstNote=notes.length;
     const hitEnd=calibrated
       ? cue.text!=='busy'&&(level===2||/^(RESCENE!|리센느!|Pinball!|Busy boy|Glow Up|heart drop|리! 센! 느!|비! 지! 보! 이!)$/i.test(cue.text))
       : level===2||/[!！]$/.test(cue.text);
@@ -61,11 +77,20 @@ function buildGuide(song,level){
       }else if(t-last<[.36,.215,.135][level])continue;
       const accent=level>0&&!cheer&&hitEnd&&j===attacks.length-1&&
         next-t>.42&&t-last>(calibrated ? .245 : .29);
-      if(tap(t,index,accent,release))taps.push(t);
+      if(tap(t,index,accent||!!release&&level===2,release))taps.push(t);
     }
     if(!taps.length)throw Error('應援拍點過密 '+id);
     const lastSound=calibrated?attacks.at(-1):taps.at(-1);
-    return {...cue,calibrated,taps,attacks,until:Math.max(until,lastSound+.15)};
+    const phrase=notes.slice(firstNote);
+    const words=cue.text.replace(/[!！]/g,'').replace(/\s+/g,' ').trim();
+    const gem=level===2&&phrase.at(-1).kind===2&&
+      (/리 *센 *느|리마인|rescene/i.test(words)||hooks[song.slug]?.test(words));
+    const dual=!!release&&phrase.length===2;
+    const run=phrase.filter(n=>n.kind<2);
+    const rush=level===2&&run.length>=4&&run.every((n,i)=>!i||n.lane!==run[i-1].lane);
+    if(gem)for(const n of phrase.slice(-2))n.gem=true;
+    if(rush)for(const n of run)n.rush=true;
+    return {...cue,calibrated,taps,attacks,dual,rush,gem,until:Math.max(until,lastSound+.15)};
   });
   // Fill instrumental gaps only. Leave the final chant as the last input.
   if(level){
@@ -75,6 +100,11 @@ function buildGuide(song,level){
     for(let tick=0;tick*period<last;tick++){
       const t=origin/1000+tick*period;
       if(t<start+1||t>=last||tick%stride)continue;
+      // UhUh has no cheer cue. Sustain the last bar of the bridge before the name chant.
+      if(level===2&&song.slug==='uhuh'&&tick>=368&&tick<=372){
+        if(tick===368)for(const lane of [0,1])notes.push({t,lane,index:null,kind:3,end:t+4*period});
+        continue;
+      }
       if(calibrated&&level===2&&(tick/stride)%4===3)continue;
       if(cues.some(c=>t>=c.taps[0]-.52&&t<=c.until+.38))continue;
       notes.push({t,lane:side,index:null,kind:0,end:null});
@@ -126,7 +156,7 @@ const phrases=[
   ['201-repeat',[154280,154565,154835,155080,155235],'l.r.l','rlr.l','*lrlr'],
   ['203',[156440,156990,157700,157940,158095],'lr..l','lrl.r','*rlrl'],
   ['203-repeat',[158575,158865,159115,159365,159525],'l.r.l','rlr.l','*lrlr'],
-  ['205',[160760],'l','l','l',163705],
+  ['205',[160760],'l','l','*',163705],
 
   ['208',[169305,169570,169860],'lrl','lr*'],
   ['211',[177850,178120,178415],'l.r','rl*'],
@@ -155,6 +185,8 @@ export function build(song,level){
   for(const [index,[id,ms,easy,normal,hard=normal,releaseMs]] of phrases.entries()){
     const cue=song.chant.cues[index];
     const pattern=[easy,normal,hard][level];
+    const rush=level===2&&ms.length>=5;
+    const gem=level===2&&/^(RESCENE|LOVE ATTACK|SCENE)!$/.test(cue.text);
     if(!cue.sourceIds.includes(videoId+'-'+id)||Math.abs(ms[0]/1000-cue.start)>.45||
        pattern.length!==ms.length||!/^[lr*][lr*.]*$/.test(pattern))
       throw Error('請重新核對應援卡 '+id);
@@ -164,9 +196,14 @@ export function build(song,level){
       if(side==='.')continue;
       const t=ms[i]/1000;
       add(t,side,index,Math.round((t-at(0))*2/beat)%2!==0,release);
+      if(rush&&side!=='*')notes.at(-1).rush=true;
+      if(gem&&side==='*'){
+        notes.at(-1).gem=true;
+        notes.at(-2).gem=true;
+      }
       taps.push(t);
     }
-    cues.push({...cue,attacks:ms.map(t=>t/1000),taps,until:Math.max(cue.end,taps.at(-1)+.18,release??0)});
+    cues.push({...cue,rush,gem,dual:!!release&&pattern==='*',attacks:ms.map(t=>t/1000),taps,until:Math.max(cue.end,taps.at(-1)+.18,release??0)});
   }
   // Reserve the complete vocal phrase at all levels, including the cheer tail.
   if(level){
@@ -177,7 +214,10 @@ export function build(song,level){
       if(level===2&&![0,2,4,7,8,12].includes(tick%16))continue;
       const t=at(tick);
       if(cues.some(c=>t>=c.taps[0]-.55&&t<=c.until+.33))continue;
-      add(t,level===1?'lrrl'[tick/8%4]:'l.r.l..rl...r...'[tick%16],null,tick%2);
+      // Leave breathing room in the break, then mirror the backing pattern in the finale.
+      if(level===2&&t>94&&t<105&&tick%4)continue;
+      const pattern=t<164?'l.r.l..rl...r...':'r.l.r..lr...l...';
+      add(t,level===1?'lrrl'[tick/8%4]:pattern[tick%16],null,tick%2);
     }
   }
   notes.sort((a,b)=>a.t-b.t);

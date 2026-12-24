@@ -601,9 +601,9 @@ function fail(msg){
 }
 let waitingSince, promptAt, firstPlayingAt, correctedStart, recovering=false;
 let unranked=false,waitingForSample=false;
-let rebuiltAtStart=false,bufferingSince;
+let rebuiltAtStart=false,bufferingSince,loadedFraction;
 function waitForPlay(delay=7000,keepClock=false){
-  bufferingSince=undefined;
+  bufferingSince=loadedFraction=undefined;
   needsGesture=false;
   if(state!=='waiting')waitingSince=performance.now();
   promptAt=performance.now()+delay;
@@ -618,8 +618,9 @@ function waitForPlay(delay=7000,keepClock=false){
 const reloadVideo=document.createElement('button');
 reloadVideo.textContent='重新載入影片';
 reloadVideo.onclick=()=>{
-  if(state!=='waiting'||previous!==undefined||retryAt!==undefined)return;
-  rebuildPlayer();
+  if(state!=='waiting'||connection.local)return;
+  if(previous===undefined)rebuildPlayer();
+  else retryStream(true);
 };
 function rebuildPlayer(){
   // A new iframe drops the stalled session. Preserve the selected song and URL.
@@ -680,14 +681,15 @@ function changed(event){
     waitForPlay(event.data===2?0:7000);
   }
 }
-function retryStream(){
-  if(!['play','waiting'].includes(state)||previous===undefined||retryCount>=5||
-     previous<retryAnchor+5)return false;
+function retryStream(manual=false){
+  if(!['play','waiting'].includes(state)||previous===undefined)return false;
+  if(!manual&&(retryCount>=5||previous<retryAnchor+5))return false;
   retryCount++;
   retryAnchor=previous;
   // Replay the lead-in without rejudging completed notes. Restart an unfinished hold.
   const pending=notes.find(n=>!n.done);
-  retryAt=Math.min(previous,pending?.t??previous);
+  // Repeated retries during the lead-in must not walk backwards through the video.
+  retryAt=Math.max(focus?focus.at-beat*4:from,Math.min(previous,pending?.t??previous));
   for(const n of notes)if(!n.done)delete n.hold;
   startRound(focus,true);
   return true;
@@ -727,7 +729,7 @@ function startRound(practice=null,reconnecting=false){
   state='loading';
   $('#home').hidden=true;$('aside').hidden=false;
   $('#overlay .meta').textContent='RESCENE　 /　 '+title;
-  $('#status').textContent=practice?'應援練習':levels[hard];
+  $('#status').textContent=unranked?'不計最佳紀錄':practice?'應援練習':levels[hard];
   // Draw the game before awaiting the player, including on restart and reconnect.
   $('#overlay').hidden=$('#sync').hidden=call.hidden=true;
   $('#overlay').classList.remove('result');
@@ -746,7 +748,16 @@ function startRound(practice=null,reconnecting=false){
   else if(!connection)connectPlayer(local);
 }
 let connection, startSeconds, needsGesture=false;
+const enablePlayback=document.createElement('button');
+enablePlayback.textContent='點一下播放';
+enablePlayback.onclick=()=>{
+  if(state==='waiting'&&connection.blocked){
+    connection.blocked=false;
+    playVideo();
+  }
+};
 function launchVideo(){
+  connection.blocked=false;
   waitForPlay();
   loadSong(player,videoId,startSeconds);
 }
@@ -773,6 +784,7 @@ async function connectPlayer(local){
       onPlaybackRateChange:guard(e=>{if(e.data!==1)fail('請以正常速度播放')}),
       onAutoplayBlocked:guard(()=>{
         if(state!=='waiting')return;
+        current.blocked=true;
         needsGesture=true;
       }),
       onError:guard(e=>{
@@ -1041,29 +1053,36 @@ function frame(now){
   if(document.hidden)return;
   if(!['waiting','play'].includes(state))return;
   const playback=player?.getPlayerState?.();
+  if(state==='play'&&playback===3){freeze();waitForPlay()}
   if(state==='waiting'){
-    const starting=previous===undefined&&retryAt===undefined;
-    if(starting&&!connection.local&&!rebuiltAtStart&&playback===3){
-      bufferingSince??=now;
-      // Only replace an empty buffer once. Never discard a partial download.
-      if(now-bufferingSince>=9000&&player.getVideoLoadedFraction?.()===0){
-        rebuildPlayer();
-        return;
+    if(connection.blocked&&playback!==1){
+      const hint=$('#sync');
+      if(!hint.contains(enablePlayback))hint.replaceChildren(enablePlayback);
+      hint.hidden=false;
+      return;
+    }
+    connection.blocked=false;
+    if(!connection.local&&playback===3){
+      const fraction=player.getVideoLoadedFraction?.();
+      if(bufferingSince===undefined||fraction>loadedFraction)bufferingSince=now;
+      loadedFraction=fraction;
+      // A nonzero download can stall too. Keep a progressing iframe intact.
+      if(now-bufferingSince>=9000){
+        if(previous===undefined&&retryAt===undefined&&!rebuiltAtStart){
+          rebuildPlayer();
+          return;
+        }
+        if(previous!==undefined&&retryStream())return;
       }
-    }else bufferingSince=undefined;
+    }else bufferingSince=loadedFraction=undefined;
     if(playback===1||playback===3){
       if(needsGesture){needsGesture=false;waitingSince=now}
-      if(now>=promptAt)syncPrompt(playback===3?'影片緩衝中…':'正在同步播放時間…',starting&&!connection.local&&now-waitingSince>=12000);
+      const canReload=!connection.local&&now-waitingSince>=(playback===3?4000:12000);
+      if(now>=promptAt||canReload)syncPrompt(playback===3?'影片緩衝中…':'正在同步播放時間…',canReload);
       else if(!recovering&&!$('#sync').hidden)$('#sync').hidden=true;
     }else if(now>=promptAt){
       needsGesture=true;
       syncPrompt(previous===undefined?'請點擊下方影片開始':'請點擊下方影片繼續');
-    }
-    // At first load there is no checkpoint for retryStream. Keep the iframe
-    // buffering so a slow mobile connection can start without losing progress.
-    if(!starting&&!needsGesture&&now-waitingSince>12000&&!connection.local){
-      if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
-      return;
     }
   }
   if(playback!==1){firstPlayingAt=undefined;return}

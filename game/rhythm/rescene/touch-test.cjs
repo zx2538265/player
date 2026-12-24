@@ -35,7 +35,7 @@ const assert=require('node:assert/strict');
             touchPlay=true;flashUntil.fill(0);
           }
           function at(t,lag=0){
-            clock.last=performance.now();clock.raw=t+lag/1000;
+            clock.reset();clock.sample(t+lag/1000,performance.now());
             return {pointerType:'touch',timeStamp:clock.last-lag};
           }
           for(const delta of [-171,-170,-105,-55,55,105,170,171]){
@@ -56,6 +56,9 @@ const assert=require('node:assert/strict');
           return {cases,queued,flash,holds,keyboard:feedback.grade};
         };`});
     });
+    if(process.env.SILENT_TEST_VIDEO){
+      await p.route('**/preview/*',route=>route.fulfill({path:process.env.SILENT_TEST_VIDEO,contentType:'video/webm'}));
+    }
     await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/?song=love-attack'+
       (process.argv.includes('--youtube')?'':'#local'));
     await p.tap('[data-slug=love-attack]');

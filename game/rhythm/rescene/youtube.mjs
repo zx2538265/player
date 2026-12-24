@@ -27,20 +27,38 @@ export function loadSong(player,videoId,startSeconds){
   player.loadVideoById({videoId,startSeconds});
 }
 
-// Keep the host clock anchored to successive iframe readings, even across stalls.
+// Use the least delayed iframe reading in a rolling 2.5 second window.
 export class Clock{
-  reset(){this.raw=undefined;this.last=undefined}
+  constructor(){this.reset()}
+  reset(resumeAt){
+    this.raw=this.last=this.pending=undefined;
+    this.resumeAt=resumeAt;
+    this.samples=[];
+  }
   sample(raw,now){
     if(!Number.isFinite(raw))return 'wait';
-    if(this.raw===undefined){this.raw=raw;this.last=now;return 'wait'}
-    const delta=raw-this.raw,elapsed=(now-this.last)/1000;
-    if(delta<-.2||delta>elapsed+.65||elapsed>1.5&&delta>.5)return 'jump';
-    if(delta<=0)return elapsed>.32?'stall':'wait';
-    this.last=now;this.raw=raw;
-    return 'play';
+    const first=this.raw===undefined;
+    const elapsed=first?0:(now-this.last)/1000;
+    const delta=raw-(this.raw??this.resumeAt??raw);
+    // A stall may advance less than wall time. Check excess progress or rewind.
+    const direction=delta < -2 ? -1 : delta>elapsed+2 ? 1 : 0;
+    if(direction){
+      if(this.pending?.direction!==direction)this.pending={direction,since:now};
+      if(now-this.pending.since<250)return 'verify';
+    }
+    this.pending=undefined;
+    if(!first&&delta===0)return elapsed>1.2?'stall':'wait';
+    if(first||elapsed>1.2||Math.abs(delta-elapsed)>.5)this.samples.length=0;
+    this.raw=raw;
+    this.last=now;
+    this.samples.push({at:now,offset:raw-now/1000});
+    return direction?'seek':first?'wait':'play';
   }
   read(now){
-    return this.raw+Math.max(0,Math.min(.085,(now-this.last)/1000));
+    while(this.samples.length>1&&now-this.samples[0].at>=2500)this.samples.shift();
+    let offset=-Infinity;
+    for(const sample of this.samples)offset=Math.max(offset,sample.offset);
+    return offset+Math.min(now,this.last+1200)/1000;
   }
 }
 

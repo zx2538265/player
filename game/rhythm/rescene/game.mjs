@@ -84,7 +84,7 @@ function touchTime(stamp){
   const now=performance.now();
   if(!Number.isFinite(stamp)||stamp<=0||stamp>now)return time();
   const at=Math.max(stamp,now-dispatchGrace*1000);
-  const media=at<clock.last?clock.raw+(at-clock.last)/1000:clock.read(at);
+  const media=clock.read(at);
   return media-Number(slider.value)/1000;
 }
 function judge(n,grade,t){
@@ -600,13 +600,15 @@ function fail(msg){
   }
 }
 let waitingSince, promptAt, firstPlayingAt, correctedStart, recovering=false;
-function waitForPlay(delay=7000){
+let unranked=false,waitingForSample=false;
+function waitForPlay(delay=7000,keepClock=false){
   needsGesture=false;
   if(state!=='waiting')waitingSince=performance.now();
   promptAt=performance.now()+delay;
   firstPlayingAt=undefined;
   state='waiting';
-  clock.reset();
+  waitingForSample=keepClock;
+  if(!keepClock)clock.reset(previous);
   clearTimeout(deadline);
   // Keep the frozen lanes visible until the first advancing playback sample.
   $('#sync').hidden=true;
@@ -653,8 +655,8 @@ function changed(event){
       if(round!==generation||state!=='waiting'||document.hidden||![-1,5].includes(player.getPlayerState()))return;
       loadSong(player,videoId,at);
     },400);
-  }else if((event.data===2||event.data===3)&&state==='play'){
-    freeze();
+  }else if((event.data===2||event.data===3)&&(state==='play'||waitingForSample)){
+    if(state==='play')freeze();
     waitForPlay(event.data===2?0:7000);
   }
 }
@@ -684,6 +686,7 @@ function startRound(practice=null,reconnecting=false){
   from=start;
   to=end;
   if(!reconnecting){
+    unranked=false;
     retryAt=undefined;retryCount=0;retryAnchor=-Infinity;
   }
   const seek=retryAt??(practice?practice.at-beat*4:from);
@@ -928,7 +931,7 @@ function finish(){
   const difference=total-targetScore;
   $('#comparison').textContent=targetScore===null?'':'好友 '+formatScore(targetScore)+' 分 · '+
     (difference===0?'平手':(difference>0?'超越 ':'落後 ')+formatScore(Math.abs(difference))+' 分');
-  if(focus===null)mem.save(hard,Math.max(total,mem.read(hard)));
+  if(focus===null&&!unranked)mem.save(hard,Math.max(total,mem.read(hard)));
   const chant=notes.filter(n=>n.index!==null);
   const missed=chant.filter(n=>n.grade===3);
   const mistakes=new Set(missed.map(n=>n.index));
@@ -942,7 +945,7 @@ function finish(){
   if(!award.hidden){
     const badge=total===1000000?'RESCENE MASTER':chant.every(n=>n.grade===0)?'PERFECT CHANT':
       complete===cues.length?'FULL CHANT':'REMINE';
-    award.textContent='✦ '+badge+'　·　FEVER × '+fever.count;
+    award.textContent=unranked?'播放位置已變更，這局不計入最佳紀錄':'✦ '+badge+'　·　FEVER × '+fever.count;
   }
   $('#totalScore').textContent=total.toLocaleString();
   $('#rate').textContent=accuracy();
@@ -1047,14 +1050,24 @@ function frame(now){
     }
     if(outside)return;
   }
-  if(previous!==undefined&&state==='waiting'&&Math.abs(raw-previous)>.65)return fail('播放位置已變更');
   const status=clock.sample(raw,now);
-  if(status==='jump')return fail('播放位置已變更，請重新開始');
+  if(status==='verify')return;
+  if(status==='seek'){
+    unranked=true;
+    $('#status').textContent='不計最佳紀錄';
+    held.clear();
+    for(const n of notes)if(!n.done)delete n.hold;
+    fever.until=0;
+    feedback=celebration=completeAt=null;
+    bursts=[];
+  }
   if(status==='stall'){
-    if(state==='play'){freeze();waitForPlay()}
+    // Still PLAYING. Measure the next update from the last advancing sample.
+    if(state==='play'){freeze();waitForPlay(7000,true)}
     return;
   }
-  if(status==='play'){
+  if(status==='play'||status==='seek'){
+    waitingForSample=false;
     retryAt=undefined;
     previous=raw;
     if(state!=='play'){

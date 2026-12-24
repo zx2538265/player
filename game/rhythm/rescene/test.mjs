@@ -147,16 +147,50 @@ test('rejects drift and missing cue',()=>{
   changed.chant.cues.pop();
   assert.throws(()=>build(changed,1));
 });
-test('iframe clock detects stalled playback and seeks',()=>{
+test('a delayed frame with matching media progress is not a seek',()=>{
+  const c=new Clock();
+  c.sample(10,0);
+  assert.equal(c.sample(10.1,100),'play');
+  assert.equal(c.sample(11.7,1700),'play');
+  assert.equal(c.sample(15,3300),'play'); // correction under two seconds
+  assert.equal(c.read(3300),15);
+});
+
+test('iframe time advances through brief stalls and freezes at 1.2 seconds',()=>{
   const c=new Clock();
   assert.equal(c.sample(20,0),'wait');
   assert.equal(c.sample(20.1,100),'play');
-  assert.equal(c.sample(20.1,500),'stall');
-  assert.ok(c.read(500)<20.19);
-  assert.equal(c.sample(45,515),'jump');
-  c.reset();
-  assert.equal(c.sample(12,600),'wait');
-  assert.equal(c.sample(10,630),'jump');
+  assert.equal(c.sample(20.1,500),'wait');
+  assert.equal(c.read(500),20.5);
+  assert.equal(c.sample(20.1,1400),'stall');
+  assert.equal(c.read(1500),21.3);
+  assert.equal(c.sample(20.2,1600),'play');
+  assert.equal(c.read(1600),20.2);
+});
+
+test('best offset expires after 2.5 seconds and resets on a discontinuity',()=>{
+  const c=new Clock();
+  c.sample(10,0);
+  c.sample(10.8,1000);
+  c.sample(11.8,2000);
+  assert.equal(c.read(2499),12.499);
+  assert.equal(c.read(2500),12.3);
+  c.sample(11.9,2800);
+  assert.ok(Math.abs(c.read(2800)-11.9)<1e-9);
+});
+
+test('transient readings recover, confirmed seeks resync even across pause',()=>{
+  const c=new Clock();
+  c.sample(10,0);
+  assert.equal(c.sample(0,50),'verify');
+  assert.equal(c.sample(10.2,200),'play');
+  assert.equal(c.sample(45,220),'verify');
+  assert.equal(c.sample(45.3,520),'seek');
+  assert.equal(c.read(520),45.3);
+  c.reset(45.3);
+  assert.equal(c.sample(12,600),'verify');
+  assert.equal(c.sample(12.3,900),'seek');
+  assert.equal(c.sample(12.4,1000),'play');
 });
 
 test('LOVE ATTACK pairs both holds, highlights alternating runs and finishes on the chant',()=>{

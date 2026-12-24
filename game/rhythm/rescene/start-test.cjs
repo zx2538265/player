@@ -20,11 +20,11 @@ const assert=require('node:assert/strict');
       setVolume(v){this.volume=v}
       getPlayerState(){return this.status}
       getCurrentTime(){return this.raw}
-      playVideo(){this.status=window.scenario;this.raw=0}
+      playVideo(){this.status=window.scenario}
       loadVideoById({startSeconds}){
         this.loads.push(startSeconds);
         this.playVideo();
-        if(startSeconds!==17.5)this.raw=startSeconds;
+        this.raw=startSeconds===17.5?0:startSeconds;
       }
       pauseVideo(){this.status=2}
       destroy(){}
@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
   });
   await p.route('**/game.mjs',async route=>{
     const response=await route.fetch();
-    await route.fulfill({response,body:await response.text()+'\nwindow.playing=()=>state==="play";'});
+    await route.fulfill({response,body:await response.text()+'\nwindow.playing=()=>state==="play";window.shortRound=()=>{to=mock.raw+.3};'});
   });
   await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
   await p.waitForFunction(()=>window.mock!==undefined);
@@ -79,10 +79,72 @@ const assert=require('node:assert/strict');
       await p.waitForTimeout(100);
       await p.evaluate(()=>mock.raw=17.8);
       await p.waitForFunction(()=>playing(),null,{timeout:1000});
+      // Stale iframe time followed by a normal catch-up, then a transient zero.
+      await p.waitForTimeout(900);
+      await p.evaluate(()=>mock.raw=18.7);
+      await p.waitForTimeout(80);
+      assert.equal(await p.evaluate(()=>playing()),true,await p.innerText('#overlay'));
+      await p.evaluate(()=>mock.raw=0);
+      await p.waitForTimeout(60);
+      await p.evaluate(()=>mock.raw=18.85);
+      await p.waitForTimeout(100);
+      assert.equal(await p.evaluate(()=>playing()),true,await p.innerText('#overlay'));
+      assert.equal(await p.innerText('#status'),'HARD');
+      await p.waitForFunction(()=>!playing(),null,{timeout:2000});
+      await p.evaluate(()=>mock.raw=20.2);
+      await p.waitForFunction(()=>playing(),null,{timeout:1000});
+      for(const data of [2,3]){
+        await p.evaluate(data=>{mock.status=data;mock.events.onStateChange({data,target:mock})},data);
+        assert.equal(await p.evaluate(()=>playing()),false);
+        await p.evaluate(()=>mock.status=1);
+        await p.waitForTimeout(80);
+        await p.evaluate(()=>mock.raw+=.1);
+        await p.waitForFunction(()=>playing(),null,{timeout:1000});
+      }
+      assert.equal(await p.innerText('#status'),'HARD');
+      await p.evaluate(()=>{
+        localStorage.removeItem('replay.chant.v3.xn12KH78Dx4.2');
+        mock.raw=40;
+      });
+      await p.waitForFunction(()=>document.querySelector('#status').textContent==='不計最佳紀錄',null,{timeout:1500});
+      assert.equal(await p.evaluate(()=>playing()),true);
+      await p.evaluate(()=>mock.raw=205);
+      await p.waitForSelector('#overlay.result:visible',{timeout:1800});
+      assert.match(await p.innerText('#award'),/不計入最佳紀錄/);
+      assert.equal(await p.evaluate(()=>localStorage.getItem('replay.chant.v3.xn12KH78Dx4.2')),null);
+      console.log('PASS delayed samples, pause, buffering, seek and unranked result');
+      await p.tap('#menu');
+      continue;
     }
     await p.tap('#exit');
     console.log('Recovered from player state',status);
   }
+  await p.evaluate(()=>window.scenario=1);
+  await p.tap('[data-slug=with]');
+  await p.waitForTimeout(150);
+  await p.evaluate(()=>mock.raw+=.15);
+  await p.waitForFunction(()=>playing(),null,{timeout:1500});
+  await p.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.deepEqual(await p.evaluate(()=>[mock.status,playing()]),[2,false]);
+  await p.waitForTimeout(1300);
+  await p.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await p.waitForTimeout(100);
+  await p.evaluate(()=>mock.raw+=.1);
+  await p.waitForFunction(()=>playing(),null,{timeout:1500});
+  assert.equal(await p.innerText('#status'),'HARD');
+  await p.evaluate(()=>shortRound());
+  await p.waitForTimeout(350);
+  await p.evaluate(()=>mock.raw+=.35);
+  await p.waitForSelector('#overlay.result:visible',{timeout:1500});
+  assert.notEqual(await p.evaluate(()=>localStorage.getItem('replay.chant.v3.cLtl2aFq_6M.2')),null);
+  await p.tap('#menu');
+  console.log('PASS With background, resume and ranked result in a shortened round');
   for(const song of require('../../../rescene/songs.json').filter(s=>s.hasChant)){
     const row=p.locator('[data-slug="'+song.slug+'"]');
     await row.scrollIntoViewIfNeeded();

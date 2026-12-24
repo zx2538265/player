@@ -73,13 +73,27 @@ resize();
 // Drive the meter from song time so buffering freezes it too.
 const fever={charge:0,until:0,count:0,link:-10};
 const feverBeats=8*4;
+const standard={perfect:.045,great:.09,good:.14};
+const touchWindow={perfect:.055,great:.105,good:.17};
+const flashUntil=[0,0];
+const dispatchGrace=.08;
+let touchPlay=false;
+// Pointer timestamps and the playback sample share the performance time origin.
+// A new video sample may already have arrived while a touch was queued.
+function touchTime(stamp){
+  const now=performance.now();
+  if(!Number.isFinite(stamp)||stamp<=0||stamp>now)return time();
+  const at=Math.max(stamp,now-dispatchGrace*1000);
+  const media=at<clock.last?clock.raw+(at-clock.last)/1000:clock.read(at);
+  return media-Number(slider.value)/1000;
+}
 function judge(n,grade,t){
   n.done=true; n.grade=grade;
   counts[grade]++;
   combo=grade===3?0:combo+1;
   maxCombo=Math.max(maxCombo,combo);
   points+=[10,8,5,0][grade];
-  feedback={grade,t};
+  feedback={grade,t,direction:grade===1||grade===2?n.direction:null};
   if(state!=='play')return;
   const duo=n.kind===2||n.end;
   if(duo&&grade!==3&&notes.some(m=>m!==n&&m.t===n.t&&m.done&&m.grade!==3))fever.link=t;
@@ -97,26 +111,40 @@ function judge(n,grade,t){
     if(n.index===cues.length-1)celebration={t,final:true};
   }
 }
-function press(id,lane){
+function press(id,lane,event){
   if(state!=='play'||held.has(id))return;
-  const t=time();
+  const touch=event?.pointerType==='touch';
+  touchPlay=touch;
+  const limits=touch?touchWindow:standard;
+  const t=touch?touchTime(event.timeStamp):time();
+  flashUntil[lane]=performance.now()+100;
   held.set(id,lane);
   const pending=notes.find(n=>!n.done&&n.lane===lane&&n.hold?.id===null);
   if(pending&&t<=pending.hold.regrabBy){pending.hold.id=id;return}
-  const n=notes.filter(n=>n.lane===lane&&!n.done&&!n.hold&&Math.abs(n.t-t)<=.14)
-    .sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t))[0];
+  let n, error=limits.good+1e-9;
+  for(const note of notes){
+    if(note.lane!==lane||note.done||note.hold)continue;
+    const distance=Math.abs(note.t-t);
+    if(distance<error){n=note;error=distance}
+  }
   if(!n)return;
-  const error=Math.abs(n.t-t);
-  const grade=error<=.045?0:error<=.09?1:2;
+  const grade=error<=limits.perfect+1e-9?0:error<=limits.great+1e-9?1:2;
+  n.direction=t<n.t?'FAST':'LATE';
   hitSound();
   if(n.end)n.hold={id,grade};
   else judge(n,grade,t);
 }
-function release(id){
-  held.delete(id);
-  if(state!=='play')return;
-  const t=time();
-  for(const n of notes)if(!n.done&&n.hold?.id===id)judge(n,t<n.end-.12?3:n.hold.grade,t);
+function release(id,event){
+  if(!held.delete(id)||state!=='play')return;
+  const touch=event?.pointerType==='touch';
+  const t=touch?touchTime(event.timeStamp):time();
+  for(const n of notes)if(!n.done&&n.hold?.id===id){
+    if(t>=n.end-.12)judge(n,n.hold.grade,t);
+    else if(touch){
+      n.hold.id=null;
+      n.hold.regrabBy=t+.12;
+    }else judge(n,3,t);
+  }
 }
 window.onkeydown=e=>{
   if(state!=='play')return;
@@ -139,17 +167,19 @@ for(const zone of [canvas,$('aside')]){
     if(e.target!==zone)return;
     e.preventDefault();
     zone.setPointerCapture(e.pointerId);
-    press(e.pointerId,Number(e.offsetX>=zone.clientWidth/2));
+    press(e.pointerId,Number(e.offsetX>=zone.clientWidth/2),e);
   };
-  zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>release(e.pointerId);
+  zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>release(e.pointerId,e);
 }
 function update(t){
+  const grace=touchPlay?dispatchGrace:0;
+  const timeout=touchPlay?touchWindow.good+grace:standard.good;
   for(const n of notes){
     if(n.done)continue;
     if(!n.hold){
-      if(t>n.t+.14)judge(n,3,t);
+      if(t>n.t+timeout)judge(n,3,t);
     }else if(n.hold.id===null){
-      if(t>n.hold.regrabBy)judge(n,3,t);
+      if(t>n.hold.regrabBy+grace)judge(n,3,t);
     }else if(t>=n.end)judge(n,n.hold.grade,t);
   }
 }
@@ -273,7 +303,7 @@ function stage(t){
   const pressed=[...held.values()];
   for(let i=0;i<2;i++){
     const cx=x(i);
-    const active=pressed.includes(i);
+    const active=pressed.includes(i)||performance.now()<flashUntil[i];
     const laneWidth=w*.27;
     const grad=g.createLinearGradient(0,68,0,line);
     grad.addColorStop(0,'#a1d9dd10');
@@ -358,7 +388,11 @@ function stage(t){
     label(combo,w/2,h*.50,Math.min(36,h*.068)*(glow?1+.14*Math.sin(age*5):1),glow?'#ffdf92':'white');
     label('COMBO',w/2,h*.50+16,10,'#c4dedc');
   }
-  if(feedback&&t-feedback.t<.42)label(labels[feedback.grade],w/2,h*.61,Math.min(21,w*.048),palette[feedback.grade]);
+  if(feedback&&t-feedback.t<.42){
+    label(labels[feedback.grade],w/2,h*.61,Math.min(21,w*.048),palette[feedback.grade]);
+    if(feedback.direction)label(feedback.direction,w/2,h*.61+Math.min(17,h*.045),11,
+      feedback.direction==='FAST'?'#aee5ff':'#ffd2a6');
+  }
   if(h>440)label(title,w/2,h-16,Math.min(13,w*.62/title.length));
   label(Math.max(0,Math.ceil(to-t))+'s',w/2,line+6,15,'#bddbdc');
 }
@@ -664,6 +698,8 @@ function startRound(practice=null,reconnecting=false){
     }
   }
   previous=undefined;feedback=null;bursts=[];held.clear();clock.reset();
+  flashUntil.fill(0);
+  touchPlay=matchMedia('(pointer: coarse)').matches;
   state='loading';
   $('#home').hidden=true;$('aside').hidden=false;
   $('#overlay .meta').textContent='RESCENE　 /　 '+title;

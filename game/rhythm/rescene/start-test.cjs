@@ -27,13 +27,18 @@ const assert=require('node:assert/strict');
         this.raw=startSeconds===17.5?0:startSeconds;
       }
       pauseVideo(){this.status=2}
-      destroy(){}
+      destroy(){this.destroyed=true}
+      getVideoLoadedFraction(){return this.fraction??0}
       seekTo(t){this.seeks.push(t);this.raw=t}
     }};
   });
   await p.route('**/game.mjs',async route=>{
     const response=await route.fetch();
-    await route.fulfill({response,body:await response.text()+'\nwindow.playing=()=>state==="play";window.shortRound=()=>{to=mock.raw+.3};'});
+    await route.fulfill({response,body:await response.text()+`
+      window.playing=()=>state==="play";
+      window.shortRound=()=>{to=mock.raw+.3};
+      window.ageBuffer=ms=>{bufferingSince=waitingSince=performance.now()-ms;promptAt=waitingSince+7000};
+    `});
   });
   await p.goto('http://127.0.0.1:4179/game/rhythm/rescene/');
   await p.waitForFunction(()=>window.mock!==undefined);
@@ -44,6 +49,41 @@ const assert=require('node:assert/strict');
   assert.equal(await p.innerText('[data-slug=love-attack] .record b'),'750,000');
   assert.deepEqual(await p.evaluate(()=>[0,1,2].map(i=>localStorage.getItem('replay.chant.v3.xn12KH78Dx4.'+i))),[null,null,'750000']);
   assert.deepEqual(await p.evaluate(()=>mock.loads),[]);
+  await p.evaluate(()=>window.scenario=3);
+  await p.tap('[data-slug=with]');
+  await p.waitForFunction(()=>mock.status===3);
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.evaluate(()=>{window.stuck=mock;window.scenario=1});
+  await p.waitForTimeout(11000);
+  assert.equal(await p.locator('#overlay').evaluate(el=>el.hidden),true,await p.textContent('#details'));
+  assert.equal(await p.evaluate(()=>mock!==stuck&&stuck.destroyed),true,'stuck player was not replaced');
+  assert.deepEqual(await p.evaluate(()=>mock.loads),[30.4]);
+  await p.evaluate(()=>stuck.events.onError({data:150}));
+  await p.evaluate(()=>mock.raw+=.1);
+  await p.waitForFunction(()=>playing(),null,{timeout:1500});
+  assert.equal(await p.isVisible('#sync'),false);
+  await p.tap('#exit');
+  await p.evaluate(()=>window.scenario=3);
+  await p.tap('[data-slug=with]');
+  await p.waitForFunction(()=>mock.status===3);
+  await p.evaluate(()=>{window.slow=mock;mock.fraction=.2;ageBuffer(30000)});
+  await p.waitForSelector('#sync button',{timeout:2000});
+  assert.equal(await p.evaluate(()=>mock===slow),true);
+  await p.tap('#sync button',{timeout:2000});
+  await p.waitForFunction(()=>mock!==slow&&mock.status===3,null,{timeout:1500});
+  assert.deepEqual(await p.evaluate(()=>mock.loads),[30.4]);
+  await p.evaluate(()=>{window.replacement=mock;ageBuffer(30000)});
+  await p.waitForSelector('#sync button',{timeout:2000});
+  assert.equal(await p.evaluate(()=>mock===replacement&&mock.status===3),true);
+  await p.evaluate(()=>mock.status=1);
+  await p.waitForTimeout(150);
+  await p.evaluate(()=>mock.raw+=.15);
+  await p.waitForFunction(()=>playing(),null,{timeout:1500});
+  assert.deepEqual(errors,[]);
+  console.log('PASS With slow start, automatic recovery and touch reload');
+  await p.tap('#exit');
+  await p.evaluate(()=>mock.loads=[]);
   for(const status of [1,3,2]){
     await p.evaluate(s=>{window.scenario=s;mock.seeks=[]},status);
     await p.tap('[data-slug=love-attack]');

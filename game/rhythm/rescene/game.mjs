@@ -601,7 +601,9 @@ function fail(msg){
 }
 let waitingSince, promptAt, firstPlayingAt, correctedStart, recovering=false;
 let unranked=false,waitingForSample=false;
+let rebuiltAtStart=false,bufferingSince;
 function waitForPlay(delay=7000,keepClock=false){
+  bufferingSince=undefined;
   needsGesture=false;
   if(state!=='waiting')waitingSince=performance.now();
   promptAt=performance.now()+delay;
@@ -613,9 +615,27 @@ function waitForPlay(delay=7000,keepClock=false){
   // Keep the frozen lanes visible until the first advancing playback sample.
   $('#sync').hidden=true;
 }
-function syncPrompt(message){
+const reloadVideo=document.createElement('button');
+reloadVideo.textContent='重新載入影片';
+reloadVideo.onclick=()=>{
+  if(state!=='waiting'||previous!==undefined||retryAt!==undefined)return;
+  rebuildPlayer();
+};
+function rebuildPlayer(){
+  // A new iframe drops the stalled session. Preserve the selected song and URL.
+  rebuiltAtStart=true;
+  disconnect();
+  state='loading';
+  correctedStart=false;
+  syncPrompt('正在重新連線…');
+  deadline=setTimeout(()=>{if(state==='loading')fail('影片載入逾時')},20000);
+  connectPlayer(false);
+}
+function syncPrompt(message,canReload=false){
   const hint=$('#sync');
-  if(hint.textContent!==message)hint.textContent=message;
+  if(hint.firstChild?.textContent!==message)hint.textContent=message;
+  if(canReload&&!hint.contains(reloadVideo))hint.append(reloadVideo);
+  if(!canReload&&hint.contains(reloadVideo))reloadVideo.remove();
   hint.hidden=false;
 }
 let retryAt, retryCount, retryAnchor;
@@ -686,6 +706,7 @@ function startRound(practice=null,reconnecting=false){
   from=start;
   to=end;
   if(!reconnecting){
+    rebuiltAtStart=false;
     unranked=false;
     retryAt=undefined;retryCount=0;retryAnchor=-Infinity;
   }
@@ -1021,18 +1042,29 @@ function frame(now){
   if(!['waiting','play'].includes(state))return;
   const playback=player?.getPlayerState?.();
   if(state==='waiting'){
+    const starting=previous===undefined&&retryAt===undefined;
+    if(starting&&!connection.local&&!rebuiltAtStart&&playback===3){
+      bufferingSince??=now;
+      // Only replace an empty buffer once. Never discard a partial download.
+      if(now-bufferingSince>=9000&&player.getVideoLoadedFraction?.()===0){
+        rebuildPlayer();
+        return;
+      }
+    }else bufferingSince=undefined;
     if(playback===1||playback===3){
       if(needsGesture){needsGesture=false;waitingSince=now}
-      if(now>=promptAt)syncPrompt('影片緩衝中…');
+      if(now>=promptAt)syncPrompt(playback===3?'影片緩衝中…':'正在同步播放時間…',starting&&!connection.local&&now-waitingSince>=12000);
       else if(!recovering&&!$('#sync').hidden)$('#sync').hidden=true;
     }else if(now>=promptAt){
       needsGesture=true;
       syncPrompt(previous===undefined?'請點擊下方影片開始':'請點擊下方影片繼續');
     }
-  }
-  if(state==='waiting'&&!needsGesture&&now-waitingSince>12000&&$('#source').value!=='local'){
-    if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
-    return;
+    // At first load there is no checkpoint for retryStream. Keep the iframe
+    // buffering so a slow mobile connection can start without losing progress.
+    if(!starting&&!needsGesture&&now-waitingSince>12000&&!connection.local){
+      if(!retryStream())fail('YouTube 緩衝逾時，請確認網路後重試');
+      return;
+    }
   }
   if(playback!==1){firstPlayingAt=undefined;return}
   const raw=player.getCurrentTime();

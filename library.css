@@ -53,7 +53,13 @@ nav [aria-current=true]{border-color:var(--accent)}
 .filter-menu label:hover{background:var(--line)}
 .filter-menu input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
 select{background:#191b1f;border:1px solid var(--line);max-width:48%}
-#toolbar{flex-wrap:wrap;margin:24px 0}
+.toolbar-row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px}
+#toolbar{flex:1 1 auto;flex-wrap:wrap;margin:24px 0}
+#list-sort{min-height:44px;margin-left:auto}
+@media(max-width:720px){
+ .toolbar-row:has(#list-sort:not([hidden])){margin:24px 0;row-gap:12px}
+ .toolbar-row:has(#list-sort:not([hidden])) #toolbar{margin:0;flex-basis:100%}
+}
 #later-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;color:var(--muted);font-size:14px}
 #later-tools select{max-width:calc(92vw - 50px);color:white;min-height:44px;margin-left:6px}
 .manual article{display:grid;grid-template-columns:44px minmax(100px,20%) minmax(0,1fr);gap:6px 16px;align-items:center;position:relative;border-bottom:1px solid var(--line);padding:12px 0}

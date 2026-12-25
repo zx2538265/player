@@ -53,6 +53,49 @@ test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩
   assert.equal(card({}, 0).className, "cover-fallback");
 });
 
+test("系列卡片預設最新，播放佇列固定最早，同時上傳維持原順序且缺日期排最後", async () => {
+  for (const prefix of ["", "test/"]) {
+    const js = fs.readFileSync(require.resolve("../"+prefix+"library.js"), "utf8");
+    const elements = new Map();
+    const element = () => ({
+      value: "", querySelectorAll: () => [], setAttribute() {}, replaceChildren() {},
+      classList: { toggle() {} }
+    });
+    const document = {
+      ...element(), createElement: element, querySelector: element,
+      getElementById(id) {
+        if (!elements.has(id)) elements.set(id, element());
+        return elements.get(id);
+      }
+    };
+    const items = ["2026-02-01", null, "2026-01-01", "2026-02-01"].map((uploadedAt,i) =>
+      ({...work, date: "2026-03-01", uploadedAt, vid: String(i).repeat(11)}));
+    const location = {search: "?playlist=精選"};
+    const cards = [];
+    const page = {
+      ...context, document, URLSearchParams, location, items, matchMedia: () => ({}),
+      history: {replaceState(state, title, url) { location.search = url; }}
+    };
+    vm.runInNewContext(js.slice(0, js.lastIndexOf("initHeader();")), page);
+    Object.assign(page, {
+      section: () => ({append() {}}),
+      card: (w, queue) => cards.push([w.vid, queue]),
+      listTools: (rows, queue) => { page.start = rows[0].vid; page.queue = queue; }
+    });
+    vm.runInNewContext('works = items; lists = new Map([["精選",{name:"精選",items}]]); restore();', page);
+    const queue = [2,0,3,1].map(i=>items[i].vid).join(",");
+    for (const order of [[0,3,2,1], [2,0,3,1]]) {
+      cards.length = 0;
+      await page.render();
+      assert.deepEqual(cards, order.map(i=>[items[i].vid, queue]));
+      assert.equal(page.start, items[2].vid);
+      assert.equal(page.queue, queue);
+      document.getElementById("list-sort").value = "oldest";
+    }
+    assert.equal(new URLSearchParams(location.search).get("listSort"), "oldest");
+  }
+});
+
 test("清單未指定影片時選最新上傳，保留清單順序與指定影片", async () => {
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const start = html.slice(html.indexOf("    async function startPlayer()"), html.indexOf("    startPlayer();"));

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室｜預覽版</title>
-  <link rel="stylesheet" href="library.css?v=10">
+  <link rel="stylesheet" href="library.css?v=11">
   <script defer src="../playlist.js"></script>
   <script defer src="state.js"></script>
-  <script defer src="library.js?v=10"></script>
+  <script defer src="library.js?v=11"></script>
 </head>
 <body>
 <header>
@@ -76,7 +76,13 @@
     </div>
   </div>
   <div id="modes" hidden></div>
-  <div id="toolbar"></div>
+  <div class="toolbar-row">
+    <div id="toolbar"></div>
+    <select id="list-sort" aria-label="依原片上傳日期排序" hidden>
+      <option value="newest">最新優先</option>
+      <option value="oldest">最早優先</option>
+    </select>
+  </div>
   <div id="later-tools" hidden>
     <label>排序
       <select id="later-sort">

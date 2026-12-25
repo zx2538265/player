@@ -80,6 +80,7 @@ function restore() {
   mode = p.has("lines") ? "字幕台詞" : p.get("mode") || "全部";
   $("q").value = p.get("q") || "";
   $("sort").value = p.get("sort") || "newest";
+  $("list-sort").value = p.get("listSort")==="oldest" ? "oldest" : "newest";
   $("later-sort").value = p.get("laterSort") || "recent";
   if (!$("later-sort").value) $("later-sort").value = "recent";
   limit = history.state?.limit || 24;
@@ -88,6 +89,7 @@ function restore() {
 function address(push) {
   const p = new URLSearchParams({tab});
   if (list) p.set("playlist",list);
+  if (list && !Object.hasOwn(localLists,list) && $("list-sort").value==="oldest") p.set("listSort","oldest");
   if (list==="later") p.set("laterSort",$("later-sort").value);
   for (const [key,selected] of Object.entries(filters)) for (const value of selected) p.append(key,value);
   for (const key of ["q","sort"]) if ($(key).value) p.set(key,$(key).value);
@@ -102,6 +104,7 @@ function go(next, key="") {
   types.clear();
   $("q").value = "";
   $("sort").value = "newest";
+  $("list-sort").value = "newest";
   $("later-sort").value = "recent";
   mode = "全部";
   setSearchOpen(false);
@@ -363,6 +366,8 @@ async function render(push=false) {
   $("more").hidden = true;
   $("filters").hidden = !home;
   const manual = list==="later" && $("later-sort").value==="manual";
+  const series = list && !Object.hasOwn(localLists,list);
+  $("list-sort").hidden = !series;
   $("later-tools").hidden = list!=="later";
   $("manual-help").hidden = !manual;
   const dialogue = home && mode==="字幕台詞";
@@ -397,10 +402,13 @@ async function render(push=false) {
   }
   const queue = list ? [...new Set(result.map(w=>w.vid).filter(Boolean))].join(",") : "";
   if (list) listTools(result,queue);
+  // Only the cards follow the series sort. Playback always starts with the oldest upload.
+  const visible = series && $("list-sort").value==="newest"
+    ? selectWorks(result,"",[],[],"upload-newest","") : result;
   const search = home && !!q;
   const include = name => search && (mode==="全部" || mode===name);
   const entries = [];
-  if (!search || include("影片")) for (const w of result) entries.push({w,title:historyTab ? day(w.time) : search ? "影片" : ""});
+  if (!search || include("影片")) for (const w of visible) entries.push({w,title:historyTab ? day(w.time) : search ? "影片" : ""});
   if (include("播放清單")) listCards(matching);
   let offset = 0, grid, group;
   appendMore = () => {
@@ -526,7 +534,7 @@ async function init() {
   initPicker("type",new Set(works.map(w=>w.type || "待分類")));
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
-  $("later-sort").onchange = $("sort").onchange = ()=>change();
+  $("list-sort").onchange = $("later-sort").onchange = $("sort").onchange = ()=>change();
   $("dialogue").onclick = ()=>{
     clearTimeout(searchTimer);
     mode = mode==="字幕台詞" ? "全部" : "字幕台詞";

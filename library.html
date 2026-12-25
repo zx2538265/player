@@ -6,10 +6,10 @@
   <meta name="description" content="韓文影片繁體中文翻譯作品目錄，搜尋作品並開啟中文字幕播放器。">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室</title>
-  <link rel="stylesheet" href="library.css?v=20261219-3">
+  <link rel="stylesheet" href="library.css?v=20261225-1">
   <script defer src="playlist.js?v=20261218"></script>
   <script defer src="state.js?v=1"></script>
-  <script defer src="library.js?v=20261219-3"></script>
+  <script defer src="library.js?v=20261225-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#results">跳到作品清單</a>
@@ -77,7 +77,13 @@
     </div>
   </div>
   <div id="modes" hidden></div>
-  <div id="toolbar"></div>
+  <div class="toolbar-row">
+    <div id="toolbar"></div>
+    <select id="list-sort" aria-label="依原片上傳日期排序" hidden>
+      <option value="newest">最新優先</option>
+      <option value="oldest">最早優先</option>
+    </select>
+  </div>
   <div id="later-tools" hidden>
     <label>排序
       <select id="later-sort">

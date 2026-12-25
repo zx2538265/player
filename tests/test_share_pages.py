@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import uuid
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 
@@ -181,6 +182,31 @@ class SharePagesTests(unittest.TestCase):
         path.write_text(path.read_text(encoding="utf-8").replace("RESCENE", "新標題"), encoding="utf-8")
         self.assertNotEqual(before, prepare.fingerprint(self.site))
 
+    def test_sitemap_tracks_published_routes(self):
+        self.work["playlists"] = ["RESCENE 直播"]
+        self.build()
+        for route in ("test", "song-tournament/rescene", "game/rhythm/rescene", "ateez"):
+            (self.site / route).mkdir(parents=True)
+            (self.site / route / "index.html").touch()
+        (self.site / "song-tournament/index.html").touch()
+        (self.site / "song-tournament/artists.json").write_text('["rescene"]')
+        (self.site / "library.html").touch()
+        (self.site / "index.html").touch()
+
+        def locations():
+            prepare.build_sitemap(self.site)
+            root = ET.parse(self.site / "sitemap.xml").getroot()
+            ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            self.assertEqual(root.tag, ns + "urlset")
+            return [node.findtext(ns + "loc") for node in root.findall(ns + "url")]
+
+        fixed = ["", "ateez/", "game/rhythm/rescene/", "song-tournament/rescene/"]
+        routes = fixed + ["p/rescene-live/", f"share/{self.vid}/"]
+        self.assertEqual(locations(), sorted(prepare.SITE + route for route in routes))
+        shutil.rmtree(self.site / "share")
+        shutil.rmtree(self.site / "p")
+        self.assertEqual(locations(), sorted(prepare.SITE + route for route in fixed))
+
     def test_build_includes_manifest_script_and_deterministic_pages(self):
         root = Path(__file__).resolve().parents[1]
         first, second = self.site / "first", self.site / "second"
@@ -195,6 +221,10 @@ class SharePagesTests(unittest.TestCase):
         self.assertIn(f'property="og:image" content="{cover_url}"', game_html)
         self.assertIn(f'name="twitter:image" content="{cover_url}"', game_html)
         manifest = json.loads((first / "data/share.json").read_text())
+        self.assertEqual((first / "robots.txt").read_text().strip(), "Sitemap: https://allenka.com/sitemap.xml")
+        sitemap = (first / "sitemap.xml").read_text(encoding="utf-8")
+        for url in manifest["videos"].values():
+            self.assertIn(f"<loc>{url}</loc>", sitemap)
         self.assertGreater(len(manifest["videos"]), 0)
         self.assertTrue((first / "share.js").is_file())
         for vid in manifest["videos"]:

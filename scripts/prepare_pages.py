@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import re
+import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -161,6 +162,27 @@ def build_share_pages(payload, site):
         playlists[name] = {"slug": slug, "videos": ids}
     (site / "data/share.json").write_text(json.dumps({"version": 1, "videos": videos, "playlists": playlists}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return playlists
+
+
+def build_sitemap(site):
+    # Public routes use directory indexes. Standalone HTML files are noindex or tests.
+    urls = {SITE}
+    for page in site.rglob("index.html"):
+        route = page.parent.relative_to(site)
+        if not route.parts or route.parts[0] == "test":
+            continue
+        if route == Path("song-tournament"):
+            # With one artist the tournament menu redirects to that artist.
+            if len(json.loads((page.parent / "artists.json").read_text(encoding="utf-8"))) == 1:
+                continue
+        urls.add(SITE + route.as_posix() + "/")
+
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for url in sorted(urls):
+        ET.SubElement(ET.SubElement(root, "url"), "loc").text = url
+    ET.indent(root)
+    ET.ElementTree(root).write(site / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (site / "robots.txt").write_text(f"Sitemap: {SITE}sitemap.xml\n", encoding="utf-8")
 
 
 def fingerprint(site):
@@ -338,6 +360,7 @@ def prepare(root, catalog, site):
         publish_tournament(root / "song-tournament", site)
     version_remine_assets(site)
     version_rhythm_assets(site)
+    build_sitemap(site)
     digest = fingerprint(site)
     (site / "release.json").write_text(json.dumps({"version": 1, "digest": digest}) + "\n", encoding="utf-8")
     return digest

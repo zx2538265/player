@@ -126,6 +126,20 @@ class SharePagesTests(unittest.TestCase):
         page = (self.site / "p/rescene-live/index.html").read_text(encoding="utf-8")
         self.assertIn("&v=8T0J9NrvxYs", next(line for line in page.splitlines() if "const target =" in line))
 
+    def test_rescene_backstage_opens_episode_one(self):
+        name = "RESCENE-偶像幕後直擊"
+        ids = ["pHYC8bO6B2o", "6q76zd38izM", "MWEBO7idPhQ", "GJCJHzWkvZ8", "wlfyyIK0be8"]
+        works = []
+        for day, vid in enumerate(ids, 1):
+            (self.site / "srt" / f"{vid}.srt").write_text("subtitle")
+            works.append(dict(self.work, url=f"https://allenka.com/?v={vid}",
+                              playlists=[name], uploadedAt=f"2025-09-{day:02d}"))
+        self.build(works[::-1])
+        manifest = json.loads((self.site / "data/share.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["playlists"][name], {"slug": "rescene-Idolbackstage", "videos": ids})
+        page = (self.site / "p/rescene-Idolbackstage/index.html").read_text(encoding="utf-8")
+        self.assertIn("&v=pHYC8bO6B2o", next(line for line in page.splitlines() if "const target =" in line))
+
     def test_playlists_use_latest_available_cover_without_reordering(self):
         works = []
         playlists = {**prepare.PLAYLIST_SLUGS, "新增清單": "new-list"}
@@ -148,7 +162,7 @@ class SharePagesTests(unittest.TestCase):
             meta = Metadata((self.site / f"p/{slug}/index.html").read_text(encoding="utf-8")).meta
             for tag in ("og:image", "twitter:image"):
                 self.assertEqual(meta[tag], prepare.SITE + works[2]["shareImage"])
-            order = [1, 2, 3, 0] if slug == "rescene-live" else range(4)
+            order = [1, 2, 3, 0] if slug in ("rescene-live", "rescene-Idolbackstage") else range(4)
             self.assertEqual(manifest["playlists"][name]["videos"], [f"{i:011d}" for i in order])
 
     def test_legacy_player_links_supported(self):

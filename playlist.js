@@ -9,6 +9,17 @@ function youtubeVideoId(value) {
   return url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})\/?$/)?.[1] || "";
 }
 
+const taipeiDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+});
+function libraryDates({uploadedAt, date}) {
+  const original = Date.parse(uploadedAt);
+  const subtitle = "中字 " + date.replaceAll("-", "/");
+  if (!Number.isFinite(original)) return subtitle;
+  const day = taipeiDate.format(original).split("/").reverse().join("/");
+  return "原片 " + day + " · " + subtitle;
+}
+
 function selectWorks(works, query, artist, type, order, list) {
   const search = query.trim().normalize("NFKC");
   const videoId = youtubeVideoId(search);

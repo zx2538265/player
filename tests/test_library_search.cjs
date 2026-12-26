@@ -26,6 +26,13 @@ test("播放器在外部腳本載入前即可返回原搜尋與篩選", () => {
   }
 });
 
+test("Library 分列原片與中字日期，原片換算台灣日期，缺值時僅顯示中字", () => {
+  const dates = uploadedAt => context.libraryDates({ uploadedAt, date: "2026-12-11" });
+  assert.equal(dates("2025-08-12T16:01:00Z"), "原片 2025/08/13 · 中字 2026/12/11");
+  assert.equal(dates("2025-08-13"), "原片 2025/08/13 · 中字 2026/12/11");
+  for (const value of [undefined, null, "invalid"]) assert.equal(dates(value), "中字 2026/12/11");
+});
+
 test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩者都失敗才顯示文字", () => {
   const js = fs.readFileSync(require.resolve("../library.js"), "utf8");
   const page = {
@@ -38,7 +45,7 @@ test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩
       replaceWith(item) { this.replacement = item; }
     }) }
   };
-  vm.runInNewContext(js.slice(0, js.indexOf("function added(")) + "\ndurations = {};", page);
+  vm.runInNewContext(js.slice(0, js.indexOf("function card(")) + "\ndurations = {};", page);
   const image = "https://i.ytimg.com/vi/-glMdOcqLEo/hqdefault.jpg";
   const libraryThumbnail = "data/covers/test.webp";
   const card = fields => page.cover({ ...work, ...fields }, work.url).children[0];

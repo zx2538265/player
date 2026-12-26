@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, parse_qs, quote
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
@@ -74,6 +74,14 @@ def video_id(url):
     return value if re.fullmatch(r"[A-Za-z0-9_-]{11}", value) else ""
 
 
+def created_date(page):
+    try:
+        created = datetime.fromisoformat(page["created_time"].replace("Z", "+00:00"))
+    except (KeyError, AttributeError, TypeError, ValueError):
+        raise SyncError("作品缺少有效的 Notion 建立日期。") from None
+    return created.astimezone(timezone(timedelta(hours=8))).date().isoformat()
+
+
 def convert_page(page, subtitle_dir):
     if page.get("archived") or page.get("in_trash"):
         return None
@@ -112,13 +120,8 @@ def convert_page(page, subtitle_dir):
     # Notion-hosted cover URLs expire. Use stable YouTube thumbnails when available;
     # other works keep a text cover, rather than publishing signed asset URLs.
     image = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if vid else ""
-    created = page.get("created_time", "")
-    try:
-        datetime.fromisoformat(created.replace("Z", "+00:00"))
-    except (TypeError, ValueError):
-        raise SyncError("作品缺少有效的 Notion 建立日期。") from None
     return {"id": page["id"], **playlist_metadata(props), "title": title, "tags": tags, "artist": " · ".join(tags) or "未分類",
-            "type": content_type, "date": created[:10], "dateLabel": "加入", "keywords": " ".join(tags + [content_type]).strip(),
+            "type": content_type, "date": created_date(page), "dateLabel": "加入", "keywords": " ".join(tags + [content_type]).strip(),
             "url": translation, "sourceUrl": source, "image": image}
 
 
@@ -138,6 +141,8 @@ def refresh_playlist_metadata(api, retained):
             work = pending.pop(page["id"], None)
             if work is not None:
                 work.update(playlist_metadata(page["properties"]))
+                if page.get("created_time"):
+                    work["date"] = created_date(page)
         if not result["has_more"]:
             break
         cursor = result.get("next_cursor")

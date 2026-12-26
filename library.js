@@ -197,18 +197,14 @@ function cover(w,href,badge) {
   }
   return a;
 }
-function added(date) {
-  const now = new Date();
-  const days = Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.parse(date))/86400000);
-  return (days === 0 ? "今天" : days > 0 && days < 30 ? days+" 天前" : date.replaceAll("-","/"))+"加入";
-}
 function card(w,queue,hits) {
   const href = player(w,queue,hits ? hits[0][0]-3 : null);
   const article = node("article");
   const info = node("div",null,"info");
   const title = link(w.title,href,"name");
   title.title = w.title;
-  info.append(title,node("div",[w.artist,w.type,added(w.date)].filter(Boolean).join(" · "),"meta"));
+  info.append(title,node("div",[w.artist,w.type].filter(Boolean).join(" · "),"meta"),
+    node("div",libraryDates(w),"meta dates"));
   if (tab === "history") info.append(node("strong",w.done ? "已看完" : w.pos ? "上次看到 "+stamp(w.pos.seconds) : "已觀看"));
   article.append(cover(w,href),info);
   article.append(actions(w));

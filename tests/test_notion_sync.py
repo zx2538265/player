@@ -254,6 +254,15 @@ class SyncTests(unittest.TestCase):
         with Image.open(thumb) as preview:
             self.assertEqual((preview.format, preview.size), ("WEBP", (480, 270)))
 
+    def test_creation_date_in_taiwan_for_new_and_retained_works(self):
+        source = page()
+        source["created_time"] = "2026-09-16T16:01:00Z"
+        work = sync.convert_page(source, self.root)
+        self.assertEqual(work["date"], "2026-09-17")
+        work["date"] = "2026-09-16"
+        sync.refresh_playlist_metadata(lambda *_: {"results": [source], "has_more": False}, [work])
+        self.assertEqual(work["date"], "2026-09-17")
+
     def test_projection_and_multiple_tags(self):
         source = page()
         source["secret"] = "must-not-appear"

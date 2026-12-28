@@ -3,3 +3,4 @@ __pycache__/
 /.notion-preview/
 AGENTS.md
 .agents
+output/

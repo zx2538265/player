@@ -6,10 +6,10 @@
   <meta name="description" content="韓文影片繁體中文翻譯作品目錄，搜尋作品並開啟中文字幕播放器。">
   <meta name="robots" content="noindex">
   <title>艾倫的 AI 翻譯收藏室</title>
-  <link rel="stylesheet" href="library.css?v=20261226-1">
+  <link rel="stylesheet" href="library.css?v=20270102-1">
   <script defer src="playlist.js?v=20261226-1"></script>
   <script defer src="state.js?v=1"></script>
-  <script defer src="library.js?v=20261226-1"></script>
+  <script defer src="library.js?v=20270102-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#results">跳到作品清單</a>
@@ -20,7 +20,7 @@
     <form role="search" id="search">
       <button type="button" id="close-search" aria-label="返回並關閉搜尋"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
       <div class="search-field">
-        <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、藝人或 YouTube 連結">
+        <input id="q" type="search" aria-label="搜尋" placeholder="搜尋影片、直播、藝人或 YouTube 連結">
         <button type="button" id="dialogue" aria-pressed="false">搜尋台詞</button>
         <button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
       </div>
@@ -43,7 +43,8 @@
   </div>
 </header>
   <nav aria-label="作品導覽">
-    <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>首頁</button>
+    <button data-tab="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 8L16 12L10 16Z"/></svg>影片</button>
+    <button data-tab="live"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8A6 6 0 0 0 8 16M16 8A6 6 0 0 1 16 16M5 5A10 10 0 0 0 5 19M19 5A10 10 0 0 1 19 19"/></svg>直播</button>
     <button data-tab="lists"><svg viewBox="0 0 24 24"><path d="M3 5H21M3 11H13M3 17H11M17 12L22 16L17 20Z"/></svg>播放清單</button>
     <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M2 4V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>觀看紀錄</button>
   </nav>
@@ -60,7 +61,7 @@
           </div>
         </details>
       </div>
-      <div class="filter-select">
+      <div class="filter-select" id="type-control">
         <span id="type-label" hidden>內容類型</span>
         <details id="type-picker">
           <summary aria-labelledby="type-label type-summary"><span id="type-summary">全部內容類型</span><span aria-hidden="true">⌄</span></summary>

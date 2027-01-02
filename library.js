@@ -70,10 +70,14 @@ function refresh() {
 }
 function restore() {
   const p = new URLSearchParams(location.search);
-  tab = p.get("tab") === "history" ? "history" : ["lists","saved"].includes(p.get("tab")) || p.has("playlist") ? "lists" : "home";
+  const requested = p.get("tab");
+  if (requested === "history") tab = "history";
+  else if (["lists","saved"].includes(requested) || p.has("playlist")) tab = "lists";
+  else tab = requested === "live" || ((!requested || requested === "home") && p.getAll("type").join() === "直播") ? "live" : "videos";
   list = p.get("tab") === "saved" || p.get("playlist") === "saved" ? "later" : lists.has(p.get("playlist")) ? p.get("playlist") : "";
   for (const [key,selected] of Object.entries(filters)) {
     selected.clear();
+    if (key==="type" && tab!=="videos") continue;
     const names = new Set([...$(key+"-filter").querySelectorAll("input")].map(input=>input.value));
     for (const value of p.getAll(key)) if (names.has(value)) selected.add(value);
   }
@@ -351,33 +355,37 @@ function control(text,active,fn) {
   el.setAttribute("aria-pressed",String(active));
   return el;
 }
+function category(work) {
+  return work.type==="直播" ? "直播" : "影片";
+}
 async function render(push=false) {
   const id = ++revision;
   address(push);
-  const q = $("q").value.trim(), home = tab==="home", historyTab = tab==="history";
+  const q = $("q").value.trim(), catalog = tab==="videos" || tab==="live", historyTab = tab==="history";
   const bar = $("toolbar"), status = $("status");
   $("results").replaceChildren();
   bar.replaceChildren();
   status.textContent = "";
   $("more").hidden = true;
-  $("filters").hidden = !home;
+  $("filters").hidden = !catalog;
+  $("type-control").hidden = tab!=="videos";
   const manual = list==="later" && $("later-sort").value==="manual";
   const series = list && !Object.hasOwn(localLists,list);
   $("list-sort").hidden = !series;
   $("later-tools").hidden = list!=="later";
   $("manual-help").hidden = !manual;
-  const dialogue = home && mode==="字幕台詞";
-  $("dialogue").hidden = !home;
+  const dialogue = catalog && mode==="字幕台詞";
+  $("dialogue").hidden = !catalog;
   $("dialogue").setAttribute("aria-pressed",String(dialogue));
   $("dialogue").textContent = dialogue ? "一般搜尋" : "搜尋台詞";
-  $("modes").hidden = !home || !q || dialogue;
+  $("modes").hidden = !catalog || !q;
   updateSearchHint();
   document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",String(tab===el.dataset.tab)));
   for (const [key,selected] of Object.entries(filters)) {
     $(key+"-summary").textContent = selected.size ? [...selected].join("、") : "全部"+$(key+"-label").textContent;
     for (const input of $(key+"-filter").querySelectorAll("input")) input.checked = selected.has(input.value);
   }
-  $("modes").replaceChildren(...["全部","影片","播放清單"].map(label =>
+  $("modes").replaceChildren(...["全部","影片","直播","播放清單","字幕台詞"].map(label =>
     control(label,mode===label,()=>{mode=label;change();})));
   const base = selectWorks(works,"",[...artists],[...types],$("sort").value,"");
   const matching = [...lists.values()].filter(l=>normalize(l.name).includes(normalize(q)) &&
@@ -401,10 +409,20 @@ async function render(push=false) {
   // Only the cards follow the series sort. Playback always starts with the oldest upload.
   const visible = series && $("list-sort").value==="newest"
     ? selectWorks(result,"",[],[],"upload-newest","") : result;
-  const search = home && !!q;
+  const search = catalog && !!q;
   const include = name => search && (mode==="全部" || mode===name);
   const entries = [];
-  if (!search || include("影片")) for (const w of visible) entries.push({w,title:historyTab ? day(w.time) : search ? "影片" : ""});
+  if (search) {
+    for (const label of ["影片","直播"]) {
+      if (!include(label)) continue;
+      for (const w of visible) if (category(w)===label) entries.push({w,title:label});
+    }
+  } else {
+    for (const w of visible) {
+      if (catalog && category(w)!==(tab==="live" ? "直播" : "影片")) continue;
+      entries.push({w,title:historyTab ? day(w.time) : ""});
+    }
+  }
   if (include("播放清單")) listCards(matching);
   let offset = 0, grid, group;
   appendMore = () => {
@@ -421,7 +439,7 @@ async function render(push=false) {
     $("more").hidden = offset>=entries.length;
   };
   appendMore();
-  if (dialogue && q) {
+  if (include("字幕台詞")) {
     status.textContent = "搜尋字幕中…";
     try {
       subtitleRequest ??= json("lines.json");
@@ -436,7 +454,7 @@ async function render(push=false) {
       status.textContent = "";
     } catch {
       subtitleRequest = null;
-      if (id===revision) status.textContent = "字幕載入失敗，請重新搜尋";
+      if (id===revision) status.textContent = "字幕台詞載入失敗，請重新搜尋";
       return;
     }
   }
@@ -467,7 +485,7 @@ function initPicker(key,names) {
 }
 function updateSearchHint() {
   const compact = matchMedia("(max-width:475px), (min-width:721px) and (max-width:1020px)").matches;
-  const hint = compact ? "搜尋影片" : "搜尋影片、藝人或 YouTube 連結";
+  const hint = compact ? "搜尋影片或直播" : "搜尋影片、直播、藝人或 YouTube 連結";
   $("q").placeholder = tab==="history" ? "搜尋觀看紀錄" : tab==="lists" ? list ? "搜尋清單內的影片" : "搜尋播放清單" : mode==="字幕台詞" ? "輸入台詞" : hint;
 }
 function setSearchOpen(open) {
@@ -527,7 +545,7 @@ async function init() {
   works = data.works.map(w=>({...w,vid:localVideoId(w)}));
   refresh();
   initPicker("artist",new Set(works.flatMap(w=>w.tags)));
-  initPicker("type",new Set(works.map(w=>w.type || "待分類")));
+  initPicker("type",new Set(works.filter(w=>category(w)==="影片").map(w=>w.type || "待分類")));
   restore();
   for (const el of document.querySelectorAll("[data-tab]")) el.onclick=()=>go(el.dataset.tab);
   $("list-sort").onchange = $("later-sort").onchange = $("sort").onchange = ()=>change();

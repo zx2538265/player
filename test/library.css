@@ -128,7 +128,7 @@ footer{margin:48px 0 24px;padding:24px 0;border-top:1px solid var(--line);line-h
  #dialogue{padding:0 8px;font-size:13px}
  .search-field button[aria-label]{width:38px}
  nav{position:sticky;top:0;z-index:4;background:#101113;gap:0;margin-top:6px}
- nav button{flex:1;justify-content:center;gap:5px;padding:13px 0;font-size:14px;white-space:nowrap}
+ nav button{flex:1 0 auto;justify-content:center;gap:5px;padding:13px 0;font-size:14px;white-space:nowrap}
  nav svg{width:18px;height:18px}
  #modes{scrollbar-width:none;gap:8px;padding:14px 0 10px}
  #modes button,#toolbar button,select,.play{padding:9px 12px;font-size:14px}
@@ -152,5 +152,5 @@ footer{margin:48px 0 24px;padding:24px 0;border-top:1px solid var(--line);line-h
  h1,h2{font-size:18px}
 }
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr);gap:26px}.info{margin-top:10px}.collection i{height:76px}}
-@media(max-width:390px){.brand small{display:none}}
+@media(max-width:390px){nav button{gap:3px}nav svg{width:16px;height:16px}.brand small{display:none}}
 @media(max-width:360px){nav svg{display:none}.brand{font-size:15px}}

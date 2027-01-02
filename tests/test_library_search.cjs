@@ -60,36 +60,73 @@ test("清單優先用繁中縮圖，缺圖或載入失敗時沿用 YouTube，兩
   assert.equal(card({}, 0).className, "cover-fallback");
 });
 
+function libraryPage(prefix) {
+  const js = fs.readFileSync(require.resolve("../"+prefix+"library.js"), "utf8");
+  const elements = new Map();
+  const element = () => ({
+    value: "", querySelectorAll: () => [], setAttribute() {}, replaceChildren() {},
+    classList: { toggle() {} }
+  });
+  const document = {
+    ...element(), createElement: element, querySelector: element,
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, element());
+      return elements.get(id);
+    }
+  };
+  const items = ["2026-02-01", null, "2026-01-01", "2026-02-01"].map((uploadedAt,i) =>
+    ({...work, date: "2026-03-01", uploadedAt, vid: String(i).repeat(11)}));
+  const location = {search: "?playlist=精選"};
+  const cards = [];
+  const page = {
+    ...context, document, URLSearchParams, location, items, cards, matchMedia: () => ({}),
+    history: {replaceState(state, title, url) { location.search = url; }}
+  };
+  vm.runInNewContext(js.slice(0, js.lastIndexOf("initHeader();")), page);
+  Object.assign(page, {
+    section: () => ({append() {}}),
+    card: (w, queue) => cards.push([w.vid, queue]),
+    listTools: (rows, queue) => { page.start = rows[0].vid; page.queue = queue; }
+  });
+  vm.runInNewContext('works = items; lists = new Map([["精選",{name:"精選",items}]]); restore();', page);
+  return page;
+}
+
+test("影片和直播分頁、舊網址、跨分類搜尋及字幕台詞", async () => {
+  for (const prefix of ["", "test/"]) {
+    const page = libraryPage(prefix);
+    page.items[1].type = "直播";
+    page.items[2].type = "";
+    page.json = async () => ({[page.items[1].vid]: [[10,"舞台"]]});
+    const sections = [];
+    page.section = title => { sections.push(title); return {append() {}}; };
+    page.listCards = () => {};
+    const ids = [];
+    page.card = w => ids.push(page.items.indexOf(w));
+    async function check(query, expected, tab) {
+      ids.length = sections.length = 0;
+      page.location.search = query;
+      page.restore();
+      await page.render();
+      assert.deepEqual(ids, expected);
+      assert.equal(new URLSearchParams(page.location.search).get("tab"), tab);
+      assert.equal(page.document.getElementById("type-control").hidden, tab!=="videos");
+    }
+    await check("", [0,2,3], "videos");
+    await check("?tab=home", [0,2,3], "videos");
+    await check("?tab=home&type=直播", [1], "live");
+    await check("?tab=live&q=舞台", [0,2,3,1,1], "live");
+    assert.deepEqual(sections, ["影片","直播","字幕台詞 · 點選提前 3 秒播放"]);
+    await check("?tab=videos&q=舞台&mode=直播", [1], "videos");
+    await check("?tab=live", [1], "live");
+  }
+});
+
 test("系列卡片預設最新，播放佇列固定最早，同時上傳維持原順序且缺日期排最後", async () => {
   for (const prefix of ["", "test/"]) {
-    const js = fs.readFileSync(require.resolve("../"+prefix+"library.js"), "utf8");
-    const elements = new Map();
-    const element = () => ({
-      value: "", querySelectorAll: () => [], setAttribute() {}, replaceChildren() {},
-      classList: { toggle() {} }
-    });
-    const document = {
-      ...element(), createElement: element, querySelector: element,
-      getElementById(id) {
-        if (!elements.has(id)) elements.set(id, element());
-        return elements.get(id);
-      }
-    };
-    const items = ["2026-02-01", null, "2026-01-01", "2026-02-01"].map((uploadedAt,i) =>
-      ({...work, date: "2026-03-01", uploadedAt, vid: String(i).repeat(11)}));
-    const location = {search: "?playlist=精選"};
-    const cards = [];
-    const page = {
-      ...context, document, URLSearchParams, location, items, matchMedia: () => ({}),
-      history: {replaceState(state, title, url) { location.search = url; }}
-    };
-    vm.runInNewContext(js.slice(0, js.lastIndexOf("initHeader();")), page);
-    Object.assign(page, {
-      section: () => ({append() {}}),
-      card: (w, queue) => cards.push([w.vid, queue]),
-      listTools: (rows, queue) => { page.start = rows[0].vid; page.queue = queue; }
-    });
-    vm.runInNewContext('works = items; lists = new Map([["精選",{name:"精選",items}]]); restore();', page);
+    const page = libraryPage(prefix);
+    const {items,document,location,cards} = page;
+    items[1].type = "直播";
     const queue = [2,0,3,1].map(i=>items[i].vid).join(",");
     for (const order of [[0,3,2,1], [2,0,3,1]]) {
       cards.length = 0;
